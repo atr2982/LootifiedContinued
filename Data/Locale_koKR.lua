@@ -15063,6 +15063,13 @@ LJ.Locales.koKR = function()
             [2652] = "셴드랄라스",
         },
         ui = {
+            -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
+            ["Gear Planner"] = "장비 계획기",
+            ["Clear planner"] = "계획기 비우기",
+            ["Removes every selected item from the Gear Planner."] = "장비 계획기에서 선택한 아이템을 모두 제거합니다.",
+            ["Click to choose an item for your Gear Planner."] = "클릭하여 장비 계획기에 넣을 아이템을 선택하세요.",
+            ["Remove from Gear Planner"] = "장비 계획기에서 제거",
+            ["Gear Planner starts empty. Choose alternatives from What I wear or Best in Slot to build a set; your choices stay saved until you change or clear them."] = "장비 계획기는 비어 있는 상태로 시작합니다. 내 착용 장비 또는 최상 장비에서 대체 아이템을 골라 세트를 구성하세요. 선택한 아이템은 직접 바꾸거나 계획기를 비울 때까지 저장됩니다.",
             ["Live dungeon finder rows at player level %s (%d LFD, %d browser):"] = "플레이어 레벨 %s의 던전 찾기 항목 (%d LFD, %d 브라우저):",
             ["Browser activity %s | %s | minimum %s | suggested levels %s-%s | map %s"] = "브라우저 활동 %s | %s | 최소 레벨 %s | 권장 레벨 %s-%s | 지도 %s",
             ["  Built into the addon: %d items, %d without server data (game %s)"] = "  애드온 내장: 아이템 %d개, 서버 데이터 없음 %d개 (게임 %s)",
@@ -15177,7 +15184,7 @@ LJ.Locales.koKR = function()
             ["Alliance only"] = "얼라이언스 전용",
             ["Alliance quests"] = "얼라이언스 퀘스트",
             ["Almost any mob of level %s"] = "레벨 %s의 거의 모든 몹",
-            ["Also the items your class can put on from a higher level, up to 60. The sim counts them as if you could wear them now."] = "내 직업이 더 높은 레벨에서 착용할 수 있는 아이템도 표시 (최대 60). 시뮬은 지금 착용할 수 있는 것처럼 계산합니다.",
+            ["Also show items your class can equip at a higher level, up to 60."] = "내 직업이 더 높은 레벨에서 착용할 수 있는 아이템도 표시합니다(최대 60레벨).",
             ["Alt+Click an item in the loot for its upgrade in percent by your stats."] = "전리품의 아이템을 Alt+클릭: 내 능력치 기준 향상도(%).",
             ["Alt+Click an item in the loot to sim it against what you wear."] = "전리품의 아이템을 Alt+클릭: 착용 중인 장비와 시뮬 비교.",
             ["Alt+Click any item, also in your bags, the loot window and chat, for its upgrade in percent by your stats."] = "아무 아이템이나 Alt+클릭 (가방, 전리품 창, 대화창 포함): 내 능력치 기준 향상도(%).",

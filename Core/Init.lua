@@ -280,6 +280,7 @@ LJ.charDefaults = {
     -- rating: how this character's items are rated, "percent" or "sim" (UI/RatingPicker.lua: asked after the look, on
     -- every other character at its login); nil until picked
     wishlist = {},    -- [itemID] = { t = time(), inst = key }
+    gearPlanner = {}, -- [sheet slot] = itemID, chosen by the player and independent of the Best in Slot list
     simBiS = {},      -- the simulator's Best in Slot list: [specKey] = what every slot simmed (Sim/SimBiS.lua)
     plans = { {}, {} },   -- the planner's own sets: [n] = { [sheet slot] = itemID }, only what the player put in
                               -- (UI/SimWindow.lua)

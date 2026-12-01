@@ -1,3 +1,9 @@
+## 1.2.0.33 — 2026-12-01
+
+- Add Gear Planner as a third Best in Slot view. It starts empty, shows only the player's manually selected items, and keeps those choices saved independently of level, spec, and scoring changes.
+- Route alternate item selections from What I wear and Best in Slot into Gear Planner without changing the generated Best in Slot list; allow clearing one slot or the full planner.
+- Update the tour to explain Gear Planner and translate its new interface text across all enabled locale packs.
+
 ## 1.2.0.32 — 2026-11-27
 
 - Remove the separate group-loot upgrade panel and its automatic roll-time scoring; item upgrade details remain on the normal item tooltip when hovered.

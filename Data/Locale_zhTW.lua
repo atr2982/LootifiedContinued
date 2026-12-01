@@ -14838,6 +14838,13 @@ LJ.Locales.zhTW = function()
             [2652] = "申德拉斯",
         },
         ui = {
+            -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
+            ["Gear Planner"] = "裝備規劃器",
+            ["Clear planner"] = "清空規劃器",
+            ["Removes every selected item from the Gear Planner."] = "移除裝備規劃器中所有已選物品。",
+            ["Click to choose an item for your Gear Planner."] = "點擊為裝備規劃器選擇一件物品。",
+            ["Remove from Gear Planner"] = "從裝備規劃器中移除",
+            ["Gear Planner starts empty. Choose alternatives from What I wear or Best in Slot to build a set; your choices stay saved until you change or clear them."] = "裝備規劃器初始為空。你可以從「我身上的裝備」或 BiS 中選擇替代物品來搭配套裝；所選物品會一直保存，直到你更改選擇或清空規劃器。",
             ["Live dungeon finder rows at player level %s (%d LFD, %d browser):"] = "玩家等級 %s 的地城搜尋器項目（LFD：%d，瀏覽器：%d）：",
             ["Browser activity %s | %s | minimum %s | suggested levels %s-%s | map %s"] = "瀏覽器活動 %s | %s | 最低等級 %s | 建議等級 %s-%s | 地圖 %s",
             ["  Built into the addon: %d items, %d without server data (game %s)"] = "  插件內建：%d 件物品，%d 件無伺服器資料（遊戲 %s）",
@@ -14952,7 +14959,7 @@ LJ.Locales.zhTW = function()
             ["Alliance only"] = "僅限聯盟",
             ["Alliance quests"] = "聯盟任務",
             ["Almost any mob of level %s"] = "幾乎任何 %s 級怪物",
-            ["Also the items your class can put on from a higher level, up to 60. The sim counts them as if you could wear them now."] = "也包含你的職業在更高等級（最高 60 級）才能穿戴的物品。模擬時視為你現在就能穿戴。",
+            ["Also show items your class can equip at a higher level, up to 60."] = "也顯示你的職業在更高等級（最高 60 級）才能裝備的物品。",
             ["Alt+Click an item in the loot for its upgrade in percent by your stats."] = "Alt+點擊拾取視窗中的物品，依你的屬性顯示提升百分比。",
             ["Alt+Click an item in the loot to sim it against what you wear."] = "Alt+點擊拾取視窗中的物品，與你身上的裝備模擬比較。",
             ["Alt+Click any item, also in your bags, the loot window and chat, for its upgrade in percent by your stats."] = "Alt+點擊任何物品（包括背包、拾取視窗與聊天），依你的屬性顯示提升百分比。",

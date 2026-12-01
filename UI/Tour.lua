@@ -1,7 +1,5 @@
--- Lootified - the tour: a spotlight over the real window, one short step per part of the addon (the pages of the modules
--- that are on, a dungeon's map, the Best in Slot sheet's filter and sim buttons, search; in the database look its
--- search, filters, table, details and tabs), then the settings window category by category. Its first step runs the
--- Best in Slot sim, which goes on while the tour does (the progress window shows it).
+-- Lootified - the tour: a spotlight over the real window, one short step per active page, the Best in Slot filter,
+-- search, and settings. It describes the percent list and manual Gear Planner.
 -- It starts once by itself, the first time the player opens the window outside combat and instances
 -- (LootifiedData.tourDone), and again from the options or with /lf tour. Tour.New makes a tour of another window with the
 -- same spotlight and text box (the filter's panel explains itself).
@@ -56,46 +54,20 @@ local function Content() return UI.frame.content end
 -- title, text: shown in the box. enter(tour): brings up what the step shows. target(tour): the frames the spotlight goes around (nil: everything
 -- dimmed). place: "inside" puts the box into the spotlight (whole pages), otherwise it goes next to it. interactive:
 -- the spotlight lets the mouse through (else the page below does not react). pad: spotlight margin around the target.
--- action(): a button above the others ({ text, glyph, onClick }), nil: none.
--- The spec the Best in Slot sim runs for from the tour: the character's, when the simulator builds its list (a damage
--- spec).
-local function SimSpec()
-    local spec = Player:GetActiveSpec()
-    if LJ.Modules.On("bis") and UI.Sim.RanksItems(spec) then return spec end
-end
-local function SimRuns(spec)
-    local run = LJ.SimBiS.running
-    return run ~= nil and run.spec.key == spec.key
-end
--- What Alt+Click on an item does (the upgrade check: UI/ItemCheckBox.lua): "sim" the item fights (Sim), "share" its
--- upgrade in percent by the stat weights (Percent); nil with the check off.
+-- Alt+Click opens the percent upgrade check when it is enabled.
 local function AltClick()
     local spec = Player:GetActiveSpec()
     if not (spec and LJ.db.upgradeCheck and LJ.Modules.On("bis")) then return nil end
-    return UI.Sim.RanksItems(spec) and "sim" or "share"
+    return "share"
 end
 local WELCOME = {
     title = "Welcome to Lootified",
-    -- the upgrades and the Best in Slot items only with their module; the Best in Slot sim for the specs the simulator
-    -- plays: to start, or that it runs
+    -- the upgrade and Best in Slot features appear only when their module is enabled
     text = function()
         if not LJ.Modules.On("bis") then
             return L("This is For you, your start page: the dungeons for your level. Click anything to open it.")
         end
-        local text = L("This is For you, your start page: the dungeons for your level with your upgrades and your next Best in Slot items. Click anything to open it.")
-        local spec = SimSpec()
-        if not spec then return text end
-        if SimRuns(spec) then
-            return text .. "\n\n" .. L("The Best in Slot sim is running: the small window shows how far it is. Take the tour meanwhile; your list is ready when it is done.")
-        end
-        return text .. "\n\n" .. L("Start the Best in Slot sim here: it builds your list from every item you can wear while you take the tour (a few minutes).")
-    end,
-    -- the button that runs the Best in Slot sim: with Sim only (Percent has none), not while it runs
-    action = function()
-        local spec = SimSpec()
-        if not spec or SimRuns(spec) then return nil end
-        return { text = "Best in Slot sim", glyph = "lightning",
-            onClick = function() UI.SimSpeed:Then(function() LJ.SimBiS.Start(spec) end) end }
+        return L("This is For you, your start page: the dungeons for your level with your upgrades and your next Best in Slot items. Click anything to open it.")
     end,
     enter = function() UI:Open("foryou") end,
     target = Content, place = "inside", pad = 0,
@@ -115,23 +87,29 @@ local WORLD = {
 }
 local BIS = {
     title = "Best in Slot",
-    -- the damage specs: the sim builds the list, else it comes from the spec's stat weights; a click on an item swaps
-    -- it (an own set takes it), Alt+Click checks any item
+    -- The stat-weighted list stays the recommendation; alternate selections are saved in Gear Planner.
     text = function()
-        local text = SimSpec()
-            and L("Your Best in Slot list on your character: the Best in Slot sim builds it from every item you can wear. An item's tooltip says where it drops.")
-            or L("Your Best in Slot list on your character, from the stat weights of your spec. An item's tooltip says where it drops.")
-        text = text .. " " .. L("Click an item to swap it for another one: an own set takes it and shows what it adds.")
+        local text = L("Your Best in Slot list on your character, from the stat weights of your spec. An item's tooltip says where it drops.")
         local alt = AltClick()
-        if alt == "sim" then
-            text = text .. " " .. L("Alt+Click sims any item against what you wear, also in your bags, the loot window and chat.")
-        elseif alt == "share" then
+        if alt == "share" then
             text = text .. " " .. L("Alt+Click any item, also in your bags, the loot window and chat, for its upgrade in percent by your stats.")
         end
         return text
     end,
     enter = function() UI:Open("bis") end,
     target = Content, place = "inside", pad = 0,
+}
+local GEAR_PLANNER = {
+    title = "Gear Planner",
+    text = L("Gear Planner starts empty. Choose alternatives from What I wear or Best in Slot to build a set; your choices stay saved until you change or clear them."),
+    enter = function()
+        UI:Open("bis")
+        local page = UI.pages.bis
+        page.view = "gearPlanner"
+        page:Refresh()
+    end,
+    target = function() return UI.pages.bis.viewChips[3], UI.pages.bis.model end,
+    pad = 6,
 }
 -- the filter's button above the character; its panel explains itself the first time it opens (UI/ListFilter.lua).
 local FILTER = {
@@ -141,18 +119,6 @@ local FILTER = {
     end,
     enter = function() UI:Open("bis") end,
     target = function() return UI.pages.bis.filterButton end,
-    pad = 6,
-}
--- the sheet's two buttons: the Best in Slot sim, the simulator with everything else (the window explains itself the
--- first time: UI/SimWindow.lua)
-local SIMULATOR = {
-    title = "Simulator",
-    text = function()
-        return F(L("Best in Slot sim builds your list again after new gear or a level; it says \"%s\" while your list fits. Open simulator holds the rest: your character's damage, your own sets and the sets side by side. It explains itself the first time you open it."),
-            L("Up to date"))
-    end,
-    enter = function() UI:Open("bis") end,
-    target = function() return UI.pages.bis.bisButton, UI.pages.bis.simButton end,
     pad = 6,
 }
 local SEARCH = {
@@ -174,9 +140,7 @@ local PANE_JOURNAL = {
     text = function()
     local text = L("Every dungeon and raid as a picture: the best one for you on top, the others below (\"My level only\" shows the ones for your level). A dungeon shows its bosses on the left and the picked boss's loot on the right. Quests are next to Bosses.")
         local alt = AltClick()
-        if alt == "sim" then
-            text = text .. " " .. L("Alt+Click an item in the loot to sim it against what you wear.")
-        elseif alt == "share" then
+        if alt == "share" then
             text = text .. " " .. L("Alt+Click an item in the loot for its upgrade in percent by your stats.")
         end
         return text
@@ -214,13 +178,9 @@ local DB_TABLE = {
         local parts = {}
         local alt = AltClick()
         if LJ.Modules.On("bis") then
-            parts[1] = UI.Sim.RanksItems(Player:GetActiveSpec())
-                and L("The green arrow marks the items of your Best in Slot list, with the damage they add (sort by For you to see the biggest first).")
-                or L("The green arrow marks the items of your Best in Slot list (sort by For you to see the best first).")
+            parts[1] = L("The green arrow marks the items of your Best in Slot list (sort by For you to see the best first).")
         end
-        if alt == "sim" then
-            parts[#parts + 1] = L("Click a row for its details; Alt+Click sims an item against what you wear, right-click for more.")
-        elseif alt == "share" then
+        if alt == "share" then
             parts[#parts + 1] = L("Click a row for its details; Alt+Click shows an item's upgrade in percent by your stats, right-click for more.")
         else
             parts[#parts + 1] = L("Click a row for its details, right-click for more.")
@@ -283,9 +243,8 @@ local function BuildSteps()
         if On("world") then Add(WORLD) end
         if On("bis") then
             Add(BIS)
+            Add(GEAR_PLANNER)
             Add(FILTER)
-            -- Sim: the sheet's Best in Slot sim and simulator buttons (in Percent the sheet has no Best in Slot sim)
-            if not LJ.NO_SIM and UI.Sim.RanksItems(Player:GetActiveSpec()) then Add(SIMULATOR) end
         end
         Add(SEARCH)
     end

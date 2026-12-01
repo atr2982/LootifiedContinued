@@ -14395,6 +14395,13 @@ LJ.Locales.frFR = function()
             [2652] = "Shen’dralas",
         },
         ui = {
+            -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
+            ["Gear Planner"] = "Planificateur d’équipement",
+            ["Clear planner"] = "Vider le planificateur",
+            ["Removes every selected item from the Gear Planner."] = "Retire tous les objets sélectionnés du planificateur d’équipement.",
+            ["Click to choose an item for your Gear Planner."] = "Cliquez pour choisir un objet pour votre planificateur d’équipement.",
+            ["Remove from Gear Planner"] = "Retirer du planificateur d’équipement",
+            ["Gear Planner starts empty. Choose alternatives from What I wear or Best in Slot to build a set; your choices stay saved until you change or clear them."] = "Le planificateur d’équipement commence vide. Choisissez des alternatives dans Mon équipement ou Best in Slot pour créer un ensemble ; vos choix resteront enregistrés jusqu’à ce que vous les changiez ou vidiez le planificateur.",
             ["Live dungeon finder rows at player level %s (%d LFD, %d browser):"] = "Entrées du chercheur de donjons au niveau %s (%d LFD, %d navigateur) :",
             ["Browser activity %s | %s | minimum %s | suggested levels %s-%s | map %s"] = "Activité du navigateur %s | %s | minimum %s | niveaux suggérés %s-%s | carte %s",
             ["  Built into the addon: %d items, %d without server data (game %s)"] = "  Intégrés à l’addon : %d objets, %d sans données serveur (jeu %s)",
@@ -14509,7 +14516,7 @@ LJ.Locales.frFR = function()
             ["Alliance only"] = "Alliance uniquement",
             ["Alliance quests"] = "Quêtes de l’Alliance",
             ["Almost any mob of level %s"] = "Presque tout monstre de niveau %s",
-            ["Also the items your class can put on from a higher level, up to 60. The sim counts them as if you could wear them now."] = "Aussi les objets que votre classe pourra porter à un niveau supérieur, jusqu’au 60. La simulation les compte comme si vous pouviez déjà les porter.",
+            ["Also show items your class can equip at a higher level, up to 60."] = "Afficher aussi les objets que votre classe pourra équiper à un niveau supérieur, jusqu’au niveau 60.",
             ["Alt+Click an item in the loot for its upgrade in percent by your stats."] = "Alt+clic sur un objet du butin pour son amélioration en pourcentage selon vos caractéristiques.",
             ["Alt+Click an item in the loot to sim it against what you wear."] = "Alt+clic sur un objet du butin pour le simuler contre votre équipement.",
             ["Alt+Click any item, also in your bags, the loot window and chat, for its upgrade in percent by your stats."] = "Alt+clic sur n’importe quel objet, aussi dans vos sacs, la fenêtre de butin et la discussion, pour son amélioration en pourcentage selon vos caractéristiques.",

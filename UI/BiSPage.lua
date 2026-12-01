@@ -1,16 +1,8 @@
--- Lootified - Best in Slot of the modern and the classic look: the character's Best in Slot list (Core/BiS.lua: the sim's
--- winners with Sim, the hidden ranking with Percent) as a character sheet: the character in the middle wears the list,
--- its slots around it (a column at each side, the weapons below), each with the item's icon and name and, in green, the
--- damage the sim found it adds (Percent: the share by the stat weights); where it drops shows in its tooltip. Chips
--- above the character switch the sheet between what is worn (each slot with what its Best in Slot item adds) and the
--- list, what the list's set adds between them, or to an own set of the planner, with what that set adds below them. A
--- click on a slot lists the items of the list it can put on there (a search, the armor kinds), with their numbers: a
--- pick goes in the own set the sheet shows (on the list or what is worn, a free own set takes that view's items first);
--- on an own set None takes the slot's item out.
--- The header: the spec, the list's level, the weapons, what the sim found, in the middle the filter (UI/ListFilter.lua:
--- the spec and the sources the list takes, in a panel at the right), at the right the Best in Slot sim and the simulator
--- (on an own set with Sim: that set simmed). The wishlist takes items by the item menu (a right click). The classic
--- look draws the header and the character on dark panels.
+-- Lootified - Best in Slot of the modern and the classic look: What I wear, the scored Best in Slot list, and the
+-- player's persistent Gear Planner. Planner choices are manual and never change when the level, spec or scores change.
+-- Picking an alternative from What I wear or Best in Slot adds that item to the Gear Planner.
+-- The header shows the spec, list level, weapon type and Best in Slot filter. The character panel shows worn gear, the
+-- generated Best in Slot list, or the player's saved Gear Planner. The classic look draws it on dark panels.
 local _, LJ = ...
 local L, F = LJ.L, LJ.F
 
@@ -114,7 +106,7 @@ function Page:CreateHeader(main)
     header.title = Widgets.Text(header, "heroMid", Theme.IsClassic() and H.title or C.white)
     header.title:SetPoint("TOPLEFT", 22, -12)
     if not Theme.IsClassic() then header.title:SetShadowOffset(0, -2) end
-    -- the list's level, the weapons, what the sim found
+    -- the list's level and weapon type
     header.sub = Widgets.Text(header, "body", C.text3)
     header.sub:SetPoint("TOPLEFT", header.title, "BOTTOMLEFT", 0, -3)
 
@@ -213,7 +205,7 @@ function Page:Create(root)
     doll:SetPoint("TOPLEFT", 0, -HEADER_HEIGHT)
     doll:SetPoint("BOTTOMRIGHT")
     self.doll = doll
-    -- what the sheet shows: "bis" (the Best in Slot list), "worn" or the number of an own set
+    -- what the sheet shows: "bis" (the Best in Slot list), "worn", or the saved manual Gear Planner
     self.view = "bis"
     self:CreateWell(doll)
 
@@ -360,7 +352,7 @@ function Page:CreateWell(doll)
     end)
     self.model = model
 
-    -- the views (Page:LayoutViews): what is worn and the Best in Slot list
+    -- the views (Page:LayoutViews): what is worn, Best in Slot, and the player's saved Gear Planner
     local row = CreateFrame("Frame", nil, well)
     row:SetFrameLevel(model:GetFrameLevel() + 2)
     row:SetPoint("TOPLEFT", 8, -8)
@@ -368,7 +360,7 @@ function Page:CreateWell(doll)
     row:SetHeight(24 + VIEW_GAP + 24)
     self.viewRow = row
     self.viewChips = {}
-    local views = { "worn", "bis" }
+    local views = { "worn", "bis", "gearPlanner" }
     for _, view in ipairs(views) do
         local chip = Widgets.CreateChip(row, "", nil, 24)
         chip.view = view
@@ -385,17 +377,24 @@ function Page:CreateWell(doll)
     end
     -- between What I wear and Best in Slot: what the Best in Slot set adds, an arrow toward it
     self.viewGain = Widgets.Text(row, "smallSemi", C.okText)
-    -- under the own sets: what the set the sheet shows adds
-    self.setGain = Widgets.Text(row, "smallSemi", C.text3)
+    self.clearPlanner = Widgets.CreateButton(row, "Clear planner", "ghost", "close", nil, 24)
+    self.clearPlanner:SetScript("OnClick", function()
+        local picks = LJ.cdb.gearPlanner
+        for slot in pairs(picks) do picks[slot] = nil end
+        Util.PlaySound("U_CHAT_SCROLL_BUTTON")
+        self:Refresh()
+    end)
+    Widgets.SetTooltip(self.clearPlanner, "Clear planner", "Removes every selected item from the Gear Planner.", "ANCHOR_BOTTOM")
 end
 
--- The view chips centered above the character: What I wear and Best in Slot with the percent gain between them.
+-- What I wear and Best in Slot share the top row with their gain; the persistent, manually selected Gear Planner is
+-- centered on the second row, with its clear action beside it while selected.
 function Page:LayoutViews(view, gain)
-    local rows, line = 1, 0
     local width = self.well:GetWidth() - 16
-    local worn, bis = self.viewChips[1], self.viewChips[2]
+    local worn, bis, planner = self.viewChips[1], self.viewChips[2], self.viewChips[3]
     worn:SetLabel("What I wear")
     bis:SetLabel("Best in Slot")
+    planner:SetLabel("Gear Planner")
     local arrow = Theme.GlyphString("arrowRight", 12, C.okText)
     self.viewGain:SetText(gain and (gain .. " " .. arrow) or arrow)
     local x = math.floor((width - worn:GetWidth() - Widgets.TextWidth(self.viewGain) - bis:GetWidth()
@@ -406,12 +405,23 @@ function Page:LayoutViews(view, gain)
     self.viewGain:SetPoint("LEFT", worn, "RIGHT", VIEW_GAP, 0)
     bis:ClearAllPoints()
     bis:SetPoint("LEFT", self.viewGain, "RIGHT", VIEW_GAP, 0)
+    local clear = self.clearPlanner
+    clear:SetShown(view == "gearPlanner")
+    clear:SetEnabled(view == "gearPlanner" and next(LJ.cdb.gearPlanner) ~= nil)
+    local secondWidth = planner:GetWidth() + (view == "gearPlanner" and (VIEW_GAP + clear:GetWidth()) or 0)
+    planner:ClearAllPoints()
+    planner:SetPoint("TOPLEFT", math.floor((width - secondWidth) / 2), -(24 + VIEW_GAP))
+    if view == "gearPlanner" then
+        clear:ClearAllPoints()
+        clear:SetPoint("LEFT", planner, "RIGHT", VIEW_GAP, 0)
+    end
     for _, chip in ipairs(self.viewChips) do chip:SetActive(chip.view == view) end
-    self.model:SetPoint("TOPLEFT", 4, -(8 + rows * (24 + VIEW_GAP) + 4))
+    self.model:ClearAllPoints()
+    self.model:SetPoint("TOPLEFT", 4, -(8 + 2 * (24 + VIEW_GAP) + 4))
+    self.model:SetPoint("BOTTOMRIGHT", -4, 4)
 end
 
--- A view chip: the sheet and the character show that gear (an empty own set: its empty slots, a click on one puts an
--- item in it).
+-- A view chip: the sheet and character preview show the worn gear, scored list, or saved manual Gear Planner.
 function Page:SetView(view)
     Util.PlaySound("U_CHAT_SCROLL_BUTTON")
     self.view = view
@@ -534,7 +544,7 @@ function Page:CreateFlyout(root)
     -- under the rows: the items of higher levels too (kept: LJ.db.sim.higher, the planner's picker's too), which items
     -- show, what their numbers are
     fly.higher = Widgets.CreateToggle(fly, "Higher levels",
-        "Also the items your class can put on from a higher level, up to 60. The sim counts them as if you could wear them now.")
+        "Also show items your class can equip at a higher level, up to 60.")
     fly.higher.onChange = function(_, on)
         LJ.db.sim.higher = on
         fly.offset = 0
@@ -612,8 +622,7 @@ function Page:FlyoutRow(i)
     return row
 end
 
--- None: first in the list of an own set's slot that shows an item (Page:LayoutFlyout), the slot's empty picture; a
--- click takes the item out of the set.
+-- None: first in the list of a populated Gear Planner slot; clicking it clears only that slot.
 function Page:CreateNone(fly)
     local row = CreateFrame("Button", nil, fly)
     row:SetSize(ROW_WIDTH, 32)
@@ -626,7 +635,7 @@ function Page:CreateNone(fly)
     row.name:SetText(L("None"))
     row.src = Widgets.Text(row, "small", C.text3)
     row.src:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", 8, 0)
-    row.src:SetText(L("Remove from this set"))
+    row.src:SetText(L("Remove from Gear Planner"))
     row:SetScript("OnEnter", function(r) r.hovered = true FlyRowVisual(r) end)
     row:SetScript("OnLeave", function(r) r.hovered = false FlyRowVisual(r) end)
     row:SetScript("OnClick", function()
@@ -637,16 +646,22 @@ function Page:CreateNone(fly)
     return row
 end
 
--- The slot's list beside it (Page:LayoutFlyout): the items of the list the character can put on there (UI.Sim.SlotItems:
--- what is worn, the own set's, the Best in Slot item, the sim's picks and the bags first; with Higher levels those of
--- higher levels last), a click puts one in an own set (Page:PickItem); on an own set None first takes the slot's item
--- out.
+-- The slot's list beside it (Page:LayoutFlyout); choices are kept in the Gear Planner and never update the Best in Slot list.
 function Page:ShowFlyout(slotFrame)
     local spec = self:GetViewSpec()
     if not spec then return end
     local fly = self.flyout
-    fly.entries = UI.Sim.SlotItems(spec, slotFrame.slot, type(self.view) == "number" and self.view or nil,
-        LJ.db.sim.higher)
+    fly.entries = UI.Sim.SlotItems(spec, slotFrame.slot, nil, LJ.db.sim.higher)
+    if self.view == "gearPlanner" then
+        local selected = LJ.cdb.gearPlanner[slotFrame.slot]
+        if selected then
+            local found = false
+            for _, entry in ipairs(fly.entries) do
+                if entry.id == selected then found = true; break end
+            end
+            if not found then table.insert(fly.entries, 1, { id = selected }) end
+        end
+    end
     self:LayoutFlyout()
     if not fly:IsShown() then
         fly:Show()
@@ -656,11 +671,8 @@ function Page:ShowFlyout(slotFrame)
     self:MarkPicked()
 end
 
--- The slot's list: its name and how many items it has, the search, the armor chips (the armor slots of a class that
--- wears more than one kind: how many items each kind has), None (an own set's slot with an item), the items the search
--- and the chip leave from the offset (PICK_ROWS) each with its number (UI.Sim.ItemNumber) and why it is among the
--- first, the item the slot shows marked; under them Higher levels, which items show and the note on the numbers. Its
--- place: beside the slot toward the character, inside the window.
+-- The slot picker lists candidates, search and armor filters. Planner selections stay manual; other views retain their
+-- existing percent-based comparison details.
 function Page:LayoutFlyout()
     local fly = self.flyout
     local slotFrame = fly.owner
@@ -698,8 +710,8 @@ function Page:LayoutFlyout()
         end
     end
     if kinds then y = y - 30 end
-    -- an own set's slot that shows an item: None first
-    local none = type(self.view) == "number" and slotFrame.itemID ~= nil
+    -- a populated Gear Planner slot can be emptied without changing the other selections
+    local none = self.view == "gearPlanner" and slotFrame.itemID ~= nil
     fly.none:SetShown(none)
     if none then
         fly.none.icon:SetItem(nil)
@@ -719,7 +731,7 @@ function Page:LayoutFlyout()
         fly.empty:SetPoint("TOPLEFT", 14, y - 4)
         y = y - 24
     end
-    local hint = { LJ.Tooltip.Hint(type(self.view) == "number" and "Click: put it in this set" or "Click: put it in an own set") }
+    local hint = { LJ.Tooltip.Hint("Click for alternatives") }
     local numbers = false
     for i = 1, count do
         local entry = entries[found[first + i - 1]]
@@ -733,7 +745,8 @@ function Page:LayoutFlyout()
         row.src:SetText(kind and (Theme.ColorText(Util.Upper(L(KIND_NAMES[kind])), C.text4) .. "  " .. src) or src)
         row.tag:SetText(entry.tag or "")
         Widgets.SetTextColor(row.tag, entry.higher and C.warn or C.text3)
-        local value, color = UI.Sim.ItemNumber(spec, slot, entry.id)
+        local value, color
+        if self.view ~= "gearPlanner" then value, color = UI.Sim.ItemNumber(spec, slot, entry.id) end
         row.value:SetText(value or "")
         if value then
             Widgets.SetTextColor(row.value, color)
@@ -811,32 +824,23 @@ function Page:OnSlotClick(slotFrame, button)
     self:ToggleFlyout(slotFrame)
 end
 
--- An item picked in a slot's list: it goes in the own set the sheet shows (nil: None, the own set's slot is empty
--- again). The Best in Slot list and what is worn stay as they are: a free own set takes the view's items first and the
--- sheet shows it (both sets have items: the popup says so). One PLANS_CHANGED refreshes the sheet (UI.Sim.PutInSet).
+-- A picker choice is saved into the Gear Planner. Choosing from What I wear or Best in Slot switches there and adds
+-- only the selected item; choosing while already in the Gear Planner changes only that planner slot.
 function Page:PickItem(slot, id)
     self.flyout:Hide()
     if id == self.slots[slot].itemID then return end
-    local n = self.view
-    if type(n) ~= "number" then
+    if self.view ~= "gearPlanner" then
         assert(id, "None outside an own set")
-        local from = n == "bis" and "sheet" or "worn"
-        n = nil
-        for i, plan in ipairs(LJ.cdb.plans) do
-            if not next(plan) then
-                n = i
-                break
-            end
-        end
-        if not n then
-            UI.SimNotice:Show(L("Planner"),
-                L("Both your own sets have items already: pick one of them above the character to change it, or empty one in the planner."))
-            return
-        end
-        self.view = n
-        UI.Sim.FillSet(n, from, self:GetViewSpec())
+        self.view = "gearPlanner"
     end
-    UI.Sim.PutInSet(n, slot, id)
+    local picks = LJ.cdb.gearPlanner
+    picks[slot] = id
+    if slot == "MAINHAND" and BiS.IsTwoHand(id) then
+        picks.OFFHAND = nil
+    elseif slot == "OFFHAND" and BiS.IsTwoHand(picks.MAINHAND) then
+        picks.MAINHAND = nil
+    end
+    self:Refresh()
 end
 
 -- The slot's list: shown (from its start: no search, every armor kind; the filter's panel closes), or hidden when it
@@ -895,8 +899,7 @@ function Page:Refresh()
     local ranks = UI.Sim.RanksItems(spec)
     local shares = not ranks
 
-    -- what the sheet shows: the Best in Slot list, what is worn or an own set (only its items; an empty one: its empty
-    -- slots, a click on one puts an item in it)
+    -- what the sheet shows: the Best in Slot list, what is worn, or only the player's saved Gear Planner selections
     self.ranking = ranking
     local view = self.view
     local function ListOf(slot) return BiS.ResolveSlot(spec, slot, self.ranking) end
@@ -904,6 +907,7 @@ function Page:Refresh()
     local function ItemOf(slot)
         if view == "bis" then return ListOf(slot) or WornOf(slot) end
         if view == "worn" then return WornOf(slot) end
+        if view == "gearPlanner" then return LJ.cdb.gearPlanner[slot] end
     end
 
     -- header
@@ -951,7 +955,9 @@ function Page:Refresh()
             frame.name:SetText(Theme.ItemName(itemID))
             -- what is worn: what the slot's best adds over it; else the share the item adds (Percent), what is worn is
             -- best (no pick of the sim beats it) or the damage the item adds
-            if bestGain then
+            if view == "gearPlanner" then
+                gain = ""
+            elseif bestGain then
                 gain = bestGain
             elseif shares then
                 local pct = LJ.ItemCheck.SlotShare(spec, slot, itemID)
@@ -969,7 +975,9 @@ function Page:Refresh()
             frame.icon.icon:SetTexture(emptyIcon)
             frame.name:SetText(Theme.ColorText(frame.labelText, C.text4))
             gain = bestGain or ""
-            if view == "worn" then
+            if view == "gearPlanner" then
+                frame.why = L("Click to choose an item for your Gear Planner.")
+            elseif view == "worn" then
                 frame.why = L("Nothing worn")
             elseif LJ.SimBiS.Simmed(spec, slot) then
                 frame.why = L("No item adds a percent upgrade")

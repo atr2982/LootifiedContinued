@@ -15108,6 +15108,13 @@ LJ.Locales.ruRU = function()
             [2652] = "Шен'дралас",
         },
         ui = {
+            -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
+            ["Gear Planner"] = "Планировщик экипировки",
+            ["Clear planner"] = "Очистить планировщик",
+            ["Removes every selected item from the Gear Planner."] = "Удаляет все выбранные предметы из планировщика экипировки.",
+            ["Click to choose an item for your Gear Planner."] = "Нажмите, чтобы выбрать предмет для планировщика экипировки.",
+            ["Remove from Gear Planner"] = "Убрать из планировщика экипировки",
+            ["Gear Planner starts empty. Choose alternatives from What I wear or Best in Slot to build a set; your choices stay saved until you change or clear them."] = "Планировщик экипировки начинается пустым. Выбирайте предметы вместо текущих в разделах «Надето» или BiS, чтобы собрать комплект. Выбор сохранится, пока вы его не измените или не очистите планировщик.",
             ["Live dungeon finder rows at player level %s (%d LFD, %d browser):"] = "Записи поиска подземелий для уровня %s (LFD: %d, в браузере: %d):",
             ["Browser activity %s | %s | minimum %s | suggested levels %s-%s | map %s"] = "Активность браузера %s | %s | минимальный уровень %s | рекомендуемые уровни %s–%s | карта %s",
             ["  Built into the addon: %d items, %d without server data (game %s)"] = "  Встроено в аддон: предметов — %d, без данных сервера — %d (игра %s)",
@@ -15222,7 +15229,7 @@ LJ.Locales.ruRU = function()
             ["Alliance only"] = "Только Альянс",
             ["Alliance quests"] = "Задания Альянса",
             ["Almost any mob of level %s"] = "Почти любой моб %s ур.",
-            ["Also the items your class can put on from a higher level, up to 60. The sim counts them as if you could wear them now."] = "Также предметы, которые ваш класс сможет надеть на более высоком уровне, вплоть до 60-го. Сим считает их так, будто вы уже можете их надеть.",
+            ["Also show items your class can equip at a higher level, up to 60."] = "Также показывать предметы, которые ваш класс сможет надеть на более высоком уровне, вплоть до 60-го.",
             ["Alt+Click an item in the loot for its upgrade in percent by your stats."] = "Alt+клик по предмету из добычи показывает улучшение в процентах по вашим характеристикам.",
             ["Alt+Click an item in the loot to sim it against what you wear."] = "Alt+клик по предмету из добычи просчитывает его против надетого.",
             ["Alt+Click any item, also in your bags, the loot window and chat, for its upgrade in percent by your stats."] = "Alt+клик по любому предмету — и в сумках, в окне добычи и в чате — показывает улучшение в процентах по вашим характеристикам.",
