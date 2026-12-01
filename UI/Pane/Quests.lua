@@ -664,6 +664,9 @@ function PQ.FillDetail(sheet, qid, inst, onStep)
         local cells = {}
         for _, it in ipairs(q.items or {}) do
             local sub = it.src and it.src ~= "" and it.src or nil
+            if it.inInstance and inst then
+                sub = (sub and (sub .. " · ") or "") .. inst.name
+            end
             if it.count and it.count > 1 then sub = it.count .. "x" .. (sub and (" · " .. sub) or "") end
             cells[#cells + 1] = { id = it.id, count = it.count, chance = it.chance, sub = sub,
                 extraTooltip = it.questDrop and { { L("Drops only while you are on the quest."), 0.8, 0.8, 0.8 } } or nil }

@@ -125,7 +125,13 @@ local newInstanceQuestFixes = {
         start = { kind = "npc", id = 264074, zone = "Mulgore", map = 1412, x = 32.5, y = 20.7 },
         finish = { kind = "npc", id = 264074, zone = "Mulgore", map = 1412, x = 32.5, y = 20.7 },
     }, -- Zum'rah's Head -> An'she's Radiance; Mazu'kon at Skywatcher Plateau
-    [96776] = { side = "H", pre = { 96775 }, next = { 97197 } }, -- An'she's Radiance -> Fragment of the Firelands
+    [96776] = {
+        side = "H",
+        pre = { 96775 },
+        next = { 97197 },
+        start = { kind = "npc", id = 268557, zone = "Mulgore", map = 1412, x = 32.6, y = 24.2 },
+        finish = { kind = "npc", id = 268557, zone = "Mulgore", map = 1412, x = 32.6, y = 24.2 },
+    }, -- An'she's Radiance -> Fragment of the Firelands; Olana Brighthoof
     [97196] = {
         side = "H",
         start = {
@@ -148,7 +154,71 @@ local newInstanceQuestFixes = {
         },
     }, -- The Coldbringer's Eye
     [97197] = { side = "H", pre = { 96776 } }, -- Fragment of the Firelands
-    [93404] = { side = "BOTH" }, -- Rot and Regret
+    -- Shen'dralas pylon chain leading into Forlorn Gardens and Maraudon.
+    [92914] = {
+        side = "BOTH",
+        next = { 96010 },
+        start = { map = 2652, x = 43.7, y = 34.4 },
+        finish = { kind = "npc", id = 253471, map = 2652, x = 35.2, y = 46.6 },
+    }, -- Strange Pylons -> Fragments of the Pylons
+    [96010] = {
+        side = "BOTH",
+        pre = { 92914 },
+        next = { 96018 },
+        start = { kind = "npc", id = 253471, map = 2652, x = 35.2, y = 46.6 },
+        finish = { kind = "npc", id = 253471, map = 2652, x = 35.2, y = 46.6 },
+    }, -- Fragments of the Pylons -> Powering the Pylons
+    [96018] = {
+        side = "BOTH",
+        pre = { 96010 },
+        next = { 93016 },
+        start = { kind = "npc", id = 253471, map = 2652, x = 35.2, y = 46.6 },
+        finish = { kind = "npc", id = 253471, map = 2652, x = 35.2, y = 46.6 },
+    }, -- Powering the Pylons -> A Brief History Lesson
+    [93016] = {
+        side = "BOTH",
+        pre = { 96018 },
+        next = { 93394 },
+        start = { kind = "npc", id = 253471, map = 2652, x = 35.2, y = 46.6 },
+        finish = { kind = "npc", id = 253471, map = 2652, x = 35.2, y = 46.6 },
+    }, -- A Brief History Lesson -> Meeting the Magister
+    [93394] = {
+        side = "BOTH",
+        pre = { 93016 },
+        next = { 93341 },
+        start = { kind = "npc", id = 253471, map = 2652, x = 35.2, y = 46.6 },
+        finish = { kind = "npc", id = 254656, map = 2652, x = 47.4, y = 76.5 },
+    }, -- Meeting the Magister -> Forlorn Gardens
+    [93341] = {
+        side = "BOTH",
+        pre = { 93394 },
+        next = { 93594 },
+        start = { kind = "npc", id = 254578, name = "Mithera", zone = "Shen'dralas", map = 2652, x = 53.0, y = 75.8 },
+        finish = { kind = "npc", id = 254578, name = "Mithera", zone = "Shen'dralas", map = 2652, x = 53.0, y = 75.8 },
+    }, -- Forlorn Gardens -> Word of the Woods
+    [93594] = {
+        side = "BOTH",
+        pre = { 93341 },
+        next = { 93404 },
+        start = { kind = "npc", id = 254578, name = "Mithera", zone = "Shen'dralas", map = 2652, x = 53.0, y = 75.8 },
+        finish = { kind = "npc", id = 254674, name = "Woodwyrd", zone = "Shen'dralas", map = 2652, x = 69.7, y = 71.8 },
+    }, -- Word of the Woods -> Rot and Regret
+    [93404] = {
+        side = "BOTH",
+        pre = { 93594 },
+        start = { kind = "npc", id = 254674, name = "Woodwyrd", zone = "Shen'dralas", map = 2652, x = 69.7, y = 71.8 },
+        finish = { kind = "npc", id = 254674, name = "Woodwyrd", zone = "Shen'dralas", map = 2652, x = 69.7, y = 71.8 },
+    }, -- Rot and Regret
+    [7066] = {
+        side = "BOTH",
+        start = { kind = "npc", id = 12238, name = "Zaetar's Spirit", inside = true },
+        startInside = true,
+    }, -- Seed of Life begins inside Maraudon after Princess Theradras
+    [7044] = {
+        side = "BOTH",
+        start = { kind = "npc", id = 13697, name = "Cavindra", zone = "Desolace", map = 1443, x = 31.9, y = 63.8 },
+        itemSourcesInInstance = true,
+    }, -- Legends of Maraudon; the two parts drop inside the instance
     [98830] = { side = "BOTH" }, -- The Broken Glaive
 
     -- Ruins of Lordaeron: restore faction-specific copies and the verified
@@ -304,6 +374,10 @@ for id, fix in pairs(newInstanceQuestFixes) do
         q.side = fix.side
         if fix.start then q.start = fix.start end
         if fix.finish then q.finish = fix.finish end
+        if fix.startInside ~= nil then q.startInside = fix.startInside end
+        if fix.itemSourcesInInstance then
+            for _, item in ipairs(q.items or {}) do item.inInstance = true end
+        end
         AddQuestLinks(q, "pre", fix.pre)
         AddQuestLinks(q, "next", fix.next)
         if type(fix.preAny) == "table" then

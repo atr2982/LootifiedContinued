@@ -1,3 +1,9 @@
+## 1.2.0.35 — 2026-12-01
+
+- Remove the level 7 Mulgore quest Rite of Vision from Maraudon's quest list so it no longer appears as a completed dungeon quest or inflates Maraudon's quest count.
+- Show the full Shen'dralas prerequisite chain leading to Maraudon's Rot and Regret, with map locations for the pylon and verified quest givers.
+- Add verified quest-giver map locations for Maraudon quests and identify quest items collected inside Maraudon in the Journal.
+
 ## 1.2.0.34 — 2026-12-01
 
 - Rename the Gear Planner button to “Clear All” and update its translations across enabled locale packs.
