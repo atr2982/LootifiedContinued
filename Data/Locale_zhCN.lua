@@ -14770,6 +14770,7 @@ LJ.Locales.zhCN = function()
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "装备规划器",
             ["Clear planner"] = "清空规划器",
+            ["Clear All"] = "全部清除",
             ["Removes every selected item from the Gear Planner."] = "移除装备规划器中所有已选物品。",
             ["Click to choose an item for your Gear Planner."] = "点击为装备规划器选择一件物品。",
             ["Remove from Gear Planner"] = "从装备规划器中移除",

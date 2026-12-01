@@ -14398,6 +14398,7 @@ LJ.Locales.frFR = function()
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "Planificateur d’équipement",
             ["Clear planner"] = "Vider le planificateur",
+            ["Clear All"] = "Tout effacer",
             ["Removes every selected item from the Gear Planner."] = "Retire tous les objets sélectionnés du planificateur d’équipement.",
             ["Click to choose an item for your Gear Planner."] = "Cliquez pour choisir un objet pour votre planificateur d’équipement.",
             ["Remove from Gear Planner"] = "Retirer du planificateur d’équipement",

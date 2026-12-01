@@ -15111,6 +15111,7 @@ LJ.Locales.ruRU = function()
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "Планировщик экипировки",
             ["Clear planner"] = "Очистить планировщик",
+            ["Clear All"] = "Очистить всё",
             ["Removes every selected item from the Gear Planner."] = "Удаляет все выбранные предметы из планировщика экипировки.",
             ["Click to choose an item for your Gear Planner."] = "Нажмите, чтобы выбрать предмет для планировщика экипировки.",
             ["Remove from Gear Planner"] = "Убрать из планировщика экипировки",

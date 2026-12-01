@@ -1,3 +1,7 @@
+## 1.2.0.34 — 2026-12-01
+
+- Rename the Gear Planner button to “Clear All” and update its translations across enabled locale packs.
+
 ## 1.2.0.33 — 2026-12-01
 
 - Add Gear Planner as a third Best in Slot view. It starts empty, shows only the player's manually selected items, and keeps those choices saved independently of level, spec, and scoring changes.

@@ -14400,6 +14400,7 @@ LJ.Locales.esES = function()
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "Planificador de equipo",
             ["Clear planner"] = "Vaciar planificador",
+            ["Clear All"] = "Borrar todo",
             ["Removes every selected item from the Gear Planner."] = "Quita todos los objetos seleccionados del planificador de equipo.",
             ["Click to choose an item for your Gear Planner."] = "Haz clic para elegir un objeto para tu planificador de equipo.",
             ["Remove from Gear Planner"] = "Quitar del planificador de equipo",

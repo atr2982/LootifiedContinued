@@ -377,7 +377,7 @@ function Page:CreateWell(doll)
     end
     -- between What I wear and Best in Slot: what the Best in Slot set adds, an arrow toward it
     self.viewGain = Widgets.Text(row, "smallSemi", C.okText)
-    self.clearPlanner = Widgets.CreateButton(row, "Clear planner", "ghost", "close", nil, 24)
+    self.clearPlanner = Widgets.CreateButton(row, "Clear All", "ghost", "close", nil, 24)
     self.clearPlanner:SetScript("OnClick", function()
         local picks = LJ.cdb.gearPlanner
         for slot in pairs(picks) do picks[slot] = nil end

@@ -15066,6 +15066,7 @@ LJ.Locales.koKR = function()
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "장비 계획기",
             ["Clear planner"] = "계획기 비우기",
+            ["Clear All"] = "모두 지우기",
             ["Removes every selected item from the Gear Planner."] = "장비 계획기에서 선택한 아이템을 모두 제거합니다.",
             ["Click to choose an item for your Gear Planner."] = "클릭하여 장비 계획기에 넣을 아이템을 선택하세요.",
             ["Remove from Gear Planner"] = "장비 계획기에서 제거",
