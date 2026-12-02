@@ -430,6 +430,11 @@ function Page:CreateDungeon(root)
             LJ.MapPin.Show({ map = entrance.map, x = entrance.x, y = entrance.y, title = inst.name, detail = L("Dungeon entrance") })
         end
     end)
+    self.dungeonInfoButton = Widgets.CreateButton(head, "Dungeon Info", "ghost", "scroll", nil, 30)
+    Widgets.SetTooltip(self.dungeonInfoButton, "Dungeon Info", "Open or close the dungeon run summary.", "ANCHOR_BOTTOM")
+    self.dungeonInfoButton:SetScript("OnClick", function()
+        if LJ.DungeonInfo then LJ.DungeonInfo:Toggle(self.inst.key) end
+    end)
 
     -- left: the Bosses | Quests switch over the bosses (or the quest list)
     local leftPanel = Kit.Panel(view)
@@ -662,6 +667,14 @@ function Page:RefreshHead()
     self.entranceButton:SetShown(inst.entrance ~= nil)
     self.entranceButton:ClearAllPoints()
     self.entranceButton:SetPoint("RIGHT", -16, 0)
+    self.dungeonInfoButton:SetShown(inst.kind == "dungeon")
+    self.dungeonInfoButton:ClearAllPoints()
+    if inst.kind == "dungeon" and inst.entrance then
+        self.dungeonInfoButton:SetPoint("RIGHT", self.entranceButton, "LEFT", -8, 0)
+    else
+        self.dungeonInfoButton:SetPoint("RIGHT", -16, 0)
+    end
+    self.dungeonInfoButton:SetActive(LJ.DungeonInfo and LJ.DungeonInfo:IsShownFor(inst.key))
 end
 
 -- key: "loot" (the bosses and the picked one's loot) or "quests"
@@ -969,6 +982,12 @@ end
 -- Map buttons show "Marked" for the spot on the map: redraw the quest when the mark changes.
 LJ:Listen("MAP_TARGET_CHANGED", function()
     if Page.root and Page.root:IsVisible() and Page.mode == "instance" and Page.tab == "quests" then Page:RefreshQuestDetail() end
+end)
+
+LJ:Listen("DUNGEON_INFO_VISIBILITY_CHANGED", function(_, key)
+    if Page.inst and Page.inst.key == key and Page.dungeonInfoButton then
+        Page.dungeonInfoButton:SetActive(LJ.DungeonInfo and LJ.DungeonInfo:IsShownFor(key))
+    end
 end)
 
 UI:RegisterPage("journal", Page, { "modern", "classic" })

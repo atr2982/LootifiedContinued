@@ -171,6 +171,7 @@ local function Apply(L)
         end
         for _, boss in ipairs(inst.bosses or {}) do
             -- bosses without an NPC ID (chests, groups) by their English name
+            boss.englishName = boss.englishName or boss.name
             local name = (boss.npc and L.npc[boss.npc]) or L.name[boss.name]
             if name then boss.name = name end
         end

@@ -1,0 +1,485 @@
+-- The small run summary shown inside a dungeon. It only reads the player's XP and money totals,
+-- the group's alive state, and encounter events; it never invokes Lootified's gear scorer.
+local _, LJ = ...
+local L = LJ.L
+local Widgets, Theme = LJ.Widgets, LJ.Theme
+local C = Theme.COLORS
+
+local Info = {}
+LJ.DungeonInfo = Info
+
+local WIDTH, HEAD_H, ROW_H = 310, 38, 23
+local CONTENT_GAP = 6
+local frame, rows, driver = nil, {}, nil
+local currentInstance, currentRun, previewInstance
+local lastXP, lastMoney, nextDeathScan, nextClock = nil, nil, 0, 0
+local merchantOpen = false
+
+local function settings()
+    LJ.cdb.dungeonInfo = type(LJ.cdb.dungeonInfo) == "table" and LJ.cdb.dungeonInfo or {}
+    return LJ.cdb.dungeonInfo
+end
+
+local function readable(value)
+    if value == nil then return false end
+    if issecretvalue then
+        local ok, secret = pcall(issecretvalue, value)
+        if not ok or secret then return false end
+    end
+    return true
+end
+
+local function safeCall(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, a, b, c, d, e, f, g, h, i, j = pcall(fn, ...)
+    if ok then return a, b, c, d, e, f, g, h, i, j end
+end
+
+local function norm(text)
+    if not readable(text) or type(text) ~= "string" then return "" end
+    return text:lower():gsub("[%s%p]", "")
+end
+
+local function dungeonList()
+    return LJ.instancesByKind and LJ.instancesByKind.dungeon or LJ.Data.Instances or {}
+end
+
+local function findDungeon(name, mapID)
+    local key = norm(name)
+    if key ~= "" then
+        for _, inst in ipairs(dungeonList()) do
+            if inst.kind == "dungeon" and (norm(inst.name) == key or norm(inst.englishName) == key) then
+                return inst
+            end
+        end
+    end
+    -- Forever's GetInstanceInfo instanceID is the instance map ID. Use it only when unique;
+    -- several wings/sub-dungeons can share an ID in Lootified's catalog.
+    if readable(mapID) and type(mapID) == "number" then
+        local found
+        for _, inst in ipairs(dungeonList()) do
+            if inst.kind == "dungeon" then
+                for _, id in ipairs(inst.instanceIDs or {}) do
+                    if id == mapID then
+                        if found then return nil end
+                        found = inst
+                    end
+                end
+            end
+        end
+        return found
+    end
+end
+
+local function context()
+    local name, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+    if not readable(instanceType) or instanceType ~= "party" then return nil end
+    return findDungeon(name, mapID)
+end
+
+local function now()
+    return safeCall(GetServerTime) or safeCall(time) or 0
+end
+
+local function readXP()
+    local level = safeCall(UnitLevel, "player")
+    local xp = safeCall(UnitXP, "player")
+    local maxXP = safeCall(UnitXPMax, "player")
+    if not (readable(level) and readable(xp) and readable(maxXP)) then return nil end
+    if type(level) ~= "number" or type(xp) ~= "number" or type(maxXP) ~= "number" then return nil end
+    return { level = level, xp = xp, max = maxXP }
+end
+
+local function readMoney()
+    local money = safeCall(GetMoney)
+    if readable(money) and type(money) == "number" then return money end
+end
+
+local function groupUnits()
+    local units = { "player" }
+    local count = safeCall(GetNumGroupMembers) or 0
+    if not readable(count) or type(count) ~= "number" then count = 0 end
+    local inRaid = safeCall(IsInRaid)
+    if readable(inRaid) and inRaid == true then
+        for i = 1, math.min(count, 40) do units[#units + 1] = "raid" .. i end
+    else
+        for i = 1, math.min(math.max(count - 1, 0), 4) do units[#units + 1] = "party" .. i end
+    end
+    return units
+end
+
+local function isDead(unit)
+    local dead = safeCall(UnitIsDeadOrGhost, unit)
+    if not readable(dead) or type(dead) ~= "boolean" or not dead then return false end
+    local feign = safeCall(UnitIsFeignDeath, unit)
+    return not (readable(feign) and feign == true)
+end
+
+local function initialDeadSet()
+    local dead = {}
+    for _, unit in ipairs(groupUnits()) do
+        local guid = safeCall(UnitGUID, unit)
+        if readable(guid) and type(guid) == "string" and isDead(unit) then dead[guid] = true end
+    end
+    return dead
+end
+
+local function createRun(inst)
+    local store = LJ.cdb.dungeonInfo
+    currentRun = {
+        key = inst.key,
+        started = now(),
+        lastSeen = now(),
+        active = true,
+        xp = 0,
+        gold = 0,
+        deaths = 0,
+        dead = initialDeadSet(),
+        killed = {},
+        hidden = false,
+    }
+    store.run = currentRun
+    lastXP, lastMoney = readXP(), readMoney()
+end
+
+local function resumeRun(inst)
+    local stored = LJ.cdb.dungeonInfo and LJ.cdb.dungeonInfo.run
+    if type(stored) == "table" and stored.key == inst.key and stored.active == true
+        and type(stored.started) == "number" and now() - (stored.lastSeen or stored.started) < 1800 then
+        currentRun = stored
+        currentRun.dead = type(currentRun.dead) == "table" and currentRun.dead or {}
+        currentRun.killed = type(currentRun.killed) == "table" and currentRun.killed or {}
+        currentRun.lastSeen = now()
+        lastXP, lastMoney = readXP(), readMoney()
+        return true
+    end
+    createRun(inst)
+    return false
+end
+
+local function ensureFrame()
+    if frame then return end
+    frame = CreateFrame("Frame", "LootifiedDungeonInfo", UIParent)
+    frame:SetWidth(WIDTH)
+    frame:SetFrameStrata("DIALOG")
+    frame:SetFrameLevel(80)
+    frame:SetClampedToScreen(true)
+    frame:SetMovable(true)
+    local position = settings().position
+    if type(position) == "table" and type(position.point) == "string" and type(position.relativePoint) == "string"
+        and type(position.x) == "number" and type(position.y) == "number" then
+        frame:SetPoint(position.point, UIParent, position.relativePoint, position.x, position.y)
+    else
+        frame:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -24, -145)
+    end
+    frame.fill = Widgets.CreateBox(frame, "BACKGROUND", -2, 10)
+    frame.ring = Widgets.CreateBox(frame, "BACKGROUND", -1, 10, true)
+    local function styleBackground()
+        frame.fill:SetGradient("VERTICAL", C.winTop, C.winBottom)
+        frame.ring:SetColor(Theme.IsClassic() and Theme.HEARTH.windowBorder or Theme.PANE.windowBorder)
+    end
+    styleBackground()
+
+    frame.header = CreateFrame("Frame", nil, frame)
+    frame.header:SetPoint("TOPLEFT", 12, -8)
+    frame.header:SetPoint("TOPRIGHT", -8, -8)
+    frame.header:SetHeight(HEAD_H)
+    frame.header:EnableMouse(true)
+    frame.header:RegisterForDrag("LeftButton")
+    frame.header:SetScript("OnDragStart", function() frame:StartMoving() end)
+    frame.header:SetScript("OnDragStop", function()
+        frame:StopMovingOrSizing()
+        local point, _, relativePoint, x, y = frame:GetPoint(1)
+        settings().position = { point = point, relativePoint = relativePoint, x = x, y = y }
+    end)
+    frame.headerDivider = Widgets.Solid(frame, "BORDER", 0, C.white, 0.22)
+    frame.headerDivider:SetHeight(1)
+    frame.headerDivider:SetPoint("TOPLEFT", frame, "TOPLEFT", 12, -(HEAD_H + 8))
+    frame.headerDivider:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, -(HEAD_H + 8))
+    frame.title = Widgets.Text(frame.header, "titleSmall", C.title)
+    frame.title:SetPoint("LEFT", 0, 1)
+    frame.count = Widgets.Text(frame.header, "bodySmall", C.okText, "OVERLAY", "RIGHT")
+    frame.count:SetPoint("RIGHT", -34, 1)
+    frame.close = Widgets.CreateButton(frame.header, nil, "icon", "close", 24, 24)
+    frame.close:SetPoint("RIGHT", 0, 0)
+    Widgets.SetTooltip(frame.close, "Close", "Close the dungeon run summary.", "ANCHOR_BOTTOM")
+    frame.close:SetScript("OnClick", function()
+        local key = (previewInstance and previewInstance.key) or (currentInstance and currentInstance.key)
+        if not previewInstance and currentRun and currentInstance and currentRun.key == currentInstance.key then currentRun.hidden = true end
+        previewInstance = nil
+        frame:Hide()
+        if key then LJ:Fire("DUNGEON_INFO_VISIBILITY_CHANGED", key) end
+    end)
+
+    frame.dungeon = Widgets.Text(frame, "body", C.text1)
+    frame.dungeon:SetPoint("TOPLEFT", 14, -(HEAD_H + 10 + CONTENT_GAP))
+    frame.dungeon:SetWidth(WIDTH - 115)
+    frame.time = Widgets.Text(frame, "bodySmall", C.text3, "OVERLAY", "RIGHT")
+    frame.time:SetPoint("TOPRIGHT", -14, -(HEAD_H + 11 + CONTENT_GAP))
+    frame.stats = {}
+    local statLabels = { "Deaths", "XP earned", "Gold earned" }
+    for i, text in ipairs(statLabels) do
+        local group = CreateFrame("Frame", nil, frame)
+        group:SetPoint("TOPLEFT", 14 + (i - 1) * 96, -(HEAD_H + 31 + CONTENT_GAP))
+        group:SetSize(94, 30)
+        group.label = Widgets.Text(group, "small", C.text4)
+        group.label:SetPoint("TOPLEFT")
+        group.label:SetWidth(94)
+        group.value = Widgets.Text(group, "bodySmall", C.text2)
+        group.value:SetPoint("TOPLEFT", 0, -13)
+        group.value:SetWidth(94)
+        frame.stats[i] = group
+    end
+    frame.line = LJ.Kit.FadeLine(frame, 0.55)
+    frame.line:SetPoint("TOPLEFT", 12, -(HEAD_H + 67 + CONTENT_GAP))
+    frame.line:SetPoint("TOPRIGHT", -12, -(HEAD_H + 67 + CONTENT_GAP))
+    frame.bossTitle = Widgets.Text(frame, "small", C.text4)
+    frame.bossTitle:SetPoint("TOPLEFT", 14, -(HEAD_H + 77 + CONTENT_GAP))
+    frame.bossTitle:SetText(L("Bosses"))
+end
+
+local function bossList(inst)
+    local list = {}
+    for index, boss in ipairs(inst.bosses or {}) do
+        if not boss.rare then list[#list + 1] = { boss = boss, sourceIndex = index } end
+    end
+    return list
+end
+
+local function addBossRow(index)
+    local row = CreateFrame("Frame", nil, frame)
+    row:SetHeight(ROW_H)
+    row.number = Widgets.Text(row, "small", C.text4, "OVERLAY", "RIGHT")
+    row.number:SetPoint("LEFT", 0, 0)
+    row.number:SetWidth(22)
+    row.name = Widgets.Text(row, "bodySmall", C.text2)
+    row.name:SetPoint("LEFT", row.number, "RIGHT", 8, 0)
+    row.name:SetPoint("RIGHT", -2, 0)
+    rows[index] = row
+    return row
+end
+
+local function formatDuration(seconds)
+    seconds = math.max(0, math.floor(seconds or 0))
+    local h, m, s = math.floor(seconds / 3600), math.floor(seconds % 3600 / 60), seconds % 60
+    if h > 0 then return ("%d:%02d:%02d"):format(h, m, s) end
+    return ("%d:%02d"):format(m, s)
+end
+
+local function formatNumber(value)
+    value = math.max(0, math.floor(value or 0))
+    local result = safeCall(BreakUpLargeNumbers, value)
+    if type(result) == "string" then return result end
+    result = tostring(value):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+    return result
+end
+
+local function render(inst, run)
+    if not (frame and inst) then return end
+    local bosses = bossList(inst)
+    local killed = run and run.killed or {}
+    local complete = 0
+    for _, entry in ipairs(bosses) do if killed[entry.sourceIndex] then complete = complete + 1 end end
+    frame.title:SetText(L("Dungeon Info"))
+    frame.count:SetText(complete .. "/" .. #bosses)
+    frame.dungeon:SetText(inst.name or "")
+    frame.time:SetText(formatDuration(run and (now() - run.started) or 0))
+    frame.stats[1].label:SetText(L("Deaths"))
+    frame.stats[1].value:SetText(tostring(run and run.deaths or 0))
+    frame.stats[2].label:SetText(L("XP earned"))
+    frame.stats[2].value:SetText(formatNumber(run and run.xp or 0))
+    local money = run and run.gold or 0
+    local moneyText = safeCall(GetMoneyString, money, true) or "0"
+    frame.stats[3].label:SetText(L("Gold earned"))
+    frame.stats[3].value:SetText(moneyText)
+    for i, entry in ipairs(bosses) do
+        local row = rows[i] or addBossRow(i)
+        row:ClearAllPoints()
+        row:SetPoint("TOPLEFT", frame, "TOPLEFT", 14, -(HEAD_H + 90 + CONTENT_GAP + (i - 1) * ROW_H))
+        row:SetPoint("RIGHT", frame, "RIGHT", -14, 0)
+        row.number:SetText(i .. ".")
+        row.name:SetText(entry.boss.name or "")
+        local done = killed[entry.sourceIndex]
+        row.name:SetTextColor(done and C.text4[1] or C.text2[1], done and C.text4[2] or C.text2[2], done and C.text4[3] or C.text2[3])
+        row.name:SetAlpha(done and 0.42 or 1)
+        row:Show()
+    end
+    for i = #bosses + 1, #rows do rows[i]:Hide() end
+    frame:SetHeight(HEAD_H + 92 + CONTENT_GAP + #bosses * ROW_H + 12)
+end
+
+local function setShown(inst, run)
+    ensureFrame()
+    render(inst, run)
+    frame:Show()
+end
+
+function Info:Toggle(instKey)
+    local inst = LJ.instanceByKey[instKey]
+    if not (inst and inst.kind == "dungeon") then return end
+    if frame and frame:IsShown() and ((previewInstance and previewInstance.key == inst.key)
+        or (not previewInstance and currentInstance and currentInstance.key == inst.key)) then
+        if not previewInstance and currentRun and currentRun.key == inst.key and currentInstance == inst then currentRun.hidden = true end
+        previewInstance = nil
+        frame:Hide()
+        LJ:Fire("DUNGEON_INFO_VISIBILITY_CHANGED", inst.key)
+        return
+    end
+    if currentRun and currentRun.key == inst.key and currentRun.active and currentInstance == inst then
+        currentRun.hidden = false
+        previewInstance = nil
+        setShown(inst, currentRun)
+    else
+        previewInstance = inst
+        setShown(inst, nil)
+    end
+    LJ:Fire("DUNGEON_INFO_VISIBILITY_CHANGED", inst.key)
+end
+
+function Info:IsShownFor(instKey)
+    return frame and frame:IsShown() and ((not previewInstance and currentRun and currentRun.key == instKey and currentInstance
+        and currentInstance.key == instKey) or (previewInstance and previewInstance.key == instKey)) or false
+end
+
+local function handleContext()
+    local inst = context()
+    if not inst then
+        if currentRun and currentRun.active then
+            currentRun.active = false
+            currentRun.lastSeen = now()
+        end
+        if driver then driver:Hide() end
+        currentInstance = nil
+        previewInstance = nil
+        if frame then frame:Hide() end
+        return
+    end
+    if currentInstance == inst and currentRun and currentRun.active then
+        currentRun.lastSeen = now()
+        return
+    end
+    currentInstance = inst
+    resumeRun(inst)
+    if driver then driver:Show() end
+    if not currentRun.hidden then
+        previewInstance = nil
+        setShown(inst, currentRun)
+    end
+    LJ:Fire("DUNGEON_INFO_VISIBILITY_CHANGED", inst.key)
+end
+
+local function updateXP()
+    local cur, previous, gained = readXP(), lastXP
+    if cur then lastXP = cur end
+    if not (currentRun and currentRun.active and cur and previous) then return end
+    gained = cur.xp - previous.xp
+    if cur.level > previous.level or gained < 0 then gained = (previous.max - previous.xp) + cur.xp end
+    if gained > 0 then
+        currentRun.xp = (currentRun.xp or 0) + gained
+        currentRun.lastSeen = now()
+        if frame and frame:IsShown() and currentInstance then render(currentInstance, currentRun) end
+    end
+end
+
+local function updateMoney()
+    local cur, previous = readMoney(), lastMoney
+    if cur then lastMoney = cur end
+    if not (currentRun and currentRun.active and cur and previous) or merchantOpen or cur <= previous then return end
+    currentRun.gold = (currentRun.gold or 0) + cur - previous
+    currentRun.lastSeen = now()
+    if frame and frame:IsShown() and currentInstance then render(currentInstance, currentRun) end
+end
+
+local function updateDeaths()
+    if not (currentRun and currentRun.active) then return end
+    currentRun.dead = type(currentRun.dead) == "table" and currentRun.dead or {}
+    local changed = false
+    for _, unit in ipairs(groupUnits()) do
+        local guid = safeCall(UnitGUID, unit)
+        if readable(guid) and type(guid) == "string" then
+            if isDead(unit) then
+                if not currentRun.dead[guid] then
+                    currentRun.dead[guid] = true
+                    currentRun.deaths = (currentRun.deaths or 0) + 1
+                    changed = true
+                end
+            elseif currentRun.dead[guid] then
+                currentRun.dead[guid] = nil
+            end
+        end
+    end
+    if changed and frame and frame:IsShown() and currentInstance then render(currentInstance, currentRun) end
+end
+
+local function markBosses(encounterName, unitStatus)
+    if not (currentInstance and currentRun and currentRun.active) then return end
+    local bossEntries = bossList(currentInstance)
+    local ids, names = {}, {}
+    if readable(unitStatus) and type(unitStatus) == "table" then
+        for _, status in ipairs(unitStatus) do
+            if type(status) == "table" then
+                local health = status.remainingHealthPercent
+                local defeated = readable(health) and type(health) == "number" and health <= 0
+                if defeated and readable(status.creatureID) and type(status.creatureID) == "number" then ids[status.creatureID] = true end
+                if defeated and readable(status.creatureName) then names[norm(status.creatureName)] = true end
+            end
+        end
+    end
+    local encounterKey = norm(encounterName)
+    local changed = false
+    for _, entry in ipairs(bossEntries) do
+        local boss = entry.boss
+        local matches = (boss.npc and ids[boss.npc]) or names[norm(boss.name)]
+            or names[norm(boss.englishName)]
+            or (encounterKey ~= "" and (encounterKey == norm(boss.name) or encounterKey == norm(boss.englishName)))
+        if matches and not currentRun.killed[entry.sourceIndex] then
+            currentRun.killed[entry.sourceIndex] = true
+            changed = true
+        end
+    end
+    if changed then
+        currentRun.lastSeen = now()
+        if frame and frame:IsShown() then render(currentInstance, currentRun) end
+    end
+end
+
+local function scheduleContext()
+    LJ:Debounce("dungeon-info-context", 0.25, handleContext)
+end
+
+LJ:On("PLAYER_ENTERING_WORLD", scheduleContext)
+LJ:On("ZONE_CHANGED_NEW_AREA", scheduleContext)
+LJ:On("PLAYER_XP_UPDATE", updateXP)
+LJ:On("PLAYER_LEVEL_UP", updateXP)
+LJ:On("PLAYER_MONEY", updateMoney)
+LJ:On("MERCHANT_SHOW", function() merchantOpen = true; lastMoney = readMoney() end)
+LJ:On("MERCHANT_CLOSED", function() merchantOpen = false; lastMoney = readMoney() end)
+LJ:On("GROUP_ROSTER_UPDATE", updateDeaths)
+LJ:On("PLAYER_DEAD", updateDeaths)
+LJ:On("ENCOUNTER_END", function(_, _, encounterName, _, _, success, unitStatus)
+    if success == 1 or success == true then markBosses(encounterName, unitStatus) end
+end)
+LJ:On("BOSS_KILL", function(_, encounterID, encounterName)
+    markBosses(encounterName)
+end)
+LJ:On("SKIN_CHANGED", function()
+    if not frame then return end
+    -- Match the app window's opaque background and border in the active look.
+    frame.fill:SetGradient("VERTICAL", C.winTop, C.winBottom)
+    frame.ring:SetColor(Theme.IsClassic() and Theme.HEARTH.windowBorder or Theme.PANE.windowBorder)
+end)
+
+driver = CreateFrame("Frame")
+driver:SetScript("OnUpdate", function(_, elapsed)
+    local t = GetTime()
+    if currentRun and currentRun.active and t >= nextDeathScan then
+        nextDeathScan = t + 1
+        updateDeaths()
+        currentRun.lastSeen = now()
+    end
+    if currentInstance and currentRun and currentRun.active and frame and frame:IsShown() and t >= nextClock then
+        nextClock = t + 1
+        frame.time:SetText(formatDuration(now() - currentRun.started))
+    end
+end)
+driver:Hide()

@@ -2,7 +2,7 @@
 ## Title: Lootified
 ## Notes: WoW: Forever loot journal with multilingual interface, dungeon quests, loot, level-aware Best in Slot and percent-based upgrades.
 ## Author: atr2982 (continuation based on Lootified by Alen)
-## Version: 1.2.0.35
+## Version: 1.2.0.36
 ## IconTexture: Interface\AddOns\LootifiedContinued\Media\Logo64
 ## Category: Loot
 ## SavedVariables: LootifiedData
@@ -18,6 +18,8 @@ Core\Modules.lua
 
 Data\Items.lua
 Data\Instances.lua
+Data\TierSets.lua
+Data\TierSetItemMeta.lua
 Data\BiS.lua
 Data\Quests.lua
 Data\ItemStats.lua
@@ -80,6 +82,7 @@ UI\ItemPage.lua
 UI\Pane\Kit.lua
 UI\Pane\Quests.lua
 UI\Pane\Journal.lua
+UI\DungeonInfo.lua
 UI\Pane\ForYou.lua
 UI\Pane\World.lua
 UI\Pane\Search.lua
@@ -89,6 +92,7 @@ UI\Database\Items.lua
 UI\Database\Mobs.lua
 UI\Database\Quests.lua
 UI\Database\Places.lua
+UI\Database\Sets.lua
 UI\Tour.lua
 UI\LayoutPicker.lua
 UI\Settings.lua

@@ -22,6 +22,8 @@ DB.TABS = {
     { key = "items", text = "Items", glyph = "package" },
     { key = "mobs", text = "Mobs", glyph = "skull" },
     { key = "places", text = "Places", glyph = "castle" },
+    { key = "quests", text = "Quests", glyph = "scroll" },
+    { key = "sets", text = "Tier Sets", glyph = "package" },
 }
 
 -- The page area below the top bar: the search bar, then the filters, the table and the details side by side.
@@ -90,7 +92,7 @@ end
 -- Routes: the addresses of the other looks (links of tooltips, the world map, the minimap, slash commands) and the
 -- links between the pages lead to a page and a record
 ---------------------------------------------------------------------------
-local PAGES = { items = true, mobs = true, quests = true, places = true }
+local PAGES = { items = true, mobs = true, quests = true, places = true, sets = true }
 
 -- Returns the page key and its Show arguments (record ID, search text).
 function DB.Route(page, arg1, arg2)
@@ -711,15 +713,16 @@ function DB.Page(def)
 
     -- the filters on the left (a scroll area: a long list of options still fits)
     function page:CreateFilters(root)
+        local filterWidth = def.filterWidth or FILTER_WIDTH
         local panel = Kit.Panel(root, 14)
         panel:SetPoint("TOPLEFT", MARGIN, -PANEL_TOP)
         panel:SetPoint("BOTTOMLEFT", MARGIN, MARGIN)
-        panel:SetWidth(FILTER_WIDTH)
+        panel:SetWidth(filterWidth)
         self.filterPanel = panel
         local scroll = Widgets.CreateScrollArea(panel.inner, 5)
         scroll:SetAllPoints()
         local content = scroll.content
-        local width = FILTER_WIDTH - 28
+        local width = filterWidth - 28
         content:SetWidth(width)
         self.filterWidgets = {}
         local y = 0
@@ -735,11 +738,16 @@ function DB.Page(def)
                 for _, opt in ipairs(group.options) do chips[#chips + 1] = opt end
                 for _, opt in ipairs(chips) do
                     local chip = Widgets.CreateChip(content, opt.text, opt.glyph, 22)
-                    if x > 0 and x + chip:GetWidth() > width then
-                        x, top = 0, top + 26
+                    if group.stacked then
+                        chip:SetPoint("TOPLEFT", 0, -top)
+                        top = top + 26
+                    else
+                        if x > 0 and x + chip:GetWidth() > width then
+                            x, top = 0, top + 26
+                        end
+                        chip:SetPoint("TOPLEFT", x, -top)
+                        x = x + chip:GetWidth() + 4
                     end
-                    chip:SetPoint("TOPLEFT", x, -top)
-                    x = x + chip:GetWidth() + 4
                     chip.key = opt.key
                     chip:SetScript("OnClick", function(c)
                         Util.PlaySound("U_CHAT_SCROLL_BUTTON")
@@ -762,7 +770,7 @@ function DB.Page(def)
                         widgets[#widgets + 1] = chip
                     end
                 end
-                y = top + 22
+                y = group.stacked and top - 4 or top + 22
             elseif group.kind == "checks" then
                 for i, opt in ipairs(group.options) do
                     local check = CreateCheck(content, opt.text, opt.color)

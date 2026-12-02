@@ -514,7 +514,7 @@ local function CreateTopBar(frame)
         close:SetPoint("RIGHT", -10, 0)
         close:SetScript("OnClick", function() frame:Hide() end)
     end
-    nav:SetWidth(database and 560 or (classic and 650) or 470)
+    nav:SetWidth(database and 700 or (classic and 650) or 470)
     frame.nav = nav
     UI:ApplyModules()
     Widgets.SetTooltip(close, "Close", nil, "ANCHOR_BOTTOM")

@@ -205,7 +205,14 @@ local DB_TABS = {
     target = function() return UI.frame.nav end,
     interactive = true,
 }
-local DATABASE_STEPS = { DB_WELCOME, DB_SEARCH, DB_FILTERS, DB_TABLE, DB_DETAIL, DB_TABS }
+local DB_SETS = {
+    title = "Tier Sets",
+    text = "Browse Forever class sets by tier, see every piece, and open an item to inspect its normal details and sources.",
+    enter = function() UI:Open("sets") end,
+    target = function() return UI.pages.sets and UI.pages.sets.filterPanel end,
+    interactive = true,
+}
+local DATABASE_STEPS = { DB_WELCOME, DB_SEARCH, DB_FILTERS, DB_TABLE, DB_DETAIL, DB_TABS, DB_SETS }
 
 -- The settings window, one category per step (every look ends with them). settings: the category the step shows.
 local function SettingsWindow() return UI.Settings:Frame() end

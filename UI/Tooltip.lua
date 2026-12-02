@@ -192,10 +192,12 @@ end
 local extra = {}
 
 function Tooltip.SetExtraLines(owner, itemID, lines)
-    extra.owner, extra.itemID, extra.lines = owner, itemID, lines
+    extra.owner, extra.itemID = owner, itemID
+    extra.lines = type(lines) == "table" and lines or nil
 end
 
 function Tooltip.AddExtraLines(tooltip)
+    if type(extra.lines) ~= "table" then return end
     for _, line in ipairs(extra.lines) do
         tooltip:AddLine(line[1], line[2] or 1, line[3] or 1, line[4] or 1, true)
     end

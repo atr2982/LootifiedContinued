@@ -281,6 +281,7 @@ LJ.charDefaults = {
     -- every other character at its login); nil until picked
     wishlist = {},    -- [itemID] = { t = time(), inst = key }
     gearPlanner = {}, -- [sheet slot] = itemID, chosen by the player and independent of the Best in Slot list
+    dungeonInfo = {}, -- current dungeon run counters for the small Dungeon Info panel
     simBiS = {},      -- the simulator's Best in Slot list: [specKey] = what every slot simmed (Sim/SimBiS.lua)
     plans = { {}, {} },   -- the planner's own sets: [n] = { [sheet slot] = itemID }, only what the player put in
                               -- (UI/SimWindow.lua)
@@ -314,6 +315,7 @@ LJ.DATABASE_DEFAULTS = {
         where = { dungeon = true, raid = true, world = true } },
     places = { sort = "level", near = false, level = { 1, 60 },
         kinds = { dungeon = true, raid = true, zone = true } },
+    sets = { sort = "tier", tier = "ALL", class = "ALL" },
 }
 
 local function CopyDefaults(src, dst)

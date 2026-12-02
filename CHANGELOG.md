@@ -1,3 +1,11 @@
+## 1.2.0.36 — 2026-12-02
+
+- Add Tier Sets to the Database for all classes and tiers, with complete set-piece lists, item names, rarity colors, equipment slots, and acquisition details. Quest and map links lead to the relevant quest information.
+- Add Quests as a Database navigation tab so quest links open in a clearly labeled, directly browsable view.
+- Add a Dungeon Info panel that opens on dungeon entry and tracks elapsed time, group deaths, XP, gold, and boss defeats. It can be reopened from the Journal, dragged by its header, and remembers its position per character; its background and divider follow Lootified's active look.
+- Prevent stale custom item-tooltip lines from remaining when no comparison details are available.
+- Update the tour and enabled locale packs for the new Database and Dungeon Info features.
+
 ## 1.2.0.35 — 2026-12-01
 
 - Remove the level 7 Mulgore quest Rite of Vision from Maraudon's quest list so it no longer appears as a completed dungeon quest or inflates Maraudon's quest count.
