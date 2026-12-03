@@ -471,6 +471,7 @@ LJ.Data.Instances = {
         key = "ALCAZ", name = "Alcaz Prison", kind = "dungeon", era = "forever",
         minLevel = 48, maxLevel = 55, size = 5, zone = "Dustwallow Marsh",
         status = "live",
+        entrance = { map = 1445, x = 75.2, y = 14.0, zone = "Dustwallow Marsh" },
         desc = "A Defias prison on Alcaz Island that once held nobles for ransom, now besieged by the naga.",
         art = { loading = "LoadScreenKalimdor" },
         instanceIDs = {  },

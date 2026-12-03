@@ -1,3 +1,9 @@
+## 1.2.0.37 — 2026-12-02
+
+- Remove Splitrock the Elder from Maraudon's dungeon quest list; it is a Lunar Festival quest rather than a standard dungeon quest.
+- Add the Alcaz Prison entrance marker and map markers for its quest locations. Keep prerequisite-only chain steps out of the dungeon quest list while retaining them in quest-chain details.
+- Improve quest-chain rows: remove connector lines, use smooth closed hollow markers for unaccepted quests, and align the marker, quest name, level, and dungeon badge with the Journal's left-side rows.
+
 ## 1.2.0.36 — 2026-12-02
 
 - Add Tier Sets to the Database for all classes and tiers, with complete set-piece lists, item names, rarity colors, equipment slots, and acquisition details. Quest and map links lead to the relevant quest information.

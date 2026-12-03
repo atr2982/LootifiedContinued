@@ -470,6 +470,7 @@ Theme.TEX = {
     circle = Theme.UI .. "Circle",
     circleRing = Theme.UI .. "CircleRing",
     circleRingThin = Theme.UI .. "CircleRingThin",
+    circleRingClosed = Theme.UI .. "CircleRingClosed",
     maskRound = Theme.UI .. "MaskRound",
     maskCircle = Theme.UI .. "MaskCircle",
     segment = Theme.UI .. "Segment",

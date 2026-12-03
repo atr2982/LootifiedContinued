@@ -290,22 +290,22 @@ local newInstanceQuestFixes = {
     [96771] = { side = "A" }, -- Vengeance of the Highborne
 
     -- Alcaz Prison: explicit faction ownership and verified quest chains.
-    [95262] = { side = "A", pre = { 95198 }, next = { 95263 } }, -- The Secret Prison
-    [95263] = { side = "A", pre = { 95262 }, next = { 95264 } }, -- Somber News
-    [95264] = { side = "A", pre = { 95263 } }, -- Shaw Needs To Know
-    [95283] = { side = "H" }, -- The Missing Kor'kron
-    [95284] = { side = "H", next = { 95285 } }, -- The Elite of the Elite
-    [95285] = { side = "H", pre = { 95284 }, next = { 96332, 96334, 95309 } }, -- Right Place, Wrong Time
-    [95309] = { side = "H", pre = { 95285 }, next = { 95454 } }, -- No Orc Left Behind
-    [95454] = { side = "H", pre = { 95309 }, next = { 96369 } }, -- The Honor of the Kor'kron
-    [95483] = { side = "H" }, -- Thrall Needs to Know
-    [96332] = { side = "H", pre = { 95285 } }, -- A Little Payback
-    [96334] = { side = "H", pre = { 95285 } }, -- Blood Red Bandanas
-    [96335] = { side = "BOTH", next = { 96337 } }, -- The Man in the Iron Chains
-    [96337] = { side = "BOTH", pre = { 96335 } }, -- More Valuable Than Gold
-    [96369] = { side = "H", pre = { 95454 } }, -- Bad News for Folkar
-    [96381] = { side = "A", pre = { 95198 } }, -- A Bit of Wet Work
-    [96772] = { side = "A" }, -- The Dragon's Journal
+    [95262] = { side = "A", pre = { 95198 }, next = { 95263 }, start = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" }, finish = { kind = "object", zone = "inside Alcaz Prison" } }, -- The Secret Prison
+    [95263] = { side = "A", pre = { 95262 }, next = { 95264 }, start = { kind = "object", zone = "inside Alcaz Prison" }, finish = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" } }, -- Somber News
+    [95264] = { side = "A", pre = { 95263 }, start = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1453, x = 75.8, y = 59.8, zone = "Stormwind City" } }, -- Shaw Needs To Know
+    [95283] = { side = "H", next = { 95284 }, start = { kind = "npc", map = 1454, x = 34.6, y = 38.6, zone = "Orgrimmar" }, finish = { kind = "npc", map = 1445, x = 35.2, y = 30.7, zone = "Dustwallow Marsh" } }, -- The Missing Kor'kron
+    [95284] = { side = "H", pre = { 95283 }, next = { 95285 }, start = { kind = "npc", map = 1445, x = 35.2, y = 30.7, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- The Elite of the Elite
+    [95285] = { side = "H", pre = { 95284 }, next = { 96332, 96334, 95309 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- Right Place, Wrong Time
+    [95309] = { side = "H", pre = { 95285 }, next = { 95454 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- No Orc Left Behind
+    [95454] = { side = "H", pre = { 95309 }, next = { 96369 }, start = { kind = "npc", zone = "inside Alcaz Prison" }, finish = { kind = "object", zone = "inside Alcaz Prison" } }, -- The Honor of the Kor'kron
+    [95483] = { side = "H", start = { kind = "npc", zone = "inside Alcaz Prison" }, finish = { kind = "npc", map = 1454, x = 32.0, y = 37.8, zone = "Orgrimmar" } }, -- Thrall Needs to Know
+    [96332] = { side = "H", pre = { 95285 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- A Little Payback
+    [96334] = { side = "H", pre = { 95285 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1454, x = 34.6, y = 38.6, zone = "Orgrimmar" } }, -- Blood Red Bandanas
+    [96335] = { side = "BOTH", next = { 96337 }, start = { kind = "npc", zone = "inside Alcaz Prison" }, finish = { kind = "npc", zone = "inside Alcaz Prison" } }, -- The Man in the Iron Chains
+    [96337] = { side = "BOTH", pre = { 96335 }, start = { kind = "npc", zone = "inside Alcaz Prison" }, finish = { kind = "object", map = 1436, x = 43.4, y = 67.8, zone = "Westfall" } }, -- More Valuable Than Gold
+    [96369] = { side = "H", pre = { 95454 }, start = { kind = "object", zone = "inside Alcaz Prison" }, finish = { kind = "npc", zone = "inside Alcaz Prison" } }, -- Bad News for Folkar
+    [96381] = { side = "A", pre = { 95198 }, start = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" } }, -- A Bit of Wet Work
+    [96772] = { side = "A", start = { kind = "npc", map = 1416, x = 15.6, y = 73.6, zone = "Alterac Mountains" }, finish = { kind = "npc", map = 1416, x = 15.6, y = 73.6, zone = "Alterac Mountains" } }, -- The Dragon's Journal
     [95194] = { side = "A", next = { 95196 } }, -- Our Man in Theramore
     [95196] = { side = "A", pre = { 95194 }, next = { 95198 } }, -- Watch Yer Back
     [95198] = { side = "A", pre = { 95196 }, next = { 95262, 96381 } }, -- The Return of the King?
