@@ -12,8 +12,10 @@ local WIDTH, HEAD_H, ROW_H = 310, 38, 23
 local CONTENT_GAP = 6
 local frame, rows, driver = nil, {}, nil
 local currentInstance, currentRun, previewInstance
-local lastXP, lastMoney, nextDeathScan, nextClock = nil, nil, 0, 0
+local lastXP, lastMoney, nextDeathScan = nil, nil, 0
+local clockElapsed = 0
 local merchantOpen = false
+local formatDuration
 
 local function settings()
     LJ.cdb.dungeonInfo = type(LJ.cdb.dungeonInfo) == "table" and LJ.cdb.dungeonInfo or {}
@@ -126,10 +128,12 @@ end
 
 local function createRun(inst)
     local store = LJ.cdb.dungeonInfo
+    clockElapsed = 0
     currentRun = {
         key = inst.key,
         started = now(),
         lastSeen = now(),
+        elapsed = 0,
         active = true,
         xp = 0,
         gold = 0,
@@ -146,7 +150,13 @@ local function resumeRun(inst)
     local stored = LJ.cdb.dungeonInfo and LJ.cdb.dungeonInfo.run
     if type(stored) == "table" and stored.key == inst.key and stored.active == true
         and type(stored.started) == "number" and now() - (stored.lastSeen or stored.started) < 1800 then
+        clockElapsed = 0
         currentRun = stored
+        -- Older saved runs only have a wall-clock start timestamp. Convert them once;
+        -- live display updates use accumulated frame time below.
+        if type(currentRun.elapsed) ~= "number" then
+            currentRun.elapsed = math.max(0, now() - currentRun.started)
+        end
         currentRun.dead = type(currentRun.dead) == "table" and currentRun.dead or {}
         currentRun.killed = type(currentRun.killed) == "table" and currentRun.killed or {}
         currentRun.lastSeen = now()
@@ -157,9 +167,31 @@ local function resumeRun(inst)
     return false
 end
 
+local function isCurrentRunDisplayed()
+    return frame and frame:IsShown() and currentRun and currentRun.active and currentInstance
+        and currentRun.key == currentInstance.key and not previewInstance
+end
+
+local function advanceRunClock(elapsed)
+    if not (currentRun and currentRun.active) then return end
+    clockElapsed = clockElapsed + (elapsed or 0)
+    if clockElapsed < 1 then return end
+
+    local wholeSeconds = math.floor(clockElapsed)
+    clockElapsed = clockElapsed - wholeSeconds
+    currentRun.elapsed = (currentRun.elapsed or 0) + wholeSeconds
+    currentRun.lastSeen = now()
+    if isCurrentRunDisplayed() then
+        frame.time:SetText(formatDuration(currentRun.elapsed))
+    end
+end
+
 local function ensureFrame()
     if frame then return end
     frame = CreateFrame("Frame", "LootifiedDungeonInfo", UIParent)
+    frame:SetScript("OnUpdate", function(_, elapsed)
+        if isCurrentRunDisplayed() then advanceRunClock(elapsed) end
+    end)
     frame:SetWidth(WIDTH)
     frame:SetFrameStrata("DIALOG")
     frame:SetFrameLevel(80)
@@ -259,11 +291,10 @@ local function addBossRow(index)
     return row
 end
 
-local function formatDuration(seconds)
+formatDuration = function(seconds)
     seconds = math.max(0, math.floor(seconds or 0))
     local h, m, s = math.floor(seconds / 3600), math.floor(seconds % 3600 / 60), seconds % 60
-    if h > 0 then return ("%d:%02d:%02d"):format(h, m, s) end
-    return ("%d:%02d"):format(m, s)
+    return ("%02d:%02d:%02d"):format(h, m, s)
 end
 
 local function formatNumber(value)
@@ -283,7 +314,7 @@ local function render(inst, run)
     frame.title:SetText(L("Dungeon Info"))
     frame.count:SetText(complete .. "/" .. #bosses)
     frame.dungeon:SetText(inst.name or "")
-    frame.time:SetText(formatDuration(run and (now() - run.started) or 0))
+    frame.time:SetText(formatDuration(run and run.elapsed or 0))
     frame.stats[1].label:SetText(L("Deaths"))
     frame.stats[1].value:SetText(tostring(run and run.deaths or 0))
     frame.stats[2].label:SetText(L("XP earned"))
@@ -472,14 +503,13 @@ end)
 driver = CreateFrame("Frame")
 driver:SetScript("OnUpdate", function(_, elapsed)
     local t = GetTime()
+    -- The visible panel owns its live refresh. Keep elapsed time moving here only while
+    -- the panel is hidden or showing a preview for a different dungeon.
+    if currentRun and currentRun.active and not isCurrentRunDisplayed() then advanceRunClock(elapsed) end
     if currentRun and currentRun.active and t >= nextDeathScan then
         nextDeathScan = t + 1
         updateDeaths()
         currentRun.lastSeen = now()
-    end
-    if currentInstance and currentRun and currentRun.active and frame and frame:IsShown() and t >= nextClock then
-        nextClock = t + 1
-        frame.time:SetText(formatDuration(now() - currentRun.started))
     end
 end)
 driver:Hide()

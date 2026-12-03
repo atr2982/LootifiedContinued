@@ -1,3 +1,7 @@
+## 1.2.0.38 — 2026-12-02
+
+- Show dungeon time as a live elapsed `HH:MM:SS` timer that updates once per second, continues counting while the panel is hidden, and retains elapsed time across reloads.
+
 ## 1.2.0.37 — 2026-12-02
 
 - Remove Splitrock the Elder from Maraudon's dungeon quest list; it is a Lunar Festival quest rather than a standard dungeon quest.
