@@ -15961,6 +15961,8 @@ LJ.Locales.koKR = function()
             ["This is For you, your start page: the dungeons for your level. Click anything to open it."] = "여기는 추천, 시작 페이지입니다: 내 레벨의 던전. 아무거나 클릭하면 열립니다.",
             ["This item is not in the loot data. It may be crafted, sold by a vendor or come from a source that is new in Forever."] = "이 아이템은 전리품 데이터에 없습니다. 제작품이거나 상인이 팔거나 Forever의 새 출처일 수 있습니다.",
             ["This item is not in your game client yet (datamined / upcoming)."] = "이 아이템은 아직 게임 클라이언트에 없습니다 (데이터마이닝 / 예정).",
+            -- LANGUAGE REVIEW: verify this raid-release wording with a native speaker.
+            ["This item is not in your game client yet. Its raid source will be added when the raid opens and can be verified."] = "이 아이템은 아직 게임 클라이언트에 없습니다. 공격대가 열리고 확인할 수 있게 되면 획득처를 추가하겠습니다.",
             ["This spec fights in Bear Form, which druids learn at level 10. Until then, pick another spec on the Best in Slot sheet."] = "이 전문화는 곰 변신으로 싸우며, 드루이드는 레벨 10에 배웁니다. 그때까지 BiS 목록에서 다른 전문화를 고르세요.",
             ["This spec fights in Cat Form, which druids learn at level 20. Until then, pick another spec on the Best in Slot sheet."] = "이 전문화는 표범 변신으로 싸우며, 드루이드는 레벨 20에 배웁니다. 그때까지 BiS 목록에서 다른 전문화를 고르세요.",
             ["This spec fights in Defensive Stance, which warriors learn at level 10. Until then, pick another spec on the Best in Slot sheet."] = "이 전문화는 방어 태세로 싸우며, 전사는 레벨 10에 배웁니다. 그때까지 BiS 목록에서 다른 전문화를 고르세요.",

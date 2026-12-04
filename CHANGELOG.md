@@ -1,3 +1,7 @@
+## 1.2.0.43 — 2026-12-04
+
+- Clarify that tier-set items without a verified source are awaiting raid release and source confirmation.
+
 ## 1.2.0.42 — 2026-12-04
 
 - Fix Dungeon Info's skin-change listener so it uses Lootified's internal message bus instead of trying to register a nonexistent game event, preventing the `SKIN_CHANGED` Lua error.

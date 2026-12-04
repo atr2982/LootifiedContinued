@@ -15665,6 +15665,8 @@ LJ.Locales.zhCN = function()
             ["This is For you, your start page: the dungeons for your level. Click anything to open it."] = "这是“为你推荐”，你的起始页：适合你等级的地下城。点击任意内容即可打开。",
             ["This item is not in the loot data. It may be crafted, sold by a vendor or come from a source that is new in Forever."] = "此物品不在战利品数据中。它可能是制造的、由商人出售，或来自Forever新增的来源。",
             ["This item is not in your game client yet (datamined / upcoming)."] = "此物品尚未出现在你的游戏客户端中（数据挖掘/即将推出）。",
+            -- LANGUAGE REVIEW: verify this raid-release wording with a native speaker.
+            ["This item is not in your game client yet. Its raid source will be added when the raid opens and can be verified."] = "此物品尚未出现在你的游戏客户端中。团队副本开放并确认掉落后，我们会补充其来源。",
             ["This spec fights in Bear Form, which druids learn at level 10. Until then, pick another spec on the Best in Slot sheet."] = "此专精以熊形态战斗，德鲁伊在10级学会。在此之前，请在BiS表中选择其他专精。",
             ["This spec fights in Cat Form, which druids learn at level 20. Until then, pick another spec on the Best in Slot sheet."] = "此专精以猎豹形态战斗，德鲁伊在20级学会。在此之前，请在BiS表中选择其他专精。",
             ["This spec fights in Defensive Stance, which warriors learn at level 10. Until then, pick another spec on the Best in Slot sheet."] = "此专精以防御姿态战斗，战士在10级学会。在此之前，请在BiS表中选择其他专精。",

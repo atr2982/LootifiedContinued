@@ -462,7 +462,7 @@ local function FillDetail(page, row)
         if known then
             sheet:Add("text", { text = known, font = "bodySmall", color = C.text2, spacing = 3 })
         elseif meta and not meta.revealed and not C_Item.IsItemDataCachedByID(row.id) then
-            sheet:Add("text", { text = L("This item is not in your game client yet (datamined / upcoming)."),
+            sheet:Add("text", { text = L("This item is not in your game client yet. Its raid source will be added when the raid opens and can be verified."),
                 font = "bodySmall", color = C.text2, spacing = 3 })
         end
     end
