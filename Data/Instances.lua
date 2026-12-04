@@ -483,7 +483,7 @@ LJ.Data.Instances = {
             { name = "Katerina the Cleaner", level = "52", loot = { 276739, 276738, 276740 } },
             { name = "Blazeroar", level = "53", loot = { 276744, 276745, 276746, 276890 } },
         },
-        trash = { 287021, 287019 },
+        trash = { 287017, 287018, 287019, 287020, 287021, 287022, 287023, 287024, 287025, 287026 },
     },
     {
         key = "ST", name = "Sunken Temple", kind = "dungeon", era = "classic",

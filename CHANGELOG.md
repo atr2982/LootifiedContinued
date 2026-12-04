@@ -1,3 +1,7 @@
+## 1.2.0.40 — 2026-12-04
+
+- Add all ten verified Alcaz Prison trash drops to the Journal loot list, including its staff, Enchantresses' Spire.
+
 ## 1.2.0.39 — 2026-12-04
 
 - Audit dungeon quest chains across all classes; add missing class-quest steps and dungeon endpoints with class, faction, and race restrictions. This includes the full class quest chains leading into Sunken Temple.
