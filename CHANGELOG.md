@@ -1,3 +1,10 @@
+## 1.2.0.39 — 2026-12-04
+
+- Audit dungeon quest chains across all classes; add missing class-quest steps and dungeon endpoints with class, faction, and race restrictions. This includes the full class quest chains leading into Sunken Temple.
+- Add the Paladin Test of Righteousness quest to Blackfathom Deeps and retain its related dungeon steps in the chain.
+- Remove Coin of Ancestry event quests from dungeon quest lists.
+- Correct quest completion status to use Forever's readiness APIs, with explicit quest-log/objective state as the fallback.
+
 ## 1.2.0.38 — 2026-12-02
 
 - Show dungeon time as a live elapsed `HH:MM:SS` timer that updates once per second, continues counting while the panel is hidden, and retains elapsed time across reloads.

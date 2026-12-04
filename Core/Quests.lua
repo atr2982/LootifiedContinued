@@ -242,9 +242,8 @@ local function LiveQuestIDs()
     return ids
 end
 
--- Forever can report a quest as complete before an instance objective has
--- actually been finished. Never show READY while the live objective list says
--- that one of the quest's objectives is still open.
+-- When the native readiness APIs are unavailable, use explicit objective state
+-- as a fallback. Do not infer completion from filled counters alone.
 local function ObjectivesAreFinished(qid)
     if C_QuestLog.GetQuestObjectives then
         local objectives = C_QuestLog.GetQuestObjectives(qid)
@@ -290,18 +289,6 @@ local function ReadLogState(qid)
     elseif not C_QuestLog.IsOnQuest(qid) then
         return false
     end
-    -- On Forever, C_QuestLog.ReadyForTurnIn/IsComplete can be true for a dungeon
-    -- quest that is still active. The quest-log row's completion field is what the
-    -- working Forever quest tracker uses and what the player's quest log displays.
-    -- An explicit false must win over the optimistic quest-ID flag for every dungeon.
-    local completion = liveQuestCompletionCache
-    local loggedComplete = completion and completion.ids[qid]
-    if loggedComplete == nil then
-        local title = q and q.name and q.name:lower()
-        local byLevel = title and (title .. "|" .. tostring(tonumber(q.level) or 0))
-        loggedComplete = byLevel and completion and completion.names[byLevel]
-    end
-    if loggedComplete == false then return Quests.ACTIVE end
     -- Forever currently reports Searching for the Lost Satchel as ready as
     -- soon as it enters the log, even though its RFC corpse objective is not
     -- complete. Trust the server's completed flag for this quest instead.
@@ -311,13 +298,29 @@ local function ReadLogState(qid)
         and GetItemCount(completionItem, true) < 1 then
         return Quests.ACTIVE
     end
-    local objectiveState = ObjectivesAreFinished(qid)
-    if objectiveState == false then return Quests.ACTIVE end
-    local ready = C_QuestLog.ReadyForTurnIn(qid) or C_QuestLog.IsComplete(qid)
-    -- An unknown/empty objective response is not proof of completion. Forever
-    -- has returned that shape for active dungeon quests, so stay ACTIVE until
-    -- the live quest log explicitly confirms every objective is finished.
-    return ready and objectiveState == true and Quests.READY or Quests.ACTIVE
+    -- Use Forever's native readiness result directly when it is available;
+    -- IsComplete is the documented fallback used by other Forever addons.
+    -- Objective data is only a fallback when neither API provides a result.
+    local ready
+    if type(C_QuestLog.ReadyForTurnIn) == "function" then
+        ready = C_QuestLog.ReadyForTurnIn(qid)
+    end
+    if ready == nil and type(C_QuestLog.IsComplete) == "function" then
+        ready = C_QuestLog.IsComplete(qid)
+    end
+    if ready ~= nil then return ready and Quests.READY or Quests.ACTIVE end
+
+    local completion = liveQuestCompletionCache
+    local loggedComplete = completion and completion.ids[qid]
+    if loggedComplete == nil then
+        local title = q and q.name and q.name:lower()
+        local byLevel = title and (title .. "|" .. tostring(tonumber(q.level) or 0))
+        loggedComplete = byLevel and completion and completion.names[byLevel]
+    end
+    if loggedComplete ~= nil then
+        return loggedComplete and Quests.READY or Quests.ACTIVE
+    end
+    return ObjectivesAreFinished(qid) == true and Quests.READY or Quests.ACTIVE
 end
 
 -- Returns "READY", "ACTIVE" or nil.

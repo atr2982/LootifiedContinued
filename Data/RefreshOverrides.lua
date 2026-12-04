@@ -104,6 +104,139 @@ end
 -- current Forever dungeon quest guides. ForeverDB labels some faction-variant
 -- quests BOTH, so restore their distinct faction before the Journal filters run.
 local newInstanceQuestFixes = {
+    -- Class-quest gates and endpoint chains checked against the current
+    -- Forever dungeon quest index and the individual Forever quest series.
+    [1653] = { races = 5, classes = { "PALADIN" }, next = { 1654 } }, -- Test of Righteousness chain start
+    [1654] = { classes = { "PALADIN" }, races = 5, pre = { 1653 }, next = { 1806 } }, -- multi-dungeon objective
+    [1806] = { classes = { "PALADIN" }, races = 5, pre = { 1654 } }, -- forge reward; not a dungeon objective
+    [1740] = { classes = { "WARLOCK" } }, -- Orb of Soran'ruk
+    [7623] = { side = "BOTH", classes = { "WARLOCK" }, next = { 7624 } },
+    [7624] = { side = "BOTH", classes = { "WARLOCK" }, pre = { 7623 }, next = { 7625 } },
+    [7625] = { side = "BOTH", classes = { "WARLOCK" }, pre = { 7624 }, next = { 7629 } },
+    [7629] = { side = "BOTH", classes = { "WARLOCK" }, pre = { 7625 }, next = { 7631 } }, -- Imp Delivery, Scholomance
+    [7631] = { side = "BOTH", classes = { "WARLOCK" }, pre = { 7629 } }, -- Dreadsteed event, Dire Maul West
+    [1701] = { side = "A", classes = { "WARRIOR" }, pre = { 1702 } },
+    [1702] = { side = "A", classes = { "WARRIOR" }, next = { 1701 } },
+    [1823] = { side = "H", classes = { "WARRIOR" }, next = { 1824 } },
+    [1824] = { side = "H", classes = { "WARRIOR" }, pre = { 1823 }, next = { 1825 } },
+    [1825] = { side = "H", classes = { "WARRIOR" }, pre = { 1824 }, next = { 1838 } },
+    [1838] = { side = "H", classes = { "WARRIOR" }, pre = { 1825 } },
+    [91858] = { side = "H", races = 16, classes = { "PALADIN" }, next = { 91859 } },
+    [91859] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 91858 }, next = { 91860 } },
+    [91860] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 91859 }, next = { 91861 } },
+    [91861] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 91860 }, next = { 91862 } },
+    [91862] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 91861 }, next = { 96204 } },
+    [96204] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 91862 }, next = { 95034 } },
+    [95034] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 96204 }, next = { 95036 } },
+    [95036] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 95034 }, next = { 95111 } },
+    [95111] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 95036 }, next = { 95125 } },
+    [95125] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 95111 }, next = { 95126 } },
+    [95126] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 95125 }, next = { 95140 } },
+    [95140] = { side = "H", races = 16, classes = { "PALADIN" }, pre = { 95126 } },
+    [7581] = { side = "BOTH", classes = { "WARLOCK" } }, -- The Prison's Bindings (Dire Maul East)
+    [5127] = { classes = { "DRUID", "PALADIN", "WARRIOR" } }, -- Forever class list: The Demon Forge (Blackrock Spire)
+    [8989] = { classes = { "DRUID", "PALADIN", "SHAMAN" } },
+    [8990] = { classes = { "DRUID", "PALADIN", "SHAMAN" } },
+    [8991] = { classes = { "DRUID", "PALADIN", "SHAMAN" } },
+    [8992] = { classes = { "DRUID", "PALADIN", "SHAMAN" } },
+    [78261] = { side = "BOTH", classes = { "ROGUE" }, next = { 78307 } },
+    [78307] = { side = "BOTH", classes = { "ROGUE" }, pre = { 78261 }, next = { 78676 } },
+    [78676] = { side = "BOTH", classes = { "ROGUE" }, pre = { 78307 }, next = { 78699 } },
+    [78699] = { side = "BOTH", classes = { "ROGUE" }, pre = { 78676 }, next = { 80526 } },
+    [80526] = { side = "BOTH", classes = { "ROGUE" }, pre = { 78699, 6681 }, next = { 80411 } },
+    [80411] = { side = "BOTH", classes = { "ROGUE" }, pre = { 80526 }, next = { 80453 } },
+    [80453] = { side = "BOTH", classes = { "ROGUE" }, pre = { 80411 }, next = { 80454 } },
+    [80454] = { side = "BOTH", classes = { "ROGUE" }, pre = { 80453 }, next = { 80455 } },
+    [80455] = { side = "BOTH", classes = { "ROGUE" }, pre = { 80454 } },
+    [79945] = { side = "A", classes = { "PALADIN" }, next = { 79946 } },
+    [79946] = { side = "A", classes = { "PALADIN" }, pre = { 79945 }, next = { 79963 } },
+    [79963] = { side = "A", classes = { "PALADIN" }, pre = { 79946 }, next = { 79970 } },
+    [79970] = { side = "A", classes = { "PALADIN" }, pre = { 79963 } },
+    [81790] = { side = "A", races = 5, classes = { "PALADIN" } }, -- Maraudon princess dust and BRD vendor lager; Forever lists Human and Dwarf
+    [84318] = { classes = { "PALADIN" }, next = { 84319 } },
+    [84319] = { classes = { "PALADIN" }, pre = { 84318 }, next = { 84330 } },
+    [84330] = { classes = { "PALADIN" }, pre = { 84319 }, next = { 84414 } },
+    [84414] = { classes = { "PALADIN" }, pre = { 84330 }, next = { 84332 } },
+    [84332] = { classes = { "PALADIN" }, pre = { 84414 } },
+    [97174] = { side = "H", classes = { "PALADIN" }, next = { 97175 } },
+    [97175] = { side = "H", classes = { "PALADIN" }, pre = { 97174 }, next = { 97177 } },
+    [97177] = { side = "H", classes = { "PALADIN" }, pre = { 97175 }, next = { 97176 } },
+    [97176] = { side = "H", classes = { "PALADIN" }, pre = { 97177 }, next = { 97182 } },
+    [97182] = { side = "H", classes = { "PALADIN" }, pre = { 97176, 97180, 97186 }, next = { 97183 } },
+    [97183] = { side = "H", classes = { "PALADIN" }, pre = { 97182 }, next = { 97184 } },
+    [97184] = { side = "H", classes = { "PALADIN" }, pre = { 97183 }, next = { 97185 } },
+    [97185] = { side = "H", classes = { "PALADIN" }, pre = { 97184 } },
+    [97178] = { side = "H", classes = { "PALADIN" }, next = { 97179 } },
+    [97179] = { side = "H", classes = { "PALADIN" }, pre = { 97178 }, next = { 97180 } },
+    [97180] = { side = "H", classes = { "PALADIN" }, pre = { 97179 }, next = { 97182 } },
+    [97186] = { side = "H", classes = { "PALADIN" }, next = { 97182 } },
+    [96136] = { side = "H", classes = { "SHAMAN" }, next = { 79360 } },
+    [79360] = { side = "H", classes = { "SHAMAN" }, pre = { 96136 } },
+    [94789] = { side = "A", classes = { "SHAMAN" }, next = { 96264 } },
+    [96264] = { side = "A", classes = { "SHAMAN" }, pre = { 94789 } },
+    [9063] = { side = "BOTH", classes = { "DRUID" }, next = { 9052 } },
+    [9052] = { side = "BOTH", classes = { "DRUID" }, pre = { 9063 }, next = { 9051 } },
+    [9051] = { side = "BOTH", classes = { "DRUID" }, pre = { 9052 }, next = { 9053 } },
+    [9053] = { side = "BOTH", classes = { "DRUID" }, pre = { 9051 } },
+    [8151] = { side = "BOTH", classes = { "HUNTER" }, next = { 8153 } },
+    [8153] = { side = "BOTH", classes = { "HUNTER" }, pre = { 8151 }, next = { 8231 } },
+    [8231] = { side = "BOTH", classes = { "HUNTER" }, pre = { 8153 }, next = { 8232 } },
+    [8232] = { side = "BOTH", classes = { "HUNTER" }, pre = { 8231 } },
+    [8250] = { side = "BOTH", classes = { "MAGE" }, next = { 8251 } },
+    [8251] = { side = "BOTH", classes = { "MAGE" }, pre = { 8250 }, next = { 8252 } },
+    [8252] = { side = "BOTH", classes = { "MAGE" }, pre = { 8251 }, next = { 8253 } },
+    [8253] = { side = "BOTH", classes = { "MAGE" }, pre = { 8252 } },
+    [8415] = { side = "A", classes = { "PALADIN" }, next = { 8414 } },
+    [8414] = { side = "A", classes = { "PALADIN" }, pre = { 8415 }, next = { 8416 } },
+    [8416] = { side = "A", classes = { "PALADIN" }, pre = { 8414 }, next = { 8418 } },
+    [8418] = { side = "A", classes = { "PALADIN" }, pre = { 8416 } },
+    [8233] = { side = "BOTH", classes = { "ROGUE" }, next = { 8234 } },
+    [8234] = { side = "BOTH", classes = { "ROGUE" }, pre = { 8233 }, next = { 8235 } },
+    [8235] = { side = "BOTH", classes = { "ROGUE" }, pre = { 8234 }, next = { 8236 } },
+    [8236] = { side = "BOTH", classes = { "ROGUE" }, pre = { 8235 } },
+    [8410] = { side = "H", classes = { "SHAMAN" }, next = { 8412 } },
+    [8411] = { side = "H", classes = { "SHAMAN" }, next = { 8412 } },
+    [8412] = { side = "H", classes = { "SHAMAN" }, next = { 8413 }, preAny = { { 8410, 8411 } } },
+    [8413] = { side = "H", classes = { "SHAMAN" }, pre = { 8412 } },
+    [8419] = { side = "BOTH", classes = { "WARLOCK" }, next = { 8420 } },
+    [8420] = { side = "BOTH", classes = { "WARLOCK" }, pre = { 8419 }, next = { 8421 } },
+    [8421] = { side = "BOTH", classes = { "WARLOCK" }, pre = { 8420 }, next = { 8422 } },
+    [8422] = { side = "BOTH", classes = { "WARLOCK" }, pre = { 8421 } },
+    [8417] = { side = "BOTH", classes = { "WARRIOR" }, next = { 8423 } },
+    [8423] = { side = "BOTH", classes = { "WARRIOR" }, pre = { 8417 }, next = { 8424 } },
+    [8424] = { side = "BOTH", classes = { "WARRIOR" }, pre = { 8423 }, next = { 8425 } },
+    [8425] = { side = "BOTH", classes = { "WARRIOR" }, pre = { 8424 } },
+    [7667] = { side = "H", classes = { "SHAMAN" }, next = { 8258 } },
+    [8258] = { side = "H", classes = { "SHAMAN" }, pre = { 7667 } },
+    [97168] = { side = "A", classes = { "SHAMAN" }, next = { 97169 } },
+    [97169] = { side = "A", classes = { "SHAMAN" }, pre = { 97168 } },
+    [7637] = { side = "A", races = 5, classes = { "PALADIN" }, next = { 7639 } },
+    [7639] = { side = "A", races = 5, classes = { "PALADIN" }, pre = { 7637 }, next = { 7640 } },
+    [7640] = { side = "A", races = 5, classes = { "PALADIN" }, pre = { 7639 }, next = { 7642 } },
+    [7641] = { side = "A", races = 5, classes = { "PALADIN" }, next = { 7642 } },
+    [7642] = { side = "A", races = 5, classes = { "PALADIN" }, pre = { 7640, 7641 }, next = { 7643, 7648 } },
+    [7643] = { side = "A", races = 5, classes = { "PALADIN" }, pre = { 7642, 7640 }, next = { 7644 } },
+    [7644] = { side = "A", races = 5, classes = { "PALADIN" }, pre = { 7643 }, next = { 7646 } },
+    [7646] = { side = "A", races = 5, classes = { "PALADIN" }, pre = { 7644, 7640 }, next = { 7647 } },
+    [7647] = { side = "A", races = 5, classes = { "PALADIN" }, pre = { 7646 } },
+    [93030] = { side = "H", classes = { "PALADIN" }, next = { 99187 } },
+    [99187] = { side = "H", classes = { "PALADIN" }, pre = { 93030 } },
+    [7498] = { side = "BOTH", classes = { "ROGUE" } }, -- Garona: A Study on Stealth and Treachery
+    [7499] = { side = "BOTH", classes = { "WARRIOR" } }, -- Codex of Defense
+    [7500] = { side = "BOTH", classes = { "MAGE" } }, -- The Arcanist's Cookbook
+    [7501] = { side = "A", classes = { "PALADIN" } }, -- The Light and How To Swing It
+    [7502] = { side = "BOTH", classes = { "WARLOCK" } }, -- Harnessing Shadows
+    [7503] = { side = "BOTH", classes = { "HUNTER" } }, -- The Greatest Race of Hunters
+    [7504] = { side = "BOTH", classes = { "PRIEST" } }, -- Holy Bologna: What the Light Won't Tell You
+    [7505] = { side = "H", classes = { "SHAMAN" } }, -- Frost Shock and You
+    [7506] = { side = "BOTH", classes = { "DRUID" } }, -- The Emerald Dream...
+    [7463] = { classes = { "MAGE" } }, -- Arcane Refreshment (Dire Maul East/West)
+    [1951] = { classes = { "MAGE" } }, -- Rituals of Power (Scarlet Monastery Library)
+    [1956] = { classes = { "MAGE" } }, -- Power in Uldaman
+    [7507] = { classes = { "WARRIOR", "PALADIN" } },
+    [7508] = { classes = { "WARRIOR", "PALADIN" } },
+    [7509] = { classes = { "WARRIOR", "PALADIN" } }, -- Onyxia continuation of Quel'Serrar
+
     -- Hall of Thanes: Alliance dungeon quests; the map quest is a chain step
     -- outside the instance list. An Ancient Grudge is faction-neutral.
     [96395] = { side = "BOTH" }, -- An Ancient Grudge
@@ -371,7 +504,9 @@ end
 for id, fix in pairs(newInstanceQuestFixes) do
     local q = LJ.Data.Quests and LJ.Data.Quests[id]
     if q then
-        q.side = fix.side
+        if fix.side then q.side = fix.side end
+        if fix.classes then q.classes = fix.classes end
+        if fix.races then q.races = fix.races end
         if fix.start then q.start = fix.start end
         if fix.finish then q.finish = fix.finish end
         if fix.startInside ~= nil then q.startInside = fix.startInside end
