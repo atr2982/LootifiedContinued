@@ -1,3 +1,7 @@
+## 1.2.0.42 — 2026-12-04
+
+- Fix Dungeon Info's skin-change listener so it uses Lootified's internal message bus instead of trying to register a nonexistent game event, preventing the `SKIN_CHANGED` Lua error.
+
 ## 1.2.0.41 — 2026-12-04
 
 - Keep Dungeon Info run totals per dungeon when leaving and returning, and clear them when Forever reports that dungeon reset or a previously defeated boss is encountered again.

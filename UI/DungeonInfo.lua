@@ -625,7 +625,7 @@ end)
 LJ:On("BOSS_KILL", function(_, encounterID, encounterName)
     markBosses(encounterID, encounterName)
 end)
-LJ:On("SKIN_CHANGED", function()
+LJ:Listen("SKIN_CHANGED", function()
     if not frame then return end
     -- Match the app window's opaque background and border in the active look.
     frame.fill:SetGradient("VERTICAL", C.winTop, C.winBottom)
