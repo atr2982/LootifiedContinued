@@ -140,18 +140,27 @@ local function createRun(inst)
         deaths = 0,
         dead = initialDeadSet(),
         killed = {},
+        encounterIDs = {},
         hidden = false,
     }
+    store.runs = type(store.runs) == "table" and store.runs or {}
+    store.runs[inst.key] = currentRun
     store.run = currentRun
     lastXP, lastMoney = readXP(), readMoney()
 end
 
 local function resumeRun(inst)
-    local stored = LJ.cdb.dungeonInfo and LJ.cdb.dungeonInfo.run
-    if type(stored) == "table" and stored.key == inst.key and stored.active == true
-        and type(stored.started) == "number" and now() - (stored.lastSeen or stored.started) < 1800 then
+    local store = settings()
+    store.runs = type(store.runs) == "table" and store.runs or {}
+    local stored = store.runs[inst.key]
+    if type(stored) ~= "table" and type(store.run) == "table" and store.run.key == inst.key then
+        stored = store.run
+    end
+    if type(stored) == "table" and stored.key == inst.key and type(stored.started) == "number" then
         clockElapsed = 0
         currentRun = stored
+        store.runs[inst.key] = currentRun
+        store.run = currentRun
         -- Older saved runs only have a wall-clock start timestamp. Convert them once;
         -- live display updates use accumulated frame time below.
         if type(currentRun.elapsed) ~= "number" then
@@ -159,6 +168,8 @@ local function resumeRun(inst)
         end
         currentRun.dead = type(currentRun.dead) == "table" and currentRun.dead or {}
         currentRun.killed = type(currentRun.killed) == "table" and currentRun.killed or {}
+        currentRun.encounterIDs = type(currentRun.encounterIDs) == "table" and currentRun.encounterIDs or {}
+        currentRun.active = true
         currentRun.lastSeen = now()
         lastXP, lastMoney = readXP(), readMoney()
         return true
@@ -391,6 +402,7 @@ local function handleContext()
     end
     currentInstance = inst
     resumeRun(inst)
+    currentRun.enteredAt = now()
     if driver then driver:Show() end
     if not currentRun.hidden then
         previewInstance = nil
@@ -434,7 +446,7 @@ local function updateDeaths()
                     currentRun.deaths = (currentRun.deaths or 0) + 1
                     changed = true
                 end
-            elseif currentRun.dead[guid] then
+            elseif unit ~= "player" and currentRun.dead[guid] then
                 currentRun.dead[guid] = nil
             end
         end
@@ -442,7 +454,42 @@ local function updateDeaths()
     if changed and frame and frame:IsShown() and currentInstance then render(currentInstance, currentRun) end
 end
 
-local function markBosses(encounterName, unitStatus)
+local function recordPlayerDeath()
+    if not (currentRun and currentRun.active and currentInstance) then return end
+    local guid = safeCall(UnitGUID, "player")
+    if not (readable(guid) and type(guid) == "string") then return end
+    currentRun.dead = type(currentRun.dead) == "table" and currentRun.dead or {}
+    if currentRun.dead[guid] then return end
+    -- PLAYER_DEAD is authoritative and can arrive before UnitIsDeadOrGhost changes,
+    -- or just before the player leaves the instance for the graveyard.
+    currentRun.dead[guid] = true
+    currentRun.deaths = (currentRun.deaths or 0) + 1
+    currentRun.lastSeen = now()
+    if frame and frame:IsShown() and currentInstance then render(currentInstance, currentRun) end
+end
+
+local function clearPlayerDeath()
+    local guid = safeCall(UnitGUID, "player")
+    if currentRun and type(currentRun.dead) == "table" and readable(guid) and type(guid) == "string" then
+        currentRun.dead[guid] = nil
+    end
+end
+
+local function bossEntryForEncounter(encounterID, encounterName)
+    if not currentInstance or not currentRun then return nil end
+    local hasEncounterID = readable(encounterID) and type(encounterID) == "number"
+    local wantedName = norm(encounterName)
+    for _, entry in ipairs(bossList(currentInstance)) do
+        local knownID = currentRun.encounterIDs and currentRun.encounterIDs[entry.sourceIndex]
+        local boss = entry.boss
+        if (hasEncounterID and knownID == encounterID)
+            or (wantedName ~= "" and (wantedName == norm(boss.name) or wantedName == norm(boss.englishName))) then
+            return entry
+        end
+    end
+end
+
+local function markBosses(encounterID, encounterName, unitStatus)
     if not (currentInstance and currentRun and currentRun.active) then return end
     local bossEntries = bossList(currentInstance)
     local ids, names = {}, {}
@@ -465,12 +512,91 @@ local function markBosses(encounterName, unitStatus)
             or (encounterKey ~= "" and (encounterKey == norm(boss.name) or encounterKey == norm(boss.englishName)))
         if matches and not currentRun.killed[entry.sourceIndex] then
             currentRun.killed[entry.sourceIndex] = true
+            if type(currentRun.encounterIDs) ~= "table" then currentRun.encounterIDs = {} end
+            if readable(encounterID) and type(encounterID) == "number" then
+                currentRun.encounterIDs[entry.sourceIndex] = encounterID
+            end
             changed = true
         end
     end
     if changed then
         currentRun.lastSeen = now()
         if frame and frame:IsShown() then render(currentInstance, currentRun) end
+    end
+end
+
+local function resetRunForRepeatedBoss(encounterID, encounterName)
+    if not (currentInstance and currentRun and currentRun.active) then return end
+    local entry = bossEntryForEncounter(encounterID, encounterName)
+    if not (entry and currentRun.killed[entry.sourceIndex]) then return end
+
+    local wasHidden = currentRun.hidden
+    local enteredAt = type(currentRun.enteredAt) == "number" and currentRun.enteredAt or now()
+    local elapsed = math.max(0, now() - enteredAt)
+    createRun(currentInstance)
+    currentRun.hidden = wasHidden
+    currentRun.started = enteredAt
+    currentRun.elapsed = elapsed
+    currentRun.enteredAt = enteredAt
+    if frame and frame:IsShown() then render(currentInstance, currentRun) end
+end
+
+local function getResetMessageName(message)
+    local format = INSTANCE_RESET_SUCCESS
+    if not (readable(message) and type(message) == "string" and type(format) == "string") then return nil end
+
+    local formats = { format }
+    local first, second = format:match("|1([^;]*);([^;]*);")
+    if first then
+        formats = {
+            (format:gsub("|1[^;]*;[^;]*;", first, 1)),
+            (format:gsub("|1[^;]*;[^;]*;", second, 1)),
+        }
+    end
+    for _, text in ipairs(formats) do
+        local pattern = text:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")
+        pattern = pattern:gsub("%%%%s", "(.+)", 1)
+        local name = message:match("^" .. pattern .. "$")
+        if name then return name end
+    end
+end
+
+local function handleInstanceResetMessage(_, message)
+    local resetName = getResetMessageName(message)
+    if not resetName then return end
+
+    local store = settings()
+    store.runs = type(store.runs) == "table" and store.runs or {}
+    local candidates = {}
+    for key, run in pairs(store.runs) do
+        if type(run) == "table" then candidates[#candidates + 1] = { key = key, run = run } end
+    end
+    if type(store.run) == "table" then
+        local found = false
+        for _, entry in ipairs(candidates) do if entry.run == store.run then found = true; break end end
+        if not found then candidates[#candidates + 1] = { key = store.run.key, run = store.run } end
+    end
+
+    for _, entry in ipairs(candidates) do
+        local run = entry.run
+        local inst = LJ.instanceByKey and LJ.instanceByKey[entry.key or run.key]
+        if inst and inst.kind == "dungeon" and not (currentInstance and currentInstance.key == inst.key) then
+            local matched = norm(resetName) == norm(inst.name) or norm(resetName) == norm(inst.englishName)
+            if not matched then
+                for _, mapID in ipairs(inst.instanceIDs or {}) do
+                    local realName = safeCall(GetRealZoneText, mapID)
+                    if readable(realName) and norm(resetName) == norm(realName) then
+                        matched = true
+                        break
+                    end
+                end
+            end
+            if matched then
+                store.runs[inst.key] = nil
+                if store.run == run then store.run = nil end
+                if currentRun == run then currentRun = nil end
+            end
+        end
     end
 end
 
@@ -486,12 +612,18 @@ LJ:On("PLAYER_MONEY", updateMoney)
 LJ:On("MERCHANT_SHOW", function() merchantOpen = true; lastMoney = readMoney() end)
 LJ:On("MERCHANT_CLOSED", function() merchantOpen = false; lastMoney = readMoney() end)
 LJ:On("GROUP_ROSTER_UPDATE", updateDeaths)
-LJ:On("PLAYER_DEAD", updateDeaths)
-LJ:On("ENCOUNTER_END", function(_, _, encounterName, _, _, success, unitStatus)
-    if success == 1 or success == true then markBosses(encounterName, unitStatus) end
+LJ:On("PLAYER_DEAD", recordPlayerDeath)
+LJ:On("PLAYER_ALIVE", clearPlayerDeath)
+LJ:On("PLAYER_UNGHOST", clearPlayerDeath)
+LJ:On("CHAT_MSG_SYSTEM", handleInstanceResetMessage)
+LJ:On("ENCOUNTER_START", function(_, encounterID, encounterName)
+    resetRunForRepeatedBoss(encounterID, encounterName)
+end)
+LJ:On("ENCOUNTER_END", function(_, encounterID, encounterName, _, _, success, unitStatus)
+    if success == 1 or success == true then markBosses(encounterID, encounterName, unitStatus) end
 end)
 LJ:On("BOSS_KILL", function(_, encounterID, encounterName)
-    markBosses(encounterName)
+    markBosses(encounterID, encounterName)
 end)
 LJ:On("SKIN_CHANGED", function()
     if not frame then return end

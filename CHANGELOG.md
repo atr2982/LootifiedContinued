@@ -1,3 +1,8 @@
+## 1.2.0.41 — 2026-12-04
+
+- Keep Dungeon Info run totals per dungeon when leaving and returning, and clear them when Forever reports that dungeon reset or a previously defeated boss is encountered again.
+- Count the player's death directly from Forever's death event so leaving for the graveyard does not lose the death count.
+
 ## 1.2.0.40 — 2026-12-04
 
 - Add all ten verified Alcaz Prison trash drops to the Journal loot list, including its staff, Enchantresses' Spire.
