@@ -157,6 +157,17 @@ local function resumeRun(inst)
         stored = store.run
     end
     if type(stored) == "table" and stored.key == inst.key and type(stored.started) == "number" then
+        -- Forever does not expose a reliable instance-copy/reset identifier.
+        -- Do not resurrect a run after it has been unseen for four hours.
+        local lastActivity = type(stored.lastSeen) == "number" and stored.lastSeen or stored.started
+        local currentTime = now()
+        if currentTime >= lastActivity and currentTime - lastActivity >= 4 * 60 * 60 then
+            store.runs[inst.key] = nil
+            if store.run == stored then store.run = nil end
+            stored = nil
+        end
+    end
+    if type(stored) == "table" and stored.key == inst.key and type(stored.started) == "number" then
         clockElapsed = 0
         currentRun = stored
         store.runs[inst.key] = currentRun

@@ -1,3 +1,9 @@
+## 1.2.0.44 — 2026-12-05
+
+- Reset saved Dungeon Info runs after four hours without activity so stale boss clears are not restored after an automatic instance reset.
+- Correct Shaper's Terrace boss loot assignments and add the verified Ancient Mattock trash drop.
+- Add the three missing choice rewards for The Dark Crystal.
+
 ## 1.2.0.43 — 2026-12-04
 
 - Clarify that tier-set items without a verified source are awaiting raid release and source confirmation.

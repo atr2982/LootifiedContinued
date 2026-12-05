@@ -86691,7 +86691,12 @@ local c = {
             name = "The Dark Crystal",
             level = 60,
             money = 0,
-            obj = "Gather a colorless Drained Crystal Fragment near the Achromatic Crystal in the Shaper's Terrace."
+            obj = "Gather a colorless Drained Crystal Fragment near the Achromatic Crystal in the Shaper's Terrace.",
+            choice = {
+                279908,
+                279910,
+                279912
+            }
         },
         [95928] = {
             name = "Crystalline Elements",
