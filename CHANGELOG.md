@@ -1,3 +1,8 @@
+## 1.2.0.45 — 2026-12-06
+
+- Improve Dungeon Info boss tracking with NPC IDs and encounter aliases across dungeons, including multi-NPC encounters such as Sunken Temple's Balcony Minibosses and Ogom the Wretched.
+- Clarify that Tier 1+ set pieces without verified sources are awaiting raid release and source verification.
+
 ## 1.2.0.44 — 2026-12-05
 
 - Reset saved Dungeon Info runs after four hours without activity so stale boss clears are not restored after an automatic instance reset.

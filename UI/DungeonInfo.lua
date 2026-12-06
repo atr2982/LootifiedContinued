@@ -42,6 +42,15 @@ local function norm(text)
     return text:lower():gsub("[%s%p]", "")
 end
 
+local function matchesBossName(boss, wantedName)
+    if wantedName == "" then return false end
+    if wantedName == norm(boss.name) or wantedName == norm(boss.englishName) then return true end
+    for _, alias in ipairs(boss.encounterNames or {}) do
+        if wantedName == norm(alias) then return true end
+    end
+    return false
+end
+
 local function dungeonList()
     return LJ.instancesByKind and LJ.instancesByKind.dungeon or LJ.Data.Instances or {}
 end
@@ -140,6 +149,7 @@ local function createRun(inst)
         deaths = 0,
         dead = initialDeadSet(),
         killed = {},
+        npcKills = {},
         encounterIDs = {},
         hidden = false,
     }
@@ -157,8 +167,9 @@ local function resumeRun(inst)
         stored = store.run
     end
     if type(stored) == "table" and stored.key == inst.key and type(stored.started) == "number" then
-        -- Forever does not expose a reliable instance-copy/reset identifier.
-        -- Do not resurrect a run after it has been unseen for four hours.
+        -- The client does not expose a reliable instance-copy/reset identifier.
+        -- Treat a run unseen for four hours as stale so an automatic instance
+        -- expiration cannot resurrect old boss clears on the next visit.
         local lastActivity = type(stored.lastSeen) == "number" and stored.lastSeen or stored.started
         local currentTime = now()
         if currentTime >= lastActivity and currentTime - lastActivity >= 4 * 60 * 60 then
@@ -179,6 +190,7 @@ local function resumeRun(inst)
         end
         currentRun.dead = type(currentRun.dead) == "table" and currentRun.dead or {}
         currentRun.killed = type(currentRun.killed) == "table" and currentRun.killed or {}
+        currentRun.npcKills = type(currentRun.npcKills) == "table" and currentRun.npcKills or {}
         currentRun.encounterIDs = type(currentRun.encounterIDs) == "table" and currentRun.encounterIDs or {}
         currentRun.active = true
         currentRun.lastSeen = now()
@@ -493,10 +505,66 @@ local function bossEntryForEncounter(encounterID, encounterName)
     for _, entry in ipairs(bossList(currentInstance)) do
         local knownID = currentRun.encounterIDs and currentRun.encounterIDs[entry.sourceIndex]
         local boss = entry.boss
-        if (hasEncounterID and knownID == encounterID)
-            or (wantedName ~= "" and (wantedName == norm(boss.name) or wantedName == norm(boss.englishName))) then
+        if (hasEncounterID and knownID == encounterID) or matchesBossName(boss, wantedName) then
             return entry
         end
+    end
+end
+
+local function markNPCDeath(unitGUID)
+    if not (currentInstance and currentRun and currentRun.active and readable(unitGUID)
+        and type(unitGUID) == "string") then return end
+
+    local unitType, _, _, _, _, rawNPCID = strsplit("-", unitGUID)
+    if unitType ~= "Creature" then return end
+    local npcID = tonumber(rawNPCID)
+    if not npcID then return end
+
+    local changed, killedNames = false, {}
+    for _, entry in ipairs(bossList(currentInstance)) do
+        local boss = entry.boss
+        if boss.npc == npcID and not currentRun.killed[entry.sourceIndex] then
+            currentRun.killed[entry.sourceIndex] = true
+            killedNames[norm(boss.name)] = true
+            killedNames[norm(boss.englishName)] = true
+            changed = true
+        elseif boss.npcIDs then
+            for _, trackedID in ipairs(boss.npcIDs) do
+                if trackedID == npcID then
+                    currentRun.npcKills[entry.sourceIndex] = currentRun.npcKills[entry.sourceIndex] or {}
+                    currentRun.npcKills[entry.sourceIndex][npcID] = true
+                    local allKilled = true
+                    for _, requiredID in ipairs(boss.npcIDs) do
+                        if not currentRun.npcKills[entry.sourceIndex][requiredID] then
+                            allKilled = false
+                            break
+                        end
+                    end
+                    if allKilled and not currentRun.killed[entry.sourceIndex] then
+                        currentRun.killed[entry.sourceIndex] = true
+                    end
+                    changed = true
+                    break
+                end
+            end
+        elseif boss.npc == npcID then
+            killedNames[norm(boss.name)] = true
+            killedNames[norm(boss.englishName)] = true
+        end
+    end
+
+    for _, entry in ipairs(bossList(currentInstance)) do
+        local boss = entry.boss
+        if boss.alsoKilledWith and killedNames[norm(boss.alsoKilledWith)]
+            and not currentRun.killed[entry.sourceIndex] then
+            currentRun.killed[entry.sourceIndex] = true
+            changed = true
+        end
+    end
+
+    if changed then
+        currentRun.lastSeen = now()
+        if frame and frame:IsShown() then render(currentInstance, currentRun) end
     end
 end
 
@@ -518,10 +586,32 @@ local function markBosses(encounterID, encounterName, unitStatus)
     local changed = false
     for _, entry in ipairs(bossEntries) do
         local boss = entry.boss
+        local sharedFight = boss.alsoKilledWith and (encounterKey == norm(boss.alsoKilledWith)
+            or names[norm(boss.alsoKilledWith)])
         local matches = (boss.npc and ids[boss.npc]) or names[norm(boss.name)]
             or names[norm(boss.englishName)]
-            or (encounterKey ~= "" and (encounterKey == norm(boss.name) or encounterKey == norm(boss.englishName)))
-        if matches and not currentRun.killed[entry.sourceIndex] then
+            or matchesBossName(boss, encounterKey)
+            or sharedFight
+
+        if boss.npcIDs then
+            currentRun.npcKills[entry.sourceIndex] = currentRun.npcKills[entry.sourceIndex] or {}
+            local npcKills = currentRun.npcKills[entry.sourceIndex]
+            for index, npcID in ipairs(boss.npcIDs) do
+                if ids[npcID] or (boss.npcNames and names[norm(boss.npcNames[index])])
+                    or (boss.npcNames and encounterKey == norm(boss.npcNames[index])) then
+                    npcKills[npcID] = true
+                    changed = true
+                end
+            end
+            local allKilled = true
+            for _, npcID in ipairs(boss.npcIDs) do
+                if not npcKills[npcID] then allKilled = false; break end
+            end
+            if (allKilled or matches) and not currentRun.killed[entry.sourceIndex] then
+                currentRun.killed[entry.sourceIndex] = true
+                changed = true
+            end
+        elseif matches and not currentRun.killed[entry.sourceIndex] then
             currentRun.killed[entry.sourceIndex] = true
             if type(currentRun.encounterIDs) ~= "table" then currentRun.encounterIDs = {} end
             if readable(encounterID) and type(encounterID) == "number" then
@@ -635,6 +725,12 @@ LJ:On("ENCOUNTER_END", function(_, encounterID, encounterName, _, _, success, un
 end)
 LJ:On("BOSS_KILL", function(_, encounterID, encounterName)
     markBosses(encounterID, encounterName)
+end)
+LJ:On("UNIT_DIED", function(_, unitGUID)
+    markNPCDeath(unitGUID)
+end)
+LJ:On("PARTY_KILL", function(_, _, targetGUID)
+    markNPCDeath(targetGUID)
 end)
 LJ:Listen("SKIN_CHANGED", function()
     if not frame then return end

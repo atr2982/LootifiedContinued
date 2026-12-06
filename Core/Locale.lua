@@ -450,7 +450,10 @@ local function NpcIDs()
         for _, k in ipairs(q.kills or {}) do if k.id then set[k.id] = true end end
     end
     for _, inst in ipairs(LJ.Data.Instances or {}) do
-        for _, boss in ipairs(inst.bosses or {}) do if boss.npc then set[boss.npc] = true end end
+        for _, boss in ipairs(inst.bosses or {}) do
+            if boss.npc then set[boss.npc] = true end
+            for _, npcID in ipairs(boss.npcIDs or {}) do set[npcID] = true end
+        end
     end
     for id in pairs(LJ.Data.WorldMobs or {}) do set[id] = true end
     return SortedKeys(set)
