@@ -42,6 +42,12 @@ local function Crosses(line, a, b)
     for rank in pairs(LJ.Items.SkillRanks(line)) do
         if rank > lo and rank <= hi then return true end
     end
+    for _, quest in pairs(LJ.Data.Quests or {}) do
+        local requirement = quest.profession
+        if requirement and requirement.line == line and requirement.rank > lo and requirement.rank <= hi then
+            return true
+        end
+    end
     return false
 end
 

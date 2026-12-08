@@ -8,7 +8,7 @@ local C = Theme.COLORS
 local Info = {}
 LJ.DungeonInfo = Info
 
-local WIDTH, HEAD_H, ROW_H = 310, 38, 23
+local WIDTH, HEAD_H, ROW_H, MAX_VISIBLE_BOSSES = 310, 38, 23, 10
 local CONTENT_GAP = 6
 local frame, rows, driver = nil, {}, nil
 local currentInstance, currentRun, previewInstance
@@ -302,18 +302,25 @@ local function ensureFrame()
     frame.bossTitle = Widgets.Text(frame, "small", C.text4)
     frame.bossTitle:SetPoint("TOPLEFT", 14, -(HEAD_H + 77 + CONTENT_GAP))
     frame.bossTitle:SetText(L("Bosses"))
+    frame.bossScroll, frame.bossContent = Widgets.CreateScrollArea(frame, 3)
+    frame.bossScroll:SetPoint("TOPLEFT", frame, "TOPLEFT", 14, -(HEAD_H + 90 + CONTENT_GAP))
+    frame.bossScroll:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -18, -(HEAD_H + 90 + CONTENT_GAP))
 end
 
 local function bossList(inst)
     local list = {}
     for index, boss in ipairs(inst.bosses or {}) do
-        if not boss.rare then list[#list + 1] = { boss = boss, sourceIndex = index } end
+        local ringOfLawEncounter = inst.key == "BRD" and boss.npc
+            and ((boss.npc >= 9027 and boss.npc <= 9032) or boss.npc == 16059)
+        if not boss.rare and not ringOfLawEncounter then
+            list[#list + 1] = { boss = boss, sourceIndex = index }
+        end
     end
     return list
 end
 
 local function addBossRow(index)
-    local row = CreateFrame("Frame", nil, frame)
+    local row = CreateFrame("Frame", nil, frame.bossContent)
     row:SetHeight(ROW_H)
     row.number = Widgets.Text(row, "small", C.text4, "OVERLAY", "RIGHT")
     row.number:SetPoint("LEFT", 0, 0)
@@ -357,11 +364,17 @@ local function render(inst, run)
     local moneyText = safeCall(GetMoneyString, money, true) or "0"
     frame.stats[3].label:SetText(L("Gold earned"))
     frame.stats[3].value:SetText(moneyText)
+    local visibleBosses = math.min(#bosses, MAX_VISIBLE_BOSSES)
+    frame.bossScroll:SetHeight(math.max(1, visibleBosses) * ROW_H)
+    if frame.bossScroll.instanceKey ~= inst.key then
+        frame.bossScroll.instanceKey = inst.key
+        frame.bossScroll:ScrollToTop()
+    end
     for i, entry in ipairs(bosses) do
         local row = rows[i] or addBossRow(i)
         row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", frame, "TOPLEFT", 14, -(HEAD_H + 90 + CONTENT_GAP + (i - 1) * ROW_H))
-        row:SetPoint("RIGHT", frame, "RIGHT", -14, 0)
+        row:SetPoint("TOPLEFT", frame.bossContent, "TOPLEFT", 0, -((i - 1) * ROW_H))
+        row:SetPoint("RIGHT", frame.bossContent, "RIGHT", 0, 0)
         row.number:SetText(i .. ".")
         row.name:SetText(entry.boss.name or "")
         local done = killed[entry.sourceIndex]
@@ -370,7 +383,8 @@ local function render(inst, run)
         row:Show()
     end
     for i = #bosses + 1, #rows do rows[i]:Hide() end
-    frame:SetHeight(HEAD_H + 92 + CONTENT_GAP + #bosses * ROW_H + 12)
+    frame.bossScroll:SetContentHeight(math.max(1, #bosses) * ROW_H)
+    frame:SetHeight(HEAD_H + 92 + CONTENT_GAP + math.max(1, visibleBosses) * ROW_H + 12)
 end
 
 local function setShown(inst, run)

@@ -733,7 +733,7 @@ function Page:RefreshLeft()
     local inst = self.inst
     local quests = self.tab == "quests"
     self.switch:SetCount("loot", #inst.bosses)
-    self.switch:SetCount("quests", Quests.CountForInstance(inst.key))
+    self.switch:SetCount("quests", Quests.CountForInstance(inst.key, true))
     self.questControls.filter:SetShown(quests)
     self.left.scroll:SetPoint("TOPLEFT", 0, -(SWITCH_HEIGHT + 10 + (quests and 38 or 0)))
     local sheet = self.left

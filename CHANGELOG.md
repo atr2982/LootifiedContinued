@@ -1,3 +1,11 @@
+## 1.2.0.46 — 2026-12-07
+
+- Improve dungeon quest locations with descriptive in-instance hints, including the Grim Guzzler tavern, Alcaz Prison areas, and quest objects across multiple dungeons; add the missing map marker for Three Kings of Flame.
+- Correct BRD quest and boss data, including Rocknot's Ale's level and tavern location, the Spectral Chalice's 230 Mining requirement, and Fragment of the Firelands' independent quest start.
+- Keep profession-ineligible quests visible in the dungeon Journal while excluding them from the dungeon-card completion count; keep the Journal quest-tab badge at the full faction and class quest count.
+- Add a scrollable Dungeon Info boss list that displays up to ten bosses at a time and omits Ring of Law encounters that do not track reliably.
+- Refresh BRD boss loot and encounter records, including Theldren and additional Forever drops; remove outdated beta availability notes from Zul'Farrak, Maraudon, and Blackrock Depths.
+
 ## 1.2.0.45 — 2026-12-06
 
 - Improve Dungeon Info boss tracking with NPC IDs and encounter aliases across dungeons, including multi-NPC encounters such as Sunken Temple's Balcony Minibosses and Ogom the Wretched.

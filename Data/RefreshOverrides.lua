@@ -261,10 +261,10 @@ local newInstanceQuestFixes = {
     [96776] = {
         side = "H",
         pre = { 96775 },
-        next = { 97197 },
+        next = {},
         start = { kind = "npc", id = 268557, zone = "Mulgore", map = 1412, x = 32.6, y = 24.2 },
         finish = { kind = "npc", id = 268557, zone = "Mulgore", map = 1412, x = 32.6, y = 24.2 },
-    }, -- An'she's Radiance -> Fragment of the Firelands; Olana Brighthoof
+    }, -- An'she's Radiance; Olana Brighthoof
     [97196] = {
         side = "H",
         start = {
@@ -286,7 +286,22 @@ local newInstanceQuestFixes = {
             y = 23.0,
         },
     }, -- The Coldbringer's Eye
-    [97197] = { side = "H", pre = { 96776 } }, -- Fragment of the Firelands
+    [4201] = {
+        startText = "Mistress Nagmara, in the Grim Guzzler tavern",
+        finishText = "Mistress Nagmara, in the Grim Guzzler tavern",
+    }, -- The Love Potion starts and turns in at Nagmara in the Grim Guzzler
+    [4295] = {
+        startInside = true,
+        finishInside = true,
+        startText = "Private Rocknot, in the Grim Guzzler tavern",
+        finishText = "Private Rocknot, in the Grim Guzzler tavern",
+    }, -- Rocknot's Ale starts and turns in inside BRD
+    [97197] = {
+        side = "H",
+        pre = {},
+        start = { kind = "npc", id = 259119, name = "Alaana Stormwalker", zone = "Mulgore", map = 1412, x = 33.4, y = 22.5 },
+        finish = { kind = "npc", id = 259119, name = "Alaana Stormwalker", zone = "Mulgore", map = 1412, x = 33.4, y = 22.5 },
+    }, -- Fragment of the Firelands is independent of the Maraudon chain
     -- Shen'dralas pylon chain leading into Forlorn Gardens and Maraudon.
     [92914] = {
         side = "BOTH",
@@ -423,20 +438,20 @@ local newInstanceQuestFixes = {
     [96771] = { side = "A" }, -- Vengeance of the Highborne
 
     -- Alcaz Prison: explicit faction ownership and verified quest chains.
-    [95262] = { side = "A", pre = { 95198 }, next = { 95263 }, start = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" }, finish = { kind = "object", zone = "inside Alcaz Prison" } }, -- The Secret Prison
-    [95263] = { side = "A", pre = { 95262 }, next = { 95264 }, start = { kind = "object", zone = "inside Alcaz Prison" }, finish = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" } }, -- Somber News
+    [95262] = { side = "A", pre = { 95198 }, next = { 95263 }, start = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" }, finish = { kind = "object", zone = "inside Alcaz Prison — on the floor beside Blazeroar in the Maximum Security Pavilion" } }, -- The Secret Prison
+    [95263] = { side = "A", pre = { 95262 }, next = { 95264 }, start = { kind = "object", zone = "inside Alcaz Prison — on the floor beside Blazeroar in the Maximum Security Pavilion" }, finish = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" } }, -- Somber News
     [95264] = { side = "A", pre = { 95263 }, start = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1453, x = 75.8, y = 59.8, zone = "Stormwind City" } }, -- Shaw Needs To Know
     [95283] = { side = "H", next = { 95284 }, start = { kind = "npc", map = 1454, x = 34.6, y = 38.6, zone = "Orgrimmar" }, finish = { kind = "npc", map = 1445, x = 35.2, y = 30.7, zone = "Dustwallow Marsh" } }, -- The Missing Kor'kron
     [95284] = { side = "H", pre = { 95283 }, next = { 95285 }, start = { kind = "npc", map = 1445, x = 35.2, y = 30.7, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- The Elite of the Elite
     [95285] = { side = "H", pre = { 95284 }, next = { 96332, 96334, 95309 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- Right Place, Wrong Time
     [95309] = { side = "H", pre = { 95285 }, next = { 95454 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- No Orc Left Behind
-    [95454] = { side = "H", pre = { 95309 }, next = { 96369 }, start = { kind = "npc", zone = "inside Alcaz Prison" }, finish = { kind = "object", zone = "inside Alcaz Prison" } }, -- The Honor of the Kor'kron
-    [95483] = { side = "H", start = { kind = "npc", zone = "inside Alcaz Prison" }, finish = { kind = "npc", map = 1454, x = 32.0, y = 37.8, zone = "Orgrimmar" } }, -- Thrall Needs to Know
+    [95454] = { side = "H", pre = { 95309 }, next = { 96369 }, start = { kind = "npc", zone = "inside Alcaz Prison — prison area" }, finish = { kind = "object", zone = "inside Alcaz Prison — on the floor beside Blazeroar in the Maximum Security Pavilion" } }, -- The Honor of the Kor'kron
+    [95483] = { side = "H", start = { kind = "npc", zone = "inside Alcaz Prison — prison area" }, finish = { kind = "npc", map = 1454, x = 32.0, y = 37.8, zone = "Orgrimmar" } }, -- Thrall Needs to Know
     [96332] = { side = "H", pre = { 95285 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- A Little Payback
     [96334] = { side = "H", pre = { 95285 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1454, x = 34.6, y = 38.6, zone = "Orgrimmar" } }, -- Blood Red Bandanas
-    [96335] = { side = "BOTH", next = { 96337 }, start = { kind = "npc", zone = "inside Alcaz Prison" }, finish = { kind = "npc", zone = "inside Alcaz Prison" } }, -- The Man in the Iron Chains
-    [96337] = { side = "BOTH", pre = { 96335 }, start = { kind = "npc", zone = "inside Alcaz Prison" }, finish = { kind = "object", map = 1436, x = 43.4, y = 67.8, zone = "Westfall" } }, -- More Valuable Than Gold
-    [96369] = { side = "H", pre = { 95454 }, start = { kind = "object", zone = "inside Alcaz Prison" }, finish = { kind = "npc", zone = "inside Alcaz Prison" } }, -- Bad News for Folkar
+    [96335] = { side = "BOTH", next = { 96337 }, start = { kind = "npc", zone = "inside Alcaz Prison — chained at the end, after the final boss" }, finish = { kind = "npc", zone = "inside Alcaz Prison — at the end, after the final boss" } }, -- The Man in the Iron Chains
+    [96337] = { side = "BOTH", pre = { 96335 }, start = { kind = "npc", zone = "inside Alcaz Prison — at the end, after the final boss" }, finish = { kind = "object", map = 1436, x = 43.4, y = 67.8, zone = "Westfall" } }, -- More Valuable Than Gold
+    [96369] = { side = "H", pre = { 95454 }, start = { kind = "object", zone = "inside Alcaz Prison — on the floor beside Blazeroar in the Maximum Security Pavilion" }, finish = { kind = "npc", zone = "inside Alcaz Prison — prison area" } }, -- Bad News for Folkar
     [96381] = { side = "A", pre = { 95198 }, start = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" } }, -- A Bit of Wet Work
     [96772] = { side = "A", start = { kind = "npc", map = 1416, x = 15.6, y = 73.6, zone = "Alterac Mountains" }, finish = { kind = "npc", map = 1416, x = 15.6, y = 73.6, zone = "Alterac Mountains" } }, -- The Dragon's Journal
     [95194] = { side = "A", next = { 95196 } }, -- Our Man in Theramore
@@ -510,6 +525,7 @@ for id, fix in pairs(newInstanceQuestFixes) do
         if fix.start then q.start = fix.start end
         if fix.finish then q.finish = fix.finish end
         if fix.startInside ~= nil then q.startInside = fix.startInside end
+        if fix.finishInside ~= nil then q.finishInside = fix.finishInside end
         if fix.itemSourcesInInstance then
             for _, item in ipairs(q.items or {}) do item.inInstance = true end
         end

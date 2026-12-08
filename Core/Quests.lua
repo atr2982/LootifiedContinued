@@ -147,6 +147,13 @@ function Quests.IsForRace(q, raceID)
     return not q.races or math.floor(q.races / 2 ^ (raceID - 1)) % 2 == 1
 end
 
+function Quests.HasProfession(q)
+    local requirement = q and q.profession
+    if not requirement then return true end
+    local rank = Player:ProfessionRank(requirement.line) or 0
+    return rank >= requirement.rank
+end
+
 -- Can the current character ever take this quest?
 function Quests.IsForPlayer(q)
     return Quests.IsForSide(q, SIDE[Player.faction] or "A") and Quests.IsForClass(q, Player.class)
@@ -407,6 +414,7 @@ function Quests.GetStatus(q)
     if #missing + #groups > 0 then return Quests.LOCKED, #missing + #groups end
     local minLevel = q.min or 1
     if (Player.level or 1) < minLevel then return Quests.LOW_LEVEL, minLevel end
+    if not Quests.HasProfession(q) then return Quests.OTHER, "PROFESSION" end
     return Quests.AVAILABLE
 end
 
@@ -651,19 +659,23 @@ end
 -- Counts for an instance: quests this character can take, and how many of them can be worked on now. Counted like the
 -- Quests tab lists them (one per chain; a chain whose earlier quest can be taken counts as open). Kept until the
 -- quest states change (Quests.InvalidateCache: the quest log, the level, the window closed).
-function Quests.CountForInstance(instKey)
-    local kept = countCache[instKey]
+function Quests.CountForInstance(instKey, includeUnavailable)
+    local cacheKey = includeUnavailable and (instKey .. ":all") or instKey
+    local kept = countCache[cacheKey]
     if kept then return kept[1], kept[2], kept[3] end
     local total, open, done = 0, 0, 0
     for _, q in ipairs(Quests.ForInstance(instKey, "MINE", true)) do
-        total = total + 1
-        if Quests.GetStatus(q) == Quests.COMPLETED then
+        local status = Quests.GetStatus(q)
+        if includeUnavailable or status ~= Quests.OTHER then
+            total = total + 1
+        end
+        if status == Quests.COMPLETED then
             done = done + 1
-        elseif ChainOpen(q) then
+        elseif status ~= Quests.OTHER and ChainOpen(q) then
             open = open + 1
         end
     end
-    countCache[instKey] = { total, open, done }
+    countCache[cacheKey] = { total, open, done }
     return total, open, done
 end
 

@@ -65,6 +65,7 @@ local function OtherReason(q)
     if not Quests.IsForSide(q, side) then return "FACTION" end
     if not Quests.IsForClass(q, Player.class) then return "CLASS" end
     if not Quests.IsForRace(q, Player.race) then return "RACE" end
+    if not Quests.HasProfession(q) then return "PROFESSION" end
     return "OTHER"
 end
 
@@ -100,7 +101,13 @@ function PQ.StatusText(q, status, detail, onDark)
         if q.side == "H" and Player.faction ~= "Horde" then return Theme.ColorText(L("Horde only"), color) end
         -- (a quest of the character's class only other races can take: "Not for your character")
         local classes = not Quests.IsForClass(q, Player.class) and ClassNames(q, onDark)
-        return Theme.ColorText(classes and F("%s only", classes) or L(s.long), color)
+        if classes then return Theme.ColorText(F("%s only", classes), color) end
+        local profession = q.profession
+        if profession and not Quests.HasProfession(q) then
+            local name = LJ.Data.Professions[profession.line]
+            if name then return Theme.ColorText(F("Requires %s (%d)", name, profession.rank), color) end
+        end
+        return Theme.ColorText(L(s.long), color)
     end
     return Theme.ColorText(L(s.long), color)
 end
