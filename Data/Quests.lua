@@ -4161,6 +4161,7 @@ LJ.Data.Quests = {
         side = "H",
         obj = "Venture to Blackrock Depths and destroy the vile aggressors!\n\nWarlord Goretooth wants you to kill 10 Anvilrage Medics, 10 Anvilrage Soldiers and 10 Anvilrage Officers. Return to him once your task is complete.",
         pre = { 4081 },
+        next = { 4122 },
         src = "classic",
         start = { kind = "object", id = 164868, name = "KILL ON SIGHT", w = { 0, -6664.5, -2177.3 } },
         finish = S[262],
@@ -4215,6 +4216,7 @@ LJ.Data.Quests = {
         min = 52,
         side = "H",
         obj = "Travel to the Burning Steppes and find Grark Lorkrub. You recall Lexlort mentioning that he was last seen in a massive Blackrock fortress.\n\nWhen you find Grark Lorkrub, use the Thorium Shackles to bind him and then lead him back through Blackrock Mountain to the Searing Gorge. Lexlort will have his men waiting on the other side to take Grark into custody.",
+        pre = { 4082 },
         next = S[266],
         src = "classic",
         start = S[265],
@@ -13022,7 +13024,6 @@ LJ.Data.Quests = {
     -- Seed identity, level, faction and chain links here; collected client data
     -- enriches these rows when present but does not create missing quest rows.
     [93404] = { name = "Rot and Regret", level = 49, min = 35, side = "BOTH", src = "forever" },
-    [4295] = { name = "Rocknot's Ale", level = 42, min = 42, side = "BOTH", src = "forever", startText = "Private Rocknot, in the Grim Guzzler tavern", finishText = "Private Rocknot, in the Grim Guzzler tavern", startInside = true, finishInside = true },
     [96775] = { name = "Zum'rah's Head", level = 46, min = 42, side = "H", src = "forever", next = { 96776 } },
     [96776] = { name = "An'she's Radiance", level = 51, min = 43, side = "H", src = "forever", pre = { 96775 } },
     [97196] = { name = "The Coldbringer's Eye", level = 41, min = 34, side = "H", src = "forever" },
@@ -13161,7 +13162,7 @@ LJ.Data.InstanceQuests = {
     ZF = { 2865, 2936, 2864, 3042, 2861, 2846, 2768, 2991, 3527, 2770, 96770, 96775, 80411 },
     MARA = { 7068, 7070, 7028, 7029, 7041, 7067, 7044, 7046, 7064, 7065, 7066, 93404, 96776, 81790 },
     ST = { 1475, 1445, 3446, 3447, 3380, 9053, 8232, 8253, 8418, 8257, 8236, 8413, 8422, 8425, 4143, 4146, 1446, 3528, 3373, 8733 },
-    BRD = { 3802, 3981, 3982, 3801, 4081, 4136, 4324, 4242, 4082, 4241, 4002, 7201, 4201, 4001, 4126, 4134, 4128, 4123, 4083, 4133, 3907, 4263, 4286, 4264, 4282, 4024, 4122, 4322, 4132, 4121, 4063, 4341, 4342, 4361, 4362, 4363, 4003, 7848, 9015, 4004, 8961, 7604, 4295, 97197, 81790 },
+    BRD = { 3802, 3981, 3982, 3801, 4081, 4136, 4324, 4242, 4082, 4241, 4002, 7201, 4201, 4001, 4126, 4134, 4128, 4123, 4083, 4133, 3907, 4263, 4286, 4264, 4282, 4024, 4122, 4322, 4132, 4121, 4063, 4341, 4342, 4361, 4362, 4363, 4003, 7848, 9015, 4004, 8961, 7604, 97197, 81790 },
     LBRS = { 4788, 4982, 5001, 4983, 4862, 4729, 5002, 4981, 4701, 4724, 9319, 9386, 8907, 8911, 8912, 8915, 8919, 8920, 8951, 8952, 8957, 9016, 9017, 7761, 4765, 4735, 4734, 5124, 8994, 5047, 4974, 5089, 8926, 8927, 8931, 8934, 8935, 8938, 8940, 8941, 8942, 5081, 4766, 8995, 4866, 6569, 4742, 4743, 8966, 5160, 8989, 4907, 4867, 4769, 4903 },
     UBRS = { 4743, 4862, 4729, 4981, 8907, 8911, 8912, 8915, 8919, 8920, 8954, 7761, 6602, 5166, 4765, 4764, 6502, 4735, 4734, 6821, 5124, 8994, 5047, 4974, 5102, 8926, 8927, 8931, 8934, 8935, 8938, 8940, 8941, 8942, 5167, 4766, 8995, 4866, 6569, 8999, 9000, 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009, 9010, 9011, 9012, 9013, 9014, 4742, 4768, 5127, 8966, 8989, 8961, 4907, 4769 },
     DME = { 7492, 7494, 7488, 7489, 7441, 8948, 7463, 7481, 7482, 5518, 8967, 7581, 8990 },

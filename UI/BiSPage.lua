@@ -13,6 +13,7 @@ local Util = LJ.Util
 local Items = LJ.Items
 local Player = LJ.Player
 local BiS = LJ.BiS
+local Scoring = LJ.Scoring
 local C = Theme.COLORS
 local H = Theme.HEARTH
 
@@ -199,6 +200,12 @@ function Page:Create(root)
     local main = CreateFrame("Frame", nil, root)
     main:SetAllPoints()
     self.main = main
+    -- Reopening the Lootified window can reveal this still-shown page without going through Page:Show.
+    -- Treat that visibility transition as a fresh visit too.
+    root:HookScript("OnShow", function()
+        self.contextKey = nil
+        self.dressed, self.pendingDress = nil, nil
+    end)
     self:CreateHeader(main)
 
     local doll = CreateFrame("Frame", nil, main)
@@ -890,6 +897,21 @@ function Page:Refresh()
     Theme.SetAccent(Theme.ClassAccent(class))
     local spec = self:GetViewSpec()
     if not spec then return end
+    -- The Best in Slot ranking contains a cached sheet list, including the equipped items that compete with drops.
+    -- Keep its lifetime tied to every input the page uses. The list filter changes its key, but checking the full
+    -- context here also catches level, spec, equipment, source availability, and weight changes before drawing.
+    local context = { class, spec.key, tostring(Player.level or 0), Items.ListKey(), Items.AvailabilityKey(),
+        LJ.UpgradeScoring.CacheKey(spec) }
+    for _, slot in ipairs(BiS.SLOTS) do
+        local inventorySlot = LJ.SimBiS.INV_SLOT[slot]
+        context[#context + 1] = slot .. ":" .. tostring(inventorySlot and GetInventoryItemID("player", inventorySlot) or 0)
+    end
+    context = table.concat(context, "|")
+    if context ~= self.contextKey then
+        self.contextKey = context
+        self.dressed, self.pendingDress = nil, nil
+        Scoring.InvalidateCache()
+    end
     local ranking = BiS.Ranking(spec)
     if not ranking then return end
     local level = BiS.ListLevel(spec)
@@ -1072,11 +1094,15 @@ end
 
 function Page:Show()
     Player:Refresh()
+    -- A page visit always rebuilds its ranking, even if the visible filters appear unchanged. The character may have
+    -- gained levels or changed gear while this page was closed. The model is retained while hidden, so reapply it too.
+    self.contextKey = nil
+    self.dressed, self.pendingDress = nil, nil
     self:Refresh()
 end
 
 function Page:OnHide()
-    self.dressed = nil
+    self.dressed, self.pendingDress = nil, nil
     if self.flyout then self.flyout:Hide() end
     if self.filterPanel then self:CloseFilter() end
 end

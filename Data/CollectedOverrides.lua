@@ -1,7 +1,7 @@
--- Generated from a completed Forever client collect, build 1.60.1.71139.
+-- Generated from a completed Forever client collect, build 1.60.1.71309.
 local _, LJ = ...
 local c = {
-    build = "1.60.1.71139",
+    build = "1.60.1.71309",
     items = {
         [25] = "Worn Shortsword|1|2|1|0|0|WeaponSpeed=1.9,WeaponHitDamage=2,DPS=1.0526",
         [35] = "Bent Staff|1|2|1|0|0|WeaponSpeed=2.9,WeaponHitDamage=4,DPS=1.3793",
@@ -718,7 +718,7 @@ local c = {
         [1486] = "Tree Bark Jacket|3|26|21|2|0|Armor=104,SpellPowerAll=13",
         [1487] = "Conjured Pumpernickel|1|35|25|0|0|",
         [1488] = "Avenger's Armor|3|31|26|2|0|Armor=221,Strength=15,Stamina=6",
-        [1489] = "Gloomshroud Armor|3|25|20|2|0|HasUnparsedEquip=1,Stamina=8,Armor=94,Strength=5,Spirit=8",
+        [1489] = "Gloomshroud Armor|3|25|20|2|0|Armor=94,Spirit=8,Strength=5,Stamina=8",
         [1490] = "Guardian Talisman|2|50|0|1|0|Stamina=9",
         [1491] = "Ring of Precision|3|27|22|2|0|Spirit=3,Agility=6",
         [1492] = "Deprecated Recipe: Murloc Fin Soup|1|1|0|0|0|",
@@ -8651,6 +8651,7 @@ local c = {
         [11590] = "Mechanical Repair Kit|1|40|0|0|0|",
         [11591] = "Monster - Sword2H, Battlefield Destroyer|0|1|1|0|0|WeaponSpeed=2,WeaponHitDamage=1.5,DPS=0.75",
         [11602] = "Grim Guzzler Key|1|1|0|0|0|",
+        [11603] = "Vilerend Slicer|3|51|46|2|0|WeaponSpeed=1.4,WeaponHitDamage=47.5,DPS=33.9286",
         [11604] = "Dark Iron Plate|3|59|54|1|0|Armor=817,Stamina=12",
         [11605] = "Dark Iron Shoulders|2|58|53|2|0|Armor=514,Stamina=10",
         [11606] = "Dark Iron Mail|2|56|51|2|0|Armor=433,Stamina=13",
@@ -21298,13 +21299,13 @@ local c = {
         [271992] = "Phantasmal Blade|2|1|1|4|0|",
         [271993] = "Monster Weapon|0|1|1|1|0|WeaponSpeed=2.8,WeaponHitDamage=2.5,DPS=0.8929",
         [271994] = "Undermine Satchel|1|1|0|1|0|",
-        [272000] = "Golden Statue|3|60|0|0|0|",
-        [272001] = "Gold Ring|2|60|0|0|0|",
+        [272000] = "Golden Statue|3|60|0|1|0|",
+        [272001] = "Gold Ring|2|60|0|1|0|",
         [272004] = "Marsh Gas Vial|1|1|0|4|0|",
         [272011] = "Activated Ogre Lightning Rod|1|1|1|1|0|",
-        [272014] = "Silver Necklace|2|60|0|0|0|",
-        [272015] = "Huge Quartz Gem|1|60|0|0|0|",
-        [272016] = "Gold Nugget|1|60|0|0|0|",
+        [272014] = "Silver Necklace|2|60|0|1|0|",
+        [272015] = "Huge Quartz Gem|1|60|0|1|0|",
+        [272016] = "Gold Nugget|1|60|0|1|0|",
         [272017] = "Nefarion's Remit|3|60|0|4|0|",
         [272018] = "Overseer's License|3|60|0|4|0|",
         [272019] = "Bronzebeard Wedding Contract|3|60|0|4|0|",
@@ -25936,6 +25937,7 @@ local c = {
         [11542] = "2|4|3.4",
         [11588] = "1|2|2",
         [11591] = "1|2|2",
+        [11603] = "33|62|1.4",
         [11607] = "101|153|2.6",
         [11608] = "140|211|3.7",
         [11610] = "140|211|3.7",
@@ -36251,6 +36253,7 @@ local c = {
         [11590] = "Mechanical Repair Kit",
         [11591] = "Monster - Sword2H, Battlefield Destroyer",
         [11602] = "Grim Guzzler Key",
+        [11603] = "Vilerend Slicer",
         [11604] = "Dark Iron Plate",
         [11605] = "Dark Iron Shoulders",
         [11606] = "Dark Iron Mail",
@@ -54873,6 +54876,12 @@ local c = {
                 4113
             }
         },
+        [349] = {
+            name = "Stranglethorn Fever",
+            level = 35,
+            money = 0,
+            obj = "temp text 02 - log"
+        },
         [350] = {
             name = "Look to an Old Friend",
             level = 31,
@@ -56236,6 +56245,11 @@ local c = {
             money = 3500,
             obj = "Retrieve information about Gol'dir's whereabouts for Krusk in Tarren Mill."
         },
+        [534] = {
+            name = "<UNUSED>",
+            level = 34,
+            money = 0
+        },
         [535] = {
             name = "Valik",
             level = 34,
@@ -57042,8 +57056,7 @@ local c = {
         [650] = {
             name = "Ripple Recovery",
             level = 48,
-            money = 6600,
-            obj = "Talk to Gilveradin Sunchaser; his camp is located in the Hinterlands."
+            money = 6600
         },
         [651] = {
             name = "Stones of Binding",
@@ -57661,7 +57674,8 @@ local c = {
         [736] = {
             name = "The Star, the Hand and the Heart",
             level = 44,
-            money = 0
+            money = 0,
+            obj = "Bring the items on Bel'dugur's Note to Keeper Bel'dugur in the Undercity."
         },
         [737] = {
             name = "Forbidden Knowledge",
@@ -58113,6 +58127,12 @@ local c = {
             reward = {
                 118
             }
+        },
+        [795] = {
+            name = "Seal of the Earth",
+            level = 50,
+            money = 0,
+            obj = "Requirements:"
         },
         [804] = {
             name = "Sarkoth",
@@ -59234,6 +59254,14 @@ local c = {
             money = 1000,
             obj = "Crane Operator Bigglefuzz in Ratchet wants you to retrieve the bottle of 99-Year-Old Port from Mad Magglish who is hiding in the Wailing Caverns."
         },
+        [961] = {
+            name = "Onu is Meditating",
+            level = 1,
+            money = 0,
+            reward = {
+                5251
+            }
+        },
         [962] = {
             name = "Serpentbloom",
             level = 18,
@@ -59303,6 +59331,14 @@ local c = {
             obj = "Bring the Lorgalis Manuscript to Gerrig Bonegrip in the Forlorn Cavern in Ironforge.",
             reward = {
                 6743
+            }
+        },
+        [972] = {
+            name = "Water Sapta",
+            level = 20,
+            money = 0,
+            reward = {
+                6637
             }
         },
         [973] = {
@@ -59408,6 +59444,12 @@ local c = {
             level = 20,
             money = 0,
             obj = "Find 5 Fine Moonstalker Pelts and return them to Terenthis in Auberdine."
+        },
+        [989] = {
+            name = "<UNUSED>",
+            level = 22,
+            money = 0,
+            obj = "Speak to Volcor."
         },
         [990] = {
             name = "Trek to Ashenvale",
@@ -59699,6 +59741,12 @@ local c = {
                 6722,
                 17047
             }
+        },
+        [1036] = {
+            name = "Avast Ye, Scallywag",
+            level = 60,
+            money = 0,
+            obj = "Speak with Fleet Master Firallon aboard the Crimson Vale off the coast of Stranglethorn Vale."
         },
         [1037] = {
             name = "Velinde Starsong",
@@ -60748,6 +60796,11 @@ local c = {
             money = 0,
             obj = "Have Zamek create a diversion, then steal Rizzle's plans for Pozzik on the Shimmering Flats."
         },
+        [1191] = {
+            name = "Zamek's Distraction",
+            level = 41,
+            money = 0
+        },
         [1194] = {
             name = "Rizzle's Schematics",
             level = 41,
@@ -61153,6 +61206,12 @@ local c = {
             level = 38,
             money = 0,
             obj = "Speak with Captain Garran Vimes in Theramore about Reethe."
+        },
+        [1288] = {
+            name = "Vimes's Report",
+            level = 38,
+            money = 0,
+            obj = "Bring Vimes's Report to Lady Jaina Proudmoore in Theramore."
         },
         [1291] = {
             name = "<nyi> <TXT> Centaur Hoofprints",
@@ -61646,6 +61705,11 @@ local c = {
                 9699,
                 11884
             }
+        },
+        [1441] = {
+            name = "<UNUSED>",
+            level = 33,
+            money = 0
         },
         [1442] = {
             name = "Seeking the Kor Gem",
@@ -62344,6 +62408,14 @@ local c = {
             level = 13,
             money = 0,
             obj = "Bring 10 Linen Cloth to Stephanie Turner in Stormwind."
+        },
+        [1645] = {
+            name = "The Tome of Divinity",
+            level = 12,
+            money = 0,
+            reward = {
+                6916
+            }
         },
         [1646] = {
             name = "The Tome of Divinity",
@@ -63083,6 +63155,15 @@ local c = {
                 9513
             }
         },
+        [1878] = {
+            name = "Water Pouch Bounty",
+            level = 44,
+            money = 0,
+            obj = "Requirements:",
+            reward = {
+                8484
+            }
+        },
         [1879] = {
             name = "Speak with Bink",
             level = 10,
@@ -63109,11 +63190,7 @@ local c = {
             name = "The Balnir Farmstead",
             level = 10,
             money = 0,
-            obj = "Bring Balnir Snapdragons to Anastasia Hartwell in the Mage Quarter of the Undercity.",
-            choice = {
-                7507,
-                9514
-            }
+            obj = "Bring Balnir Snapdragons to Anastasia Hartwell in the Mage Quarter of the Undercity."
         },
         [1883] = {
             name = "Speak with Un'thuwa",
@@ -63522,6 +63599,7 @@ local c = {
             name = "Uldaman Reagent Run",
             level = 42,
             money = 5500,
+            obj = "Bring 12 Magenta Fungus Caps to Jarkal Mossmeld in Kargath.",
             reward = {
                 250947
             }
@@ -63660,7 +63738,8 @@ local c = {
         [2284] = {
             name = "Necklace Recovery, Take 2",
             level = 41,
-            money = 0
+            money = 0,
+            obj = "Find a clue as to the gems' whereabouts in the depths of Uldaman."
         },
         [2298] = {
             name = "Kingly Shakedown",
@@ -63831,10 +63910,6 @@ local c = {
             level = 47,
             money = 0,
             obj = "Take the reward voucher to Bena Winterhoof in Thunder Bluff.",
-            choice = {
-                3928,
-                6149
-            },
             reward = {
                 9587
             }
@@ -63959,8 +64034,26 @@ local c = {
                 8410
             }
         },
+        [2582] = {
+            name = "Rage of Ages",
+            level = 50,
+            money = 0,
+            obj = "Bring three Snickerfang Jowls, two Blasted Boar Lungs, and one Scorpok Pincer to Bloodmage Drazial.",
+            reward = {
+                8410
+            }
+        },
         [2583] = {
             name = "A Boar's Vitality",
+            level = 50,
+            money = 0,
+            obj = "Bring three Blasted Boar Lungs, two Scorpok Pincers, and one Basilisk Brain to Bloodmage Drazial.\r\n",
+            reward = {
+                8411
+            }
+        },
+        [2584] = {
+            name = "Spirit of the Boar",
             level = 50,
             money = 0,
             obj = "Bring three Blasted Boar Lungs, two Scorpok Pincers, and one Basilisk Brain to Bloodmage Drazial.\r\n",
@@ -63977,6 +64070,15 @@ local c = {
                 8412
             }
         },
+        [2586] = {
+            name = "Salt of the Scorpok",
+            level = 50,
+            money = 0,
+            obj = "Bring three Scorpok Pincers, two Vulture Gizzards, and one Blasted Boar Lung to Bloodmage Drazial.",
+            reward = {
+                8412
+            }
+        },
         [2601] = {
             name = "The Basilisk's Bite",
             level = 50,
@@ -63986,8 +64088,26 @@ local c = {
                 8423
             }
         },
+        [2602] = {
+            name = "Infallible Mind",
+            level = 50,
+            money = 0,
+            obj = "Bring ten Basilisk Brains and two Vulture Gizzards to Bloodmage Lynnore.",
+            reward = {
+                8423
+            }
+        },
         [2603] = {
             name = "Vulture's Vigor",
+            level = 50,
+            money = 0,
+            obj = "Bring ten Vulture Gizzards and two Snickerfang Jowls to Bloodmage Lynnore.\r\n",
+            reward = {
+                8424
+            }
+        },
+        [2604] = {
+            name = "Spiritual Domination",
             level = 50,
             money = 0,
             obj = "Bring ten Vulture Gizzards and two Snickerfang Jowls to Bloodmage Lynnore.\r\n",
@@ -64070,8 +64190,7 @@ local c = {
         [2681] = {
             name = "The Stones That Bind Us",
             level = 57,
-            money = 19819,
-            obj = "Free nine Servants of Razelikh, three Servants of Sevine, three Servants of Allistarj, and three Servants of Grol. Return to the Fallen Hero when your task is complete. You must remain within close proximity of the stones or the process will fail."
+            money = 19819
         },
         [2701] = {
             name = "Heroes of Old",
@@ -64132,6 +64251,15 @@ local c = {
             level = 31,
             money = 0,
             obj = "Bring 3 Silk Cloth and 2 of Clara's Fresh Apples to Tyrion in Stormwind."
+        },
+        [2749] = {
+            name = "An Ordinary Egg",
+            level = 60,
+            money = 0,
+            obj = "Requirements:",
+            reward = {
+                9539
+            }
         },
         [2751] = {
             name = "Barbaric Battlements",
@@ -64650,6 +64778,12 @@ local c = {
             money = 7850,
             obj = "Kill 10 Green Sludges and 10 Jade Oozes, and then report back to Fraggar Thundermantle in Aerie Peak."
         },
+        [2878] = {
+            name = "Corrupted Songflower",
+            level = 55,
+            money = 0,
+            obj = "Requirements:"
+        },
         [2879] = {
             name = "The Stave of Equinex",
             level = 50,
@@ -64664,6 +64798,12 @@ local c = {
             level = 45,
             money = 6500,
             obj = "Bring 5 Troll Tribal Necklaces to Fraggar Thundermantle in Aerie Peak."
+        },
+        [2881] = {
+            name = "Troll Necklace Bounty",
+            level = 45,
+            money = 0,
+            obj = "Requirements:"
         },
         [2882] = {
             name = "Cuergo's Gold",
@@ -65058,7 +65198,8 @@ local c = {
         [2981] = {
             name = "A Threat in Feralas",
             level = 43,
-            money = 0
+            money = 0,
+            obj = "Belgrom Rockmaul wants you to speak with Rok Orhan in Camp Mojache."
         },
         [2982] = {
             name = "The High Wilderness",
@@ -65205,6 +65346,11 @@ local c = {
             level = 47,
             money = 5000,
             obj = "Bring the Carefully-packed Crate to Erelas Ambersky in Rut'theran Village."
+        },
+        [3023] = {
+            name = "<UNUSED>",
+            level = 30,
+            money = 0
         },
         [3042] = {
             name = "Troll Temper",
@@ -65485,8 +65631,7 @@ local c = {
         [3123] = {
             name = "Testing the Vessel",
             level = 47,
-            money = 0,
-            obj = "Travel to the Hinterlands, and locate the Wildkin. Kill 10, and use the Muisek Vessel to shrink and capture the fallen Wildkin.\n\nBring 10 Wildkin Muiseks and the Muisek Vessel to Witch Doctor Uzer'i in Feralas."
+            money = 0
         },
         [3124] = {
             name = "Hippogryph Muisek",
@@ -65689,11 +65834,7 @@ local c = {
             name = "In Nightmares",
             level = 25,
             money = 0,
-            obj = "Bring the Nightmare Shard to Mathrengyl Bearwalker in Darnassus.",
-            choice = {
-                10657,
-                10658
-            }
+            obj = "Bring the Nightmare Shard to Mathrengyl Bearwalker in Darnassus."
         },
         [3371] = {
             name = "Dwarven Justice",
@@ -65784,6 +65925,18 @@ local c = {
             money = 15750,
             obj = "Defend Captain Vanessa Beltis, her crew and the Horizon Scout's passengers against the naga attack. Captain Vanessa Beltis must survive."
         },
+        [3383] = {
+            name = "<UNUSED>",
+            level = 55,
+            money = 13419,
+            obj = "Requirements:"
+        },
+        [3384] = {
+            name = "<UNUSED>",
+            level = 55,
+            money = 0,
+            obj = "Requirements:"
+        },
         [3385] = {
             name = "The Undermarket",
             level = 50,
@@ -65794,6 +65947,11 @@ local c = {
                 10479
             }
         },
+        [3401] = {
+            name = "<UNUSED>",
+            level = 48,
+            money = 0
+        },
         [3402] = {
             name = "The Undermarket",
             level = 50,
@@ -65802,6 +65960,26 @@ local c = {
             reward = {
                 10463
             }
+        },
+        [3403] = {
+            name = "<UNUSED>",
+            level = 48,
+            money = 0
+        },
+        [3404] = {
+            name = "<UNUSED>",
+            level = 48,
+            money = 0
+        },
+        [3405] = {
+            name = "<UNUSED>",
+            level = 48,
+            money = 0
+        },
+        [3421] = {
+            name = "Return Trip",
+            level = 55,
+            money = 0
         },
         [3422] = {
             name = "<UNUSED>",
@@ -65816,6 +65994,11 @@ local c = {
         [3424] = {
             name = "<UNUSED>",
             level = 45,
+            money = 0
+        },
+        [3425] = {
+            name = "<UNUSED>",
+            level = 48,
             money = 0
         },
         [3441] = {
@@ -65954,6 +66137,14 @@ local c = {
             money = 0,
             obj = "Take this box to Kravel."
         },
+        [3483] = {
+            name = "Signal for Pickup",
+            level = 52,
+            money = 0,
+            reward = {
+                10444
+            }
+        },
         [3501] = {
             name = "Everything Counts In Large Amounts",
             level = 55,
@@ -65962,6 +66153,20 @@ local c = {
             reward = {
                 12122
             }
+        },
+        [3502] = {
+            name = "One Draenei's Junk...",
+            level = 55,
+            money = 0,
+            obj = "Bring Kum'isha Imperfect Draenethyst Fragments. Any form of monster in the Blasted Lands could be carrying a fragment.\r\n",
+            reward = {
+                12122
+            }
+        },
+        [3503] = {
+            name = "Meeting with the Master",
+            level = 55,
+            money = 0
         },
         [3505] = {
             name = "Betrayed",
@@ -66391,8 +66596,7 @@ local c = {
         [3761] = {
             name = "Un'Goro Soil",
             level = 50,
-            money = 12454,
-            obj = "Bring 20 Un'Goro Soil samples to Ghede on the Elder Rise of Thunder Bluff."
+            money = 12454
         },
         [3762] = {
             name = "Assisting Arch Druid Runetotem",
@@ -66797,8 +67001,7 @@ local c = {
         [4001] = {
             name = "What Is Going On?",
             level = 54,
-            money = 15300,
-            obj = "Speak with Kharan Mighthammer and gather information about Princess Moira Bronzebeard's kidnapping. Take that information to Thrall in Orgrimmar.\n\nYou recall Gor'shak mentioning that Kharan is being held in a cell nearby.\r\n"
+            money = 15300
         },
         [4002] = {
             name = "The Eastern Kingdoms",
@@ -66850,11 +67053,19 @@ local c = {
             name = "A Taste of Flame",
             level = 58,
             money = 26500,
-            obj = "Travel to Blackrock Depths and slay Bael'Gar.\n\nYou only know that the giant resides inside Blackrock Depths. Remember to use the Altered Black Dragonflight Molt on Bael'Gar's remains to capture the Fiery Essence.\n\nReturn the Encased Fiery Essence to Cyrus Therepentous.\r\n",
             choice = {
                 12066,
                 12082,
                 12083
+            }
+        },
+        [4041] = {
+            name = "The Videre Elixir",
+            level = 52,
+            money = 0,
+            obj = "Requirements:",
+            reward = {
+                11243
             }
         },
         [4061] = {
@@ -66873,7 +67084,6 @@ local c = {
             name = "The Rise of the Machines",
             level = 58,
             money = 26500,
-            obj = "Find and slay Golem Lord Argelmach. Return his head to Lotwil. You will also need to collect 10 Intact Elemental Cores from the Ragereaver Golems and Warbringer Constructs protecting Argelmach. You know this because you are psychic. ",
             choice = {
                 12109,
                 12110,
@@ -66890,8 +67100,7 @@ local c = {
         [4082] = {
             name = "KILL ON SIGHT: High Ranking Dark Iron Officials",
             level = 54,
-            money = 18450,
-            obj = "Venture to Blackrock Depths and destroy the vile aggressors!\n\nWarlord Goretooth wants you to kill 10 Anvilrage Medics, 10 Anvilrage Soldiers and 10 Anvilrage Officers. Return to him once your task is complete."
+            money = 18450
         },
         [4083] = {
             name = "The Spectral Chalice",
@@ -66916,6 +67125,27 @@ local c = {
             level = 55,
             money = 13419,
             obj = "Bring 15 Blood Amber to Maybess Riverbreeze in Felwood."
+        },
+        [4108] = {
+            name = "Salve via Hunting",
+            level = 55,
+            money = 0,
+            obj = "Requirements:",
+            reward = {
+                11516
+            }
+        },
+        [4113] = {
+            name = "Corrupted Songflower",
+            level = 55,
+            money = 0,
+            obj = "Requirements:"
+        },
+        [4115] = {
+            name = "Corrupted Windblossom",
+            level = 55,
+            money = 0,
+            obj = "Requirements:"
         },
         [4120] = {
             name = "The Strength of Corruption",
@@ -66958,11 +67188,6 @@ local c = {
             level = 55,
             money = 16500,
             obj = "Bring the Lost Thunderbrew Recipe to Ragnar Thunderbrew in Kharanos.",
-            choice = {
-                11964,
-                12000,
-                270123
-            },
             reward = {
                 12003
             }
@@ -67017,7 +67242,6 @@ local c = {
             name = "Lost Thunderbrew Recipe",
             level = 55,
             money = 8500,
-            obj = "Bring the Lost Thunderbrew Recipe to Vivian Lagrave in Kargath.",
             choice = {
                 11964,
                 12000,
@@ -67038,7 +67262,6 @@ local c = {
             name = "Ribbly Screwspigot",
             level = 53,
             money = 6000,
-            obj = "Bring Ribbly's Head to Yuka Screwspigot in the Burning Steppes.",
             choice = {
                 11865,
                 11963,
@@ -67153,6 +67376,12 @@ local c = {
                 270120,
                 270121
             }
+        },
+        [4221] = {
+            name = "Corrupted Windblossom",
+            level = 55,
+            money = 0,
+            obj = "Requirements:"
         },
         [4223] = {
             name = "The True Masters",
@@ -67636,8 +67865,7 @@ local c = {
         [4504] = {
             name = "Super Sticky",
             level = 54,
-            money = 18450,
-            obj = "Collect 12 samples of Super Sticky Tar for Tran'rek in Gadgetzan."
+            money = 18450
         },
         [4505] = {
             name = "Well of Corruption",
@@ -67684,7 +67912,12 @@ local c = {
             name = "Calm Before the Storm",
             level = 54,
             money = 0,
-            obj = "Bring the Bank Voucher to Karus in the bank of Orgrimmar."
+            obj = "Bring the Bank Voucher to Karus in the bank of Orgrimmar.",
+            choice = {
+                11870,
+                11871,
+                11872
+            }
         },
         [4512] = {
             name = "A Little Slime Goes a Long Way",
@@ -67717,6 +67950,15 @@ local c = {
             level = 25,
             money = 175,
             obj = "Bring the Urgent Message to Cliffwatcher Longhorn at Freewind Post."
+        },
+        [4561] = {
+            name = "Testing for Impurities - Un'Goro Crater",
+            level = 52,
+            money = 0,
+            obj = "Requirements:",
+            reward = {
+                15102
+            }
         },
         [4581] = {
             name = "Kayneth Stillwind",
@@ -67770,6 +68012,15 @@ local c = {
                 9363
             }
         },
+        [4621] = {
+            name = "Avast Ye, Admiral!",
+            level = 60,
+            money = 0,
+            obj = "Slay Fleet Master Seahorn and Baron Revilgaz of Booty Bay, and then return to Fleet Master Firallon aboard the Crimson Veil off the coast of Stranglethorn Vale.",
+            reward = {
+                12185
+            }
+        },
         [4641] = {
             name = "Your Place in the World",
             level = 1,
@@ -67801,12 +68052,7 @@ local c = {
             name = "Put Her Down",
             level = 59,
             money = 18000,
-            obj = "Travel to Blackrock Spire and destroy the source of the worg menace. As you left Helendis, he shouted a name: Halycon. It is what the orcs refer to in regards to the worg.",
-            choice = {
-                15824,
-                15825,
-                15827
-            }
+            obj = "Travel to Blackrock Spire and destroy the source of the worg menace. As you left Helendis, he shouted a name: Halycon. It is what the orcs refer to in regards to the worg."
         },
         [4721] = {
             name = "Wild Guardians",
@@ -67830,7 +68076,6 @@ local c = {
             name = "The Pack Mistress",
             level = 59,
             money = 18000,
-            obj = "Slay Halycon, pack mistress of the Bloodaxe worg.",
             choice = {
                 15824,
                 15825,
@@ -67865,7 +68110,6 @@ local c = {
             name = "Kibler's Exotic Pets",
             level = 59,
             money = 9000,
-            obj = "Travel to Blackrock Spire and find Bloodaxe Worg Pups. Use the cage to carry the ferocious little beasts. Bring back a Caged Worg Pup to Kibler.",
             reward = {
                 12264
             }
@@ -68075,6 +68319,14 @@ local c = {
             money = 0,
             obj = "Bring some Fine Gold Thread, 2 Smoldering Coals, and a Soul Shard to Menara Voidrender in the Barrens."
         },
+        [4785] = {
+            name = "Fine Gold Thread",
+            level = 37,
+            money = 0,
+            reward = {
+                12293
+            }
+        },
         [4786] = {
             name = "The Completed Robe",
             level = 38,
@@ -68172,7 +68424,6 @@ local c = {
             name = "En-Ay-Es-Tee-Why",
             level = 59,
             money = 9000,
-            obj = "Travel to Blackrock Spire and collect 15 Spire Spider Eggs for Kibler.\n\nBy the sound of it, these eggs could be found near spiders.\r\n",
             reward = {
                 12529
             }
@@ -68199,7 +68450,6 @@ local c = {
             name = "Mother's Milk",
             level = 60,
             money = 18000,
-            obj = "In the heart of Blackrock Spire you will find Mother Smolderweb. Engage her and get her to poison you. Chances are good that you will have to kill her as well. Return to Ragged John when you are poisoned so that he can 'milk' you.",
             reward = {
                 15873
             }
@@ -68391,6 +68641,15 @@ local c = {
                 12650
             }
         },
+        [4973] = {
+            name = "Counting Out Time",
+            level = 56,
+            money = 0,
+            obj = "Locate 5 Andorhal Watches amongst the rubble of the city, and return with them to Chromie in the Andorhal Inn, Western Plaguelands.",
+            reward = {
+                12650
+            }
+        },
         [4974] = {
             name = "For The Horde!",
             level = 60,
@@ -68421,8 +68680,7 @@ local c = {
         [4981] = {
             name = "Operative Bijou",
             level = 59,
-            money = 18400,
-            obj = "Travel to Blackrock Spire and find out what happened to Bijou."
+            money = 18400
         },
         [4982] = {
             name = "Bijou's Belongings",
@@ -69079,6 +69337,11 @@ local c = {
                 13562
             }
         },
+        [5205] = {
+            name = "<UNUSED>",
+            level = 49,
+            money = 0
+        },
         [5206] = {
             name = "Marauders of Darrowshire",
             level = 60,
@@ -69092,6 +69355,11 @@ local c = {
         },
         [5208] = {
             name = "<NYI> <TXT> The Blessing of Evil",
+            level = 49,
+            money = 0
+        },
+        [5209] = {
+            name = "<UNUSED>",
             level = 49,
             money = 0
         },
@@ -69256,6 +69524,10 @@ local c = {
             name = "Mission Accomplished!",
             level = 58,
             money = 0,
+            choice = {
+                15801,
+                15800
+            },
             reward = {
                 15799
             }
@@ -69430,6 +69702,11 @@ local c = {
             money = 0,
             obj = "To become a Weaponsmith, you must make the following items and return them to Borgosh: 4 Moonsteel Broadswords, 4 Massive Iron Axes, 2 Heavy Mithril Axes, and 2 Big Black Maces.\r\n"
         },
+        [5303] = {
+            name = "<UNUSED>",
+            level = 58,
+            money = 0
+        },
         [5305] = {
             name = "Sweet Serenity",
             level = 60,
@@ -69565,12 +69842,30 @@ local c = {
                 12846
             }
         },
+        [5402] = {
+            name = "Minion's Scourgestones",
+            level = 55,
+            money = 0,
+            obj = "Requirements:",
+            reward = {
+                12844
+            }
+        },
         [5405] = {
             name = "Argent Dawn Commission",
             level = 55,
             money = 0,
             reward = {
                 12846
+            }
+        },
+        [5421] = {
+            name = "Fish in a Bucket",
+            level = 25,
+            money = 0,
+            obj = "Requirements:",
+            reward = {
+                13546
             }
         },
         [5441] = {
@@ -69666,11 +69961,25 @@ local c = {
                 13704
             }
         },
+        [5506] = {
+            name = "<UNUSED>",
+            level = 56,
+            money = 0
+        },
         [5507] = {
             name = "Mantles of the Dawn",
             level = 60,
             money = 19800,
             obj = "Bring 10 Argent Dawn Valor Tokens to Quartermaster Lightspark at Chillwind Camp, Western Plaguelands."
+        },
+        [5510] = {
+            name = "Minion's Scourgestones",
+            level = 55,
+            money = 0,
+            obj = "Requirements:",
+            reward = {
+                12844
+            }
         },
         [5511] = {
             name = "The Key to Scholomance",
@@ -69679,6 +69988,11 @@ local c = {
             reward = {
                 13704
             }
+        },
+        [5512] = {
+            name = "<UNUSED>",
+            level = 56,
+            money = 0
         },
         [5513] = {
             name = "Mantles of the Dawn",
@@ -69697,6 +70011,11 @@ local c = {
             level = 60,
             money = 19800,
             obj = "Locate Jandice Barov in the Scholomance and destroy her. From her corpse recover Krastinov's Bag of Horrors. Return the bag to Eva Sarkhoff."
+        },
+        [5516] = {
+            name = "<UNUSED>",
+            level = 58,
+            money = 0
         },
         [5517] = {
             name = "Chromatic Mantle of the Dawn",
@@ -69725,6 +70044,11 @@ local c = {
                 18258
             }
         },
+        [5520] = {
+            name = "<UNUSED>",
+            level = 58,
+            money = 0
+        },
         [5521] = {
             name = "Chromatic Mantle of the Dawn",
             level = 60,
@@ -69739,6 +70063,20 @@ local c = {
             level = 60,
             money = 14850,
             obj = "Bring the Frozen Eggs to Leonid Barthalomew in the Eastern Plaguelands."
+        },
+        [5523] = {
+            name = "<UNUSED>",
+            level = 58,
+            money = 0
+        },
+        [5524] = {
+            name = "Chromatic Mantle of the Dawn",
+            level = 60,
+            money = 0,
+            obj = "Bring 25 Argent Dawn Valor Tokens to Quartermaster Hasana at the Bulwark, Western Plaguelands.",
+            reward = {
+                18182
+            }
         },
         [5525] = {
             name = "Free Knot!",
@@ -70167,6 +70505,24 @@ local c = {
             money = 0,
             obj = "Speak to Aelthalyste in the Undercity."
         },
+        [5669] = {
+            name = "<NYI> A Blessing of Light",
+            level = 15,
+            money = 0,
+            obj = "Speak to High Priestess Laurena in Stormwind."
+        },
+        [5670] = {
+            name = "<NYI> A Blessing of Light",
+            level = 15,
+            money = 0,
+            obj = "Speak to High Priestess Laurena in Stormwind."
+        },
+        [5671] = {
+            name = "<NYI> A Blessing of Light",
+            level = 15,
+            money = 0,
+            obj = "Speak to High Priestess Laurena in Stormwind."
+        },
         [5672] = {
             name = "Elune's Grace",
             level = 20,
@@ -70217,6 +70573,18 @@ local c = {
             level = 20,
             money = 0
         },
+        [5686] = {
+            name = "<NYI> The Light Protects You",
+            level = 25,
+            money = 0,
+            obj = "Speak to High Priestess Laurena in Stormwind."
+        },
+        [5687] = {
+            name = "<NYI> The Light Protects You",
+            level = 25,
+            money = 0,
+            obj = "Speak to High Priestess Laurena in Stormwind."
+        },
         [5691] = {
             name = "<NYI> <TXT> In the Dark it was Created",
             level = 15,
@@ -70248,6 +70616,23 @@ local c = {
         [5706] = {
             name = "<NYI> No Longer a Shadow",
             level = 25,
+            money = 0,
+            obj = "Speak to Aelthalyste in the Undercity."
+        },
+        [5707] = {
+            name = "<NYI> <TXT> Flirting With Darkness",
+            level = 35,
+            money = 0
+        },
+        [5708] = {
+            name = "<NYI> Flirting With Darkness",
+            level = 35,
+            money = 0,
+            obj = "Speak to Aelthalyste in the Undercity."
+        },
+        [5709] = {
+            name = "<NYI> Flirting With Darkness",
+            level = 35,
             money = 0,
             obj = "Speak to Aelthalyste in the Undercity."
         },
@@ -70420,12 +70805,7 @@ local c = {
             name = "Welcome!",
             level = 1,
             money = 0,
-            obj = "Bring the Coldridge Valley Gift Voucher to Yori Crackhelm.",
-            choice = {
-                13584,
-                13583,
-                13582
-            }
+            obj = "Bring the Coldridge Valley Gift Voucher to Yori Crackhelm."
         },
         [5842] = {
             name = "Welcome!",
@@ -70606,6 +70986,12 @@ local c = {
             reward = {
                 11516
             }
+        },
+        [5893] = {
+            name = "Coldtooth Supplies",
+            level = 55,
+            money = 4000,
+            obj = "Bring 10 Coldtooth Supplies to the Horde Quatermaster in Frostwolf Keep."
         },
         [5901] = {
             name = "A Plague Upon Thee",
@@ -71297,6 +71683,15 @@ local c = {
                 16998
             }
         },
+        [6201] = {
+            name = "<UNUSED> The Legacy of the Ashbringer",
+            level = 65,
+            money = 0,
+            obj = "Requirements:",
+            reward = {
+                16025
+            }
+        },
         [6261] = {
             name = "Dungar Longdrink",
             level = 10,
@@ -71980,6 +72375,12 @@ local c = {
             money = 0,
             obj = "Take the Seal of Ravenholdt to Fahrad at Ravenholdt Manor, hidden away in the hills of Hillsbrad.\n\nYour cunning will be tested along the way. Be prepared."
         },
+        [6701] = {
+            name = "Syndicate Emblems",
+            level = 60,
+            money = 0,
+            obj = "Requirements:"
+        },
         [6721] = {
             name = "The Hunter's Path",
             level = 10,
@@ -72003,6 +72404,12 @@ local c = {
             level = 55,
             money = 0,
             obj = "Speak with Rabine Saturna in the village of Nighthaven, Moonglade.  Moonglade lies between Felwood and Winterspring, accessible through a path out of Timbermaw Hold."
+        },
+        [6841] = {
+            name = "<UNUSED>",
+            level = 55,
+            money = 0,
+            obj = "x"
         },
         [6842] = {
             name = "<UNUSED>",
@@ -72079,6 +72486,18 @@ local c = {
             level = 26,
             money = 0,
             obj = "Travel to Ratchet to find someone that can tell you more about the glowing shard.\n\nThen, deliver the shard as you are directed."
+        },
+        [6985] = {
+            name = "Irondeep Supplies",
+            level = 55,
+            money = 8500,
+            obj = "Bring 10 Irondeep Supplies to the Horde Quartermaster in Frostwolf Keep."
+        },
+        [7001] = {
+            name = "Empty Stables",
+            level = 60,
+            money = 0,
+            obj = "Locate a Frostwolf in Alterac Valley. Use the Frostwolf Muzzle when you are near the Frostwolf to 'tame' the beast. Once tamed, the Frostwolf will follow you back to the Frostwolf Stable Master. Speak with the Frostwolf Stable Master to earn credit for the capture."
         },
         [7003] = {
             name = "Zapped Giants",
@@ -72198,7 +72617,12 @@ local c = {
             name = "Corruption of Earth and Seed",
             level = 51,
             money = 0,
-            obj = "Slay Princess Theradras and return to Keeper Marandis at Nijel's Point in Desolace."
+            obj = "Slay Princess Theradras and return to Keeper Marandis at Nijel's Point in Desolace.",
+            choice = {
+                17705,
+                17743,
+                17753
+            }
         },
         [7066] = {
             name = "Seed of Life",
@@ -72233,11 +72657,7 @@ local c = {
             name = "Shadowshard Fragments",
             level = 42,
             money = 0,
-            obj = "Collect 10 Shadowshard Fragments from Maraudon and return them to Archmage Tervosh in Theramore on the coast of Dustwallow Marsh.",
-            choice = {
-                17772,
-                17773
-            }
+            obj = "Collect 10 Shadowshard Fragments from Maraudon and return them to Archmage Tervosh in Theramore on the coast of Dustwallow Marsh."
         },
         [7081] = {
             name = "Alterac Valley Graveyards",
@@ -72438,6 +72858,11 @@ local c = {
             level = 60,
             money = 0,
             obj = "According to legend, the leader of the mighty Winterax trolls appears at will to wreak havoc on the denizens of Alterac Valley.\n\nShould Korrak make himself known, destroy him and return to Lieutenant Haggerdin in the Alterac Mountains.",
+            choice = {
+                19107,
+                19106,
+                19108
+            },
             reward = {
                 18150
             }
@@ -72582,6 +73007,15 @@ local c = {
             money = 33900,
             obj = "Search Dire Maul for Telmius Dreamseeker. Report back to Scholar Runethorn at Feathermoon with whatever information that you may find."
         },
+        [7483] = {
+            name = "Libram of Rapidity",
+            level = 60,
+            money = 0,
+            obj = "Bring a Libram of Rapidity, 1 Pristine Black Diamond, 2 Large Brilliant Shards, and 2 Blood of Heroes to Lorekeeper Lydros in Dire Maul to receive an Arcanum of Rapidity.",
+            reward = {
+                18329
+            }
+        },
         [7487] = {
             name = "Attunement to the Core",
             level = 60,
@@ -72603,7 +73037,12 @@ local c = {
             name = "Lethtendris's Web",
             level = 57,
             money = 17000,
-            obj = "Bring Lethtendris's Web to Talo Thornhoof at Camp Mojache in Feralas."
+            obj = "Bring Lethtendris's Web to Talo Thornhoof at Camp Mojache in Feralas.",
+            choice = {
+                18491,
+                270124,
+                270125
+            }
         },
         [7490] = {
             name = "Victory for the Horde",
@@ -73142,6 +73581,18 @@ local c = {
                 19125
             }
         },
+        [7725] = {
+            name = "Again With the Zapped Giants",
+            level = 55,
+            money = 2100,
+            obj = "Use Zorbin's Ultra-Shrinker to zap any kind of giant found in Feralas into a more manageable form.  Bring 10 Miniaturization Residues found on the zapped versions of these giants to Zorbin Fandazzle at the docks of the Forgotten Coast, Feralas."
+        },
+        [7726] = {
+            name = "Refuel for the Zapping",
+            level = 55,
+            money = 2100,
+            obj = "Collect 6 Water Elemental Cores from the Sea Elementals and Sea Sprays along the Forgotten Coast of Feralas, and bring them back to Zorbin Fandazzle who is near the dock there."
+        },
         [7727] = {
             name = "Incendosaurs? Whateverosaur is More Like It",
             level = 49,
@@ -73206,6 +73657,18 @@ local c = {
             reward = {
                 19042
             }
+        },
+        [7735] = {
+            name = "Pristine Yeti Hide",
+            level = 48,
+            money = 7000,
+            obj = "Bring the Pristine Yeti Hide to Pratt McGrubben at the Feathermoon Stronghold, Feralas."
+        },
+        [7738] = {
+            name = "Perfect Yeti Hide",
+            level = 48,
+            money = 700,
+            obj = "Bring the Perfect Yeti Hide to Jangdor Swiftstrider at Camp Mojache, Feralas."
         },
         [7741] = {
             name = "Praise from the Emerald Circle <NYI> <TXT>",
@@ -74039,6 +74502,15 @@ local c = {
             money = 43350,
             obj = "Enter Arathi Basin, capture and control four bases at the same time, and then return to Field Marshal Oslight at Refuge Pointe."
         },
+        [8115] = {
+            name = "Control Five Bases",
+            level = 60,
+            money = 27000,
+            obj = "Control 5 bases in Arathi Basin at the same time, then return to Field Marshal Oslight at Refuge Pointe.",
+            reward = {
+                20132
+            }
+        },
         [8120] = {
             name = "The Battle for Arathi Basin!",
             level = 55,
@@ -74050,6 +74522,15 @@ local c = {
             level = 60,
             money = 43350,
             obj = "Hold four bases at the same time in Arathi Basin, and then return to Deathmaster Dwire in Hammerfall."
+        },
+        [8122] = {
+            name = "Take Five Bases",
+            level = 60,
+            money = 27000,
+            obj = "Hold five bases in Arathi Basin at the same time, then return to Deathmaster Dwire in Hammerfall.",
+            reward = {
+                20131
+            }
         },
         [8123] = {
             name = "Cut Arathor Supply Lines",
@@ -74276,6 +74757,11 @@ local c = {
                 19982
             }
         },
+        [8237] = {
+            name = "REUSE",
+            level = 50,
+            money = 0
+        },
         [8240] = {
             name = "A Bijou for Zanza",
             level = 60,
@@ -74370,6 +74856,14 @@ local c = {
                 20133
             }
         },
+        [8259] = {
+            name = "A More Fitting Reward",
+            level = 60,
+            money = 0,
+            reward = {
+                20134
+            }
+        },
         [8260] = {
             name = "Arathor Basic Care Package",
             level = 34,
@@ -74449,13 +74943,7 @@ local c = {
         [8272] = {
             name = "Hero of the Frostwolf",
             level = 60,
-            money = 0,
-            choice = {
-                19107,
-                19106,
-                19108,
-                20648
-            }
+            money = 0
         },
         [8273] = {
             name = "Oran's Gratitude",
@@ -74673,6 +75161,15 @@ local c = {
             money = 29850,
             obj = "Geologist Larksbane at Cenarion Hold in Silithus wants you to recover the Crystal Unlocking Mechanism from the Qiraji Emissary.\n\nYou have been instructed to take the Glyphs of Calling to the Bones of Grakkarond, south of Cenarion Hold, and draw them in the sand. Should the Qiraji Emissary appear, slay it and recover the Crystal Unlocking Mechanism. Return to Geologist Larksbane if you succeed.\n\nAssemble an army for this task, Fresh!"
         },
+        [8316] = {
+            name = "Armaments of War",
+            level = 60,
+            money = 0,
+            reward = {
+                20699,
+                20710
+            }
+        },
         [8317] = {
             name = "Kitchen Assistance",
             level = 57,
@@ -74801,6 +75298,33 @@ local c = {
             money = 33900,
             obj = "Bring 3 Alterac Valley Marks of Honor to an Alliance Brigadier General outside the battlegrounds."
         },
+        [8376] = {
+            name = "Armaments of War",
+            level = 60,
+            money = 0,
+            reward = {
+                20700,
+                20711
+            }
+        },
+        [8377] = {
+            name = "Armaments of War",
+            level = 60,
+            money = 0,
+            reward = {
+                20702,
+                20713
+            }
+        },
+        [8378] = {
+            name = "Armaments of War",
+            level = 60,
+            money = 0,
+            reward = {
+                20703,
+                20715
+            }
+        },
         [8379] = {
             name = "Armaments of War",
             level = 60,
@@ -74808,6 +75332,15 @@ local c = {
             reward = {
                 20707,
                 20717
+            }
+        },
+        [8380] = {
+            name = "Armaments of War",
+            level = 60,
+            money = 0,
+            reward = {
+                20701,
+                20712
             }
         },
         [8381] = {
@@ -74830,6 +75363,24 @@ local c = {
         },
         [8384] = {
             name = "Claiming Arathi Basin",
+            level = 29,
+            money = 0,
+            obj = "Requirements:"
+        },
+        [8386] = {
+            name = "Fight for Warsong Gulch",
+            level = 19,
+            money = 0,
+            obj = "Requirements:"
+        },
+        [8389] = {
+            name = "Battle of Warsong Gulch",
+            level = 19,
+            money = 0,
+            obj = "Requirements:"
+        },
+        [8390] = {
+            name = "Conquering Arathi Basin",
             level = 29,
             money = 0,
             obj = "Requirements:"
@@ -75047,6 +75598,12 @@ local c = {
             money = 0,
             obj = "Requirements:"
         },
+        [8432] = {
+            name = "Battle of Warsong Gulch",
+            level = 39,
+            money = 0,
+            obj = "Requirements:"
+        },
         [8436] = {
             name = "Conquering Arathi Basin",
             level = 39,
@@ -75070,6 +75627,12 @@ local c = {
             level = 60,
             money = 24300,
             obj = "Bring 3 Arathi Basin Mark of Honor to a Horde Warbringer outside the battlegrounds."
+        },
+        [8440] = {
+            name = "Conquering Arathi Basin",
+            level = 39,
+            money = 0,
+            obj = "Requirements:"
         },
         [8444] = {
             name = "<NYI> <TXT> gossip shade of ambermoon",
@@ -75145,6 +75708,18 @@ local c = {
             money = 0,
             obj = "Travel through Timbermaw Hold and exit into Winterspring.  Speak with Salfa, who stands guard outside the entrance to Timbermaw Hold."
         },
+        [8466] = {
+            name = "Feathers for Grazle",
+            level = 55,
+            money = 0,
+            obj = "Requirements:"
+        },
+        [8467] = {
+            name = "Feathers for Nafien",
+            level = 55,
+            money = 0,
+            obj = "Requirements:"
+        },
         [8470] = {
             name = "Deadwood Ritual Totem",
             level = 55,
@@ -75164,6 +75739,27 @@ local c = {
                 13446,
                 13444
             }
+        },
+        [8481] = {
+            name = "The Root of All Evil",
+            level = 60,
+            money = 0,
+            obj = "Plant the Demon Summoning Torch in the mouth of High Chief Winterfall's cave in the Winterfall furbolg village.  Defeat the demon and retrieve the Essence of Xandivious for Gorn One Eye in Timbermaw Hold.",
+            reward = {
+                21326
+            }
+        },
+        [8484] = {
+            name = "The Brokering of Peace",
+            level = 60,
+            money = 29850,
+            obj = "Bring the Timbermaw Offering of Peace to King Magni Bronzebeard in Ironforge."
+        },
+        [8485] = {
+            name = "The Brokering of Peace",
+            level = 60,
+            money = 29850,
+            obj = "Bring the Timbermaw Offering of Peace to Thrall in Orgrimmar."
         },
         [8492] = {
             name = "The Alliance Needs Copper Bars!",
@@ -76808,11 +77404,7 @@ local c = {
             name = "More Components of Importance",
             level = 60,
             money = 0,
-            obj = "Retrieve a Brilliant Sword of Zealotry and return it to Bodley inside Blackrock Mountain.",
-            choice = {
-                22192,
-                22193
-            }
+            obj = "Retrieve a Brilliant Sword of Zealotry and return it to Bodley inside Blackrock Mountain."
         },
         [8988] = {
             name = "More Components of Importance",
@@ -76902,6 +77494,16 @@ local c = {
                 22060
             }
         },
+        [9001] = {
+            name = "Saving the Best for Last",
+            level = 60,
+            money = 0,
+            obj = "Give Deliana your Magister's Crown and Magister's Robes.",
+            reward = {
+                22065,
+                22069
+            }
+        },
         [9002] = {
             name = "Saving the Best for Last",
             level = 60,
@@ -76910,6 +77512,16 @@ local c = {
             reward = {
                 22091,
                 22089
+            }
+        },
+        [9003] = {
+            name = "Saving the Best for Last",
+            level = 60,
+            money = 0,
+            obj = "Give Deliana your Devout Crown and Devout Robe.",
+            reward = {
+                22080,
+                22083
             }
         },
         [9004] = {
@@ -76940,6 +77552,86 @@ local c = {
             reward = {
                 21999,
                 21997
+            }
+        },
+        [9007] = {
+            name = "Saving the Best for Last",
+            level = 60,
+            money = 0,
+            obj = "Give Mokvar your Wildheart Cowl and Wildheart Vest.",
+            reward = {
+                22109,
+                22113
+            }
+        },
+        [9008] = {
+            name = "Saving the Best for Last",
+            level = 60,
+            money = 0,
+            obj = "Give Mokvar your Beaststalker's Cap and Beaststalker's Tunic.",
+            reward = {
+                22013,
+                22060
+            }
+        },
+        [9009] = {
+            name = "Saving the Best for Last",
+            level = 60,
+            money = 0,
+            obj = "Give Mokvar your Devout Crown and Devout Robe.",
+            reward = {
+                22080,
+                22083
+            }
+        },
+        [9010] = {
+            name = "Saving the Best for Last",
+            level = 60,
+            money = 0,
+            obj = "Give Mokvar your Shadowcraft Cap and Shadowcraft Tunic.",
+            reward = {
+                22005,
+                22009
+            }
+        },
+        [9011] = {
+            name = "Saving the Best for Last",
+            level = 60,
+            money = 0,
+            obj = "Give Mokvar your Coif of Elements and Vest of Elements.",
+            reward = {
+                22097,
+                22102
+            }
+        },
+        [9012] = {
+            name = "Saving the Best for Last",
+            level = 60,
+            money = 0,
+            obj = "Give Mokvar your Dreadmist Mask and Dreadmist Robe.",
+            reward = {
+                22074,
+                22075
+            }
+        },
+        [9013] = {
+            name = "Saving the Best for Last",
+            level = 60,
+            money = 0,
+            obj = "Give Mokvar your Helm of Valor and Breastplate of Valor.",
+            reward = {
+                21999,
+                21997
+            }
+        },
+        [9014] = {
+            name = "Saving the Best for Last",
+            level = 60,
+            money = 0,
+            obj = "Give Mokvar your Magister's Crown and Magister's Robes.",
+            reward = {
+                22065,
+                22069
             }
         },
         [9015] = {
@@ -77039,6 +77731,24 @@ local c = {
                 22380
             }
         },
+        [9030] = {
+            name = "Anthion's Parting Words",
+            level = 60,
+            money = 19800,
+            obj = "Speak to Deliana in Ironforge."
+        },
+        [9031] = {
+            name = "<TXT>Anthion's Parting Words",
+            level = 60,
+            money = 19800,
+            obj = "Speak to Mokvar in Orgrimmar."
+        },
+        [9032] = {
+            name = "Bodley's Unfortunate Fate",
+            level = 60,
+            money = 0,
+            obj = "Travel to Blackrock Mountain and use the Extra-Dimensional Ghost Revealer to find Bodley near Blackrock Spire."
+        },
         [9051] = {
             name = "Toxic Test",
             level = 52,
@@ -77112,6 +77822,12 @@ local c = {
             level = 60,
             money = 0,
             obj = "Archmage Angela Dosantos at Light's Hope Chapel in the Eastern Plaguelands wants 2 Arcane Crystals, 1 Nexus Crystal and 30 gold pieces. You must also be Revered with the Argent Dawn."
+        },
+        [9123] = {
+            name = "The Dread Citadel - Naxxramas",
+            level = 60,
+            money = 0,
+            obj = "Archmage Angela Dosantos at Light's Hope Chapel in the Eastern Plaguelands will grant you Arcane Cloaking at no cost. You must be Exalted with the Argent Dawn."
         },
         [9124] = {
             name = "Cryptstalker Armor Doesn't Make Itself...",
@@ -77241,6 +77957,14 @@ local c = {
             level = 8,
             money = 175,
             obj = "Collect three Dim Necrotic Stones from the Scourge outside the Undercity and investigate the glowing runic circles nearby their encampment."
+        },
+        [9272] = {
+            name = "Dressing the Part",
+            level = 55,
+            money = 0,
+            reward = {
+                22746
+            }
         },
         [9292] = {
             name = "Cracked Necrotic Crystal",
@@ -77397,6 +78121,12 @@ local c = {
             reward = {
                 23247
             }
+        },
+        [9362] = {
+            name = "Warlord Krellian",
+            level = 60,
+            money = 19800,
+            obj = "Retrieve the Prismatic Shell for Archmage Xylem.  The Archmage resides in a tower atop the cliffs of Azshara."
         },
         [9364] = {
             name = "Fragmented Magic",
@@ -78171,6 +78901,12 @@ local c = {
             money = 3500,
             obj = "Find what awaits you."
         },
+        [80001] = {
+            name = "Rekindle",
+            level = 40,
+            money = 0,
+            obj = "Requirements:"
+        },
         [80241] = {
             name = "The Origins of Smithing",
             level = 40,
@@ -78836,7 +79572,6 @@ local c = {
             name = "Wisdom of the Guardians",
             level = 50,
             money = 14500,
-            obj = "Prove yourself to the guardian spirits of Feralas, Azshara, and the Hinterlands, then return to Tyrisius in Feralas.",
             reward = {
                 219326
             }
@@ -78891,6 +79626,11 @@ local c = {
             money = 600,
             obj = "Requirements:"
         },
+        [82060] = {
+            name = "Clandestine Chemistry",
+            level = 58,
+            money = 0
+        },
         [82062] = {
             name = "Ever After",
             level = 56,
@@ -78907,6 +79647,12 @@ local c = {
             level = 52,
             money = 17867,
             obj = "Complete a Nightmare Incursion mission in Feralas or Hinterlands and then report to Field Captain Korlian or Field Captain Arunnel."
+        },
+        [82083] = {
+            name = "A Broken Ritual",
+            level = 50,
+            money = 0,
+            obj = "Bring the Scapula of the Fallen Avatar to Molthor in Yojamba Isle."
         },
         [82084] = {
             name = "A Lesson in Literacy",
@@ -79789,6 +80535,33 @@ local c = {
                 228464
             }
         },
+        [84549] = {
+            name = "The Arcanist's Cookbook",
+            level = 60,
+            money = 0,
+            obj = "Return the book to its rightful owners.",
+            reward = {
+                228466
+            }
+        },
+        [84550] = {
+            name = "Codex of Defense",
+            level = 60,
+            money = 0,
+            obj = "Return the book to its rightful owners.",
+            reward = {
+                228465
+            }
+        },
+        [84551] = {
+            name = "The Light and How To Swing It",
+            level = 60,
+            money = 0,
+            obj = "Return the book to its rightful owners.",
+            reward = {
+                228467
+            }
+        },
         [84555] = {
             name = "Nostro's Compendium",
             level = 60,
@@ -79806,6 +80579,15 @@ local c = {
             level = 40,
             money = 0,
             obj = "To become an Armorsmith, you must make the following items and return them to Grumnus: 4 Ornate Mithril Helms, 2 Ornate Mithril Boots, 1 Ornate Mithril Breastplate."
+        },
+        [86326] = {
+            name = "Desert Power",
+            level = 60,
+            money = 0,
+            obj = "Speak to Selestrasza to claim your Qiraji Resonating Crystal.",
+            reward = {
+                233358
+            }
         },
         [86574] = {
             name = "Stonetalon Supply Run",
@@ -80539,8 +81321,7 @@ local c = {
         [91735] = {
             name = "Remote Contact",
             level = 52,
-            money = 0,
-            obj = "Speak to Jediga in Azshara."
+            money = 0
         },
         [91737] = {
             name = "Remote Contact",
@@ -80754,6 +81535,12 @@ local c = {
             name = "A Sealed Crate",
             level = 60,
             money = 1000,
+            obj = "Requirements:"
+        },
+        [91906] = {
+            name = "A Sealed Crate",
+            level = 60,
+            money = 1500,
             obj = "Requirements:"
         },
         [91920] = {
@@ -81806,6 +82593,12 @@ local c = {
             money = 0,
             obj = "Requirements:"
         },
+        [92812] = {
+            name = "Economic Warfare",
+            level = 60,
+            money = 0,
+            obj = "Requirements:"
+        },
         [92814] = {
             name = "I Need a Tailor",
             level = 35,
@@ -82237,12 +83030,6 @@ local c = {
                 263311
             }
         },
-        [93173] = {
-            name = "(UNUSED) The Rusty Gadget",
-            level = 11,
-            money = 0,
-            obj = "Return the Rusty Gadget to The Strange Hermit in Shadowgale Forest."
-        },
         [93176] = {
             name = "My Little Friends",
             level = 35,
@@ -82308,6 +83095,12 @@ local c = {
                 260307,
                 260308
             }
+        },
+        [93314] = {
+            name = "The Gods of the Summit",
+            level = 60,
+            money = 0,
+            obj = "Fully explore the Verdant Labyrinth, the Undergrove, and the Southern Peaks areas of Hyjal Summit."
         },
         [93317] = {
             name = "Crab Season",
@@ -82442,6 +83235,12 @@ local c = {
             level = 42,
             money = 0,
             obj = "Locate Vindael's unfinished sword and return it to him in Shen'dralas."
+        },
+        [93459] = {
+            name = "More Al'Aketh Ears",
+            level = 13,
+            money = 0,
+            obj = "Collect 10 Al'Aketh Cultist's Ears from the Al'Aketh in Shadowgale Forest, the Shine of Akir, or Gustberry Lowlands and return them to Vayn Moonclaw in Shadowgale Forest."
         },
         [93461] = {
             name = "Welcome to Shen'dar Village",
@@ -84233,7 +85032,6 @@ local c = {
             name = "Craftsman's Writ: Runecloth Bag",
             level = 60,
             money = 0,
-            obj = "Acquire the items requested by the customer and deliver them to the location marked on your map. This writ must be in your possession to complete the transaction.",
             reward = {
                 284586
             }
@@ -85243,7 +86041,6 @@ local c = {
             money = 0,
             obj = "Defeat Snufflesnout in the Bloodmaster's Ring.",
             choice = {
-                3928,
                 13443
             }
         },
@@ -85412,7 +86209,8 @@ local c = {
         [95033] = {
             name = "On the Other Side",
             level = 41,
-            money = 0
+            money = 0,
+            obj = "Tan'jani wants you to speak with Witch Doctor Uzer'i at Camp Mojache in Feralas."
         },
         [95034] = {
             name = "The Debt",
@@ -86587,6 +87385,29 @@ local c = {
             money = 900,
             obj = "Bring the completed form to Elaine Compton in Redridge Mountains."
         },
+        [95817] = {
+            name = "Rotgath Stonebeard",
+            level = 60,
+            money = 900,
+            obj = "Meet Rotgath Stonebeard near the Great Forge in Ironforge."
+        },
+        [95818] = {
+            name = "A Quick Craft",
+            level = 60,
+            money = 9000,
+            obj = "Bring the requested materials to Rotgath Stonebeard near the Great Forge in Ironforge.",
+            choice = {
+                270877,
+                270878,
+                270880,
+                270881,
+                270882,
+                270883
+            },
+            reward = {
+                270868
+            }
+        },
         [95819] = {
             name = "Sign Me Up!",
             level = 60,
@@ -86691,12 +87512,7 @@ local c = {
             name = "The Dark Crystal",
             level = 60,
             money = 0,
-            obj = "Gather a colorless Drained Crystal Fragment near the Achromatic Crystal in the Shaper's Terrace.",
-            choice = {
-                279908,
-                279910,
-                279912
-            }
+            obj = "Gather a colorless Drained Crystal Fragment near the Achromatic Crystal in the Shaper's Terrace."
         },
         [95928] = {
             name = "Crystalline Elements",
@@ -86891,6 +87707,12 @@ local c = {
             level = 43,
             money = 0,
             obj = "Acquire the Mana Sieve from within the temple in Shen'dralas and use it to collect Ancient Mana Crystals. Once you have acquired enough mana, empower the pylons and return to Mordent Evenshade."
+        },
+        [96020] = {
+            name = "Playing with Fire",
+            level = 35,
+            money = 3500,
+            obj = "Complete the Brimstone Carving's ritual and bring the results to a warlock trainer."
         },
         [96025] = {
             name = "As the Crow Flies",
@@ -87318,6 +88140,12 @@ local c = {
             money = 3500,
             obj = "Defeat Charlga Razorflank in Razorfen Kraul and collect information on the quilboar's plans."
         },
+        [96265] = {
+            name = "Secret of the Barrow Deeps",
+            level = 60,
+            money = 24300,
+            obj = "Take the Corrupted Gemstone to Thera Duskwhisper in Winterspring."
+        },
         [96294] = {
             name = "A Darker Truth",
             level = 30,
@@ -87446,6 +88274,14 @@ local c = {
             money = 0,
             reward = {
                 277714
+            }
+        },
+        [96384] = {
+            name = "Legacy Reward: Spectral Bear Tabard",
+            level = 60,
+            money = 0,
+            reward = {
+                277717
             }
         },
         [96390] = {
@@ -88016,6 +88852,12 @@ local c = {
             money = 0,
             obj = "Complete 3 Arathi Basin battles."
         },
+        [96916] = {
+            name = "Field of Honor: Week 5",
+            level = 60,
+            money = 0,
+            obj = "Kill 25 players of the enemy faction in Arathi Basin."
+        },
         [96930] = {
             name = "The Capricious Corvid",
             level = 58,
@@ -88505,8 +89347,7 @@ local c = {
         [97197] = {
             name = "Fragment of the Firelands",
             level = 55,
-            money = 20108,
-            obj = "Recover a Fragment of the Firelands from Blackrock Depths for Alaana Stormwalker in Mulgore."
+            money = 20108
         },
         [97198] = {
             name = "Blackmaw Magic",
@@ -89563,7 +90404,11 @@ local c = {
             name = "Orgrimmar's Windshapers",
             level = 57,
             money = 0,
-            obj = "Speak with Corswyn Aseril in Orgrimmar's Valley of Wisdom."
+            obj = "Speak with Corswyn Aseril in Orgrimmar's Valley of Wisdom.",
+            choice = {
+                281287,
+                281288
+            }
         },
         [98013] = {
             name = "Swelling Forces",
@@ -90250,6 +91095,12 @@ local c = {
             money = 0,
             obj = "Visit Nixxrax Fillamug in the Salty Sailor Tavern in Booty Bay in Stranglethorn."
         },
+        [98471] = {
+            name = "Message from the Supreme Magister",
+            level = 35,
+            money = 0,
+            obj = "Meet Elaadrin Evengale at the cliffs overlooking The Uplands in Alterac Mountains."
+        },
         [98477] = {
             name = "Unstable Magic",
             level = 60,
@@ -90348,7 +91199,12 @@ local c = {
             name = "Prehistoric Prism",
             level = 31,
             money = 6000,
-            obj = "Bring the Titan Relic to High Explorer Magellas in Ironforge's Hall of Explorers."
+            obj = "Bring the Titan Relic to High Explorer Magellas in Ironforge's Hall of Explorers.",
+            choice = {
+                271716,
+                271767,
+                271766
+            }
         },
         [98830] = {
             name = "The Broken Glaive",
@@ -91111,4 +91967,4 @@ for id, fresh in pairs(c.quests) do
     end
 end
 LJ.COLLECT_BUILD = c.build
-LJ.COLLECT_COUNTS = { items = 24741, quests = 5289, npcs = 1489 }
+LJ.COLLECT_COUNTS = { items = 24742, quests = 5413, npcs = 1542 }

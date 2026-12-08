@@ -1,4 +1,4 @@
--- Generated from ForeverDB.net dungeon details, build 1.60.1.71091.
+-- Generated from ForeverDB.net dungeon details, build 1.60.1.71309.
 local _, LJ = ...
 LJ.Data = LJ.Data or {}
 LJ.Data.ForeverDBDungeons = {
@@ -75,17 +75,17 @@ LJ.Data.ForeverDBDungeons = {
                 }
             },
             {
+                itemId = 273827,
+                name = "Debt Collector",
+                why = {
+                    "top pick for Affliction Warlock and 7 more specs at level 30/40"
+                }
+            },
+            {
                 itemId = 3202,
                 name = "Forest Leather Bracers",
                 why = {
                     "top pick for Assassination Rogue and 5 more specs at level 20"
-                }
-            },
-            {
-                itemId = 273808,
-                name = "Bridgebreaker Bindings",
-                why = {
-                    "top pick for Discipline Priest and 4 more specs at level 30"
                 }
             }
         },
@@ -215,17 +215,17 @@ LJ.Data.ForeverDBDungeons = {
                 }
             },
             {
+                itemId = 6691,
+                name = "Swinetusk Shank",
+                why = {
+                    "top pick for Affliction Warlock and 12 more specs at level 30/40"
+                }
+            },
+            {
                 itemId = 6695,
                 name = "Stygian Bone Amulet",
                 why = {
                     "top pick for Affliction Warlock and 12 more specs at level 30"
-                }
-            },
-            {
-                itemId = 274152,
-                name = "Roogug's Severed Head",
-                why = {
-                    "top pick for Arcane Mage and 9 more specs at level 30/40"
                 }
             }
         },
@@ -256,7 +256,14 @@ LJ.Data.ForeverDBDungeons = {
                 itemId = 2567,
                 name = "Evocator's Blade",
                 why = {
-                    "top pick for Arcane Mage and 6 more specs at level 20/30"
+                    "top pick for Affliction Warlock and 7 more specs at level 20/30"
+                }
+            },
+            {
+                itemId = 2271,
+                name = "Staff of the Blessed Seer",
+                why = {
+                    "top pick for Demonology Warlock and 3 more specs at level 20"
                 }
             },
             {
@@ -264,13 +271,6 @@ LJ.Data.ForeverDBDungeons = {
                 name = "Naga Battle Gloves",
                 why = {
                     "top pick for Holy Paladin and 2 more specs at level 30"
-                }
-            },
-            {
-                itemId = 6901,
-                name = "Glowing Thresher Cape",
-                why = {
-                    "top pick for Discipline Priest and 2 more specs at level 30"
                 }
             }
         },
@@ -395,17 +395,17 @@ LJ.Data.ForeverDBDungeons = {
                 }
             },
             {
-                itemId = 10838,
-                name = "Might of Hakkar",
+                itemId = 8262,
+                name = "Serpentskin Leggings",
                 why = {
-                    "top pick for Protection Paladin and 1 more spec at level 50"
+                    "top pick for Assassination Rogue and 2 more specs at level 50"
                 }
             },
             {
-                itemId = 10845,
-                name = "Warrior's Embrace",
+                itemId = 10844,
+                name = "Spire of Hakkar",
                 why = {
-                    "top pick for Protection Paladin and 1 more spec at level 50"
+                    "top pick for Affliction Warlock and 1 more spec at level 50"
                 }
             }
         },
@@ -439,17 +439,17 @@ LJ.Data.ForeverDBDungeons = {
                 }
             },
             {
+                itemId = 10770,
+                name = "Mordresh's Lifeless Skull",
+                why = {
+                    "top pick for Affliction Warlock and 2 more specs at level 40/50"
+                }
+            },
+            {
                 itemId = 274385,
                 name = "Abomination Chain",
                 why = {
                     "top pick for Feral Combat Druid and 2 more specs at level 40"
-                }
-            },
-            {
-                itemId = 10764,
-                name = "Deathchill Armor",
-                why = {
-                    "top pick for Holy Paladin and 1 more spec at level 40"
                 }
             }
         },
@@ -496,17 +496,17 @@ LJ.Data.ForeverDBDungeons = {
                 }
             },
             {
-                itemId = 7691,
-                name = "Embalmed Shroud",
+                itemId = 7714,
+                name = "Hypnotic Blade",
                 why = {
-                    "top pick for Arcane Mage and 6 more specs at level 30"
+                    "top pick for Affliction Warlock and 8 more specs at level 40"
                 }
             },
             {
                 itemId = 7685,
                 name = "Orb of the Forgotten Seer",
                 why = {
-                    "top pick for Balance Druid and 5 more specs at level 40/50"
+                    "top pick for Arcane Mage and 7 more specs at level 40"
                 }
             }
         },
@@ -542,17 +542,17 @@ LJ.Data.ForeverDBDungeons = {
                 }
             },
             {
+                itemId = 6440,
+                name = "Brainlash",
+                why = {
+                    "top pick for Arcane Mage and 7 more specs at level 50"
+                }
+            },
+            {
                 itemId = 12471,
                 name = "Desertwalker Cane",
                 why = {
                     "top pick for Discipline Priest and 4 more specs at level 50"
-                }
-            },
-            {
-                itemId = 9474,
-                name = "Jinxed Hoodoo Kilt",
-                why = {
-                    "top pick for Holy Paladin and 2 more specs at level 50"
                 }
             }
         },
@@ -583,14 +583,15 @@ LJ.Data.ForeverDBDungeons = {
             "Warchief Rend Blackhand",
             "The Beast",
             "General Drakkisath",
-            "Lord Valthalak"
+            "Lord Valthalak",
+            "Mor Grayhoof"
         },
         notableLoot = {
             {
                 itemId = 13213,
                 name = "Smolderweb's Eye",
                 why = {
-                    "top pick for Affliction Warlock and 9 more specs at level 60"
+                    "top pick for Affliction Warlock and 10 more specs at level 60"
                 }
             },
             {
@@ -604,7 +605,7 @@ LJ.Data.ForeverDBDungeons = {
                 itemId = 12927,
                 name = "Truestrike Shoulders",
                 why = {
-                    "top pick for Arms Warrior and 3 more specs at level 60"
+                    "top pick for Arms Warrior and 4 more specs at level 60"
                 }
             }
         },
@@ -626,6 +627,7 @@ LJ.Data.ForeverDBDungeons = {
             "Lord Roccor",
             "Houndmaster Grebmar",
             "Ring of Law",
+            "Theldren",
             "Pyromancer Loregrain",
             "Lord Incendius",
             "Warder Stilgiss",
@@ -829,7 +831,8 @@ LJ.Data.ForeverDBDungeons = {
             "Ezra Grimm",
             "Postmaster Malown",
             "Skul",
-            "Stonespine"
+            "Stonespine",
+            "Jarien and Sothos"
         },
         notableLoot = {
             {
@@ -847,10 +850,10 @@ LJ.Data.ForeverDBDungeons = {
                 }
             },
             {
-                itemId = 18727,
-                name = "Crimson Felt Hat",
+                itemId = 13404,
+                name = "Mask of the Unforgiven",
                 why = {
-                    "top pick for Affliction Warlock and 6 more specs at level 60"
+                    "top pick for Assassination Rogue and 4 more specs at level 60"
                 }
             }
         },
@@ -893,10 +896,10 @@ LJ.Data.ForeverDBDungeons = {
                 }
             },
             {
-                itemId = 17728,
-                name = "Albino Crocscale Boots",
+                itemId = 17719,
+                name = "Inventor's Focal Sword",
                 why = {
-                    "top pick for Assassination Rogue and 5 more specs at level 50"
+                    "top pick for Arcane Mage and 6 more specs at level 50/60"
                 }
             }
         },
@@ -919,15 +922,7 @@ LJ.Data.ForeverDBDungeons = {
             "Jergosh the Invoker",
             "Bazzalan"
         },
-        notableLoot = {
-            {
-                itemId = 272996,
-                name = "Trogg Scepter",
-                why = {
-                    "top pick for Holy Priest at level 20"
-                }
-            }
-        },
+        notableLoot = {},
         url = "https://foreverdb.net/dungeon/389-ragefire-chasm"
     },
     [409] = {
@@ -996,6 +991,7 @@ LJ.Data.ForeverDBDungeons = {
             "Lethtendris",
             "Pusillin",
             "Alzzin the Wildshaper",
+            "Isalien",
             "Tendris Warpwood",
             "Illyanna Ravenoak",
             "Magister Kalendris",
@@ -1463,6 +1459,18 @@ LJ.Data.ForeverDBDungeons = {
         },
         url = "https://foreverdb.net/dungeon/2959-city-of-dalaran"
     },
+    [2981] = {
+        name = "Hyjal Summit",
+        kind = "raid",
+        players = 0,
+        level = nil,
+        range = nil,
+        status = "forever",
+        newInForever = true,
+        bosses = {},
+        notableLoot = {},
+        url = "https://foreverdb.net/dungeon/2981-hyjal-summit"
+    },
     [2998] = {
         name = "Excavation Site: Wetlands",
         kind = "dungeon",
@@ -1482,24 +1490,24 @@ LJ.Data.ForeverDBDungeons = {
         },
         notableLoot = {
             {
-                itemId = 273030,
-                name = "Ring of Power Regulation",
-                why = {
-                    "top pick for Arcane Mage and 6 more specs at level 30"
-                }
-            },
-            {
                 itemId = 273024,
                 name = "Glinteye Slippers",
                 why = {
-                    "top pick for Affliction Warlock and 5 more specs at level 30"
+                    "top pick for Affliction Warlock and 10 more specs at level 30/40"
                 }
             },
             {
                 itemId = 273027,
                 name = "Raptor's Gaze",
                 why = {
-                    "top pick for Arcane Mage and 3 more specs at level 30"
+                    "top pick for Affliction Warlock and 8 more specs at level 30"
+                }
+            },
+            {
+                itemId = 273030,
+                name = "Ring of Power Regulation",
+                why = {
+                    "top pick for Arcane Mage and 8 more specs at level 30/40"
                 }
             }
         },
@@ -1552,6 +1560,18 @@ LJ.Data.ForeverDBDungeons = {
         },
         url = "https://foreverdb.net/dungeon/2999-ruins-of-lordaeron"
     },
+    [3052] = {
+        name = "The Barrow Deeps",
+        kind = "raid",
+        players = 0,
+        level = nil,
+        range = nil,
+        status = "forever",
+        newInForever = true,
+        bosses = {},
+        notableLoot = {},
+        url = "https://foreverdb.net/dungeon/3052-the-barrow-deeps"
+    },
     [3065] = {
         name = "The Hall of Thanes",
         kind = "dungeon",
@@ -1585,10 +1605,10 @@ LJ.Data.ForeverDBDungeons = {
                 }
             },
             {
-                itemId = 271095,
-                name = "Fang of Magmatus",
+                itemId = 271098,
+                name = "Golemguard Chest",
                 why = {
-                    "top pick for Arcane Mage and 3 more specs at level 20"
+                    "top pick for Protection Warrior at level 20"
                 }
             }
         },
@@ -1607,7 +1627,7 @@ LJ.Data.ForeverDBDungeons = {
         url = "https://foreverdb.net/dungeon/3109-manor-mistmantle"
     }
 }
-LJ.Data.ForeverDBDungeonsBuild = "1.60.1.71091"
+LJ.Data.ForeverDBDungeonsBuild = "1.60.1.71309"
 local function FDBName(s) return tostring(s or ""):lower():gsub("^the%s+", ""):gsub("[^a-z0-9]", "") end
 for _, inst in ipairs(LJ.Data.Instances or {}) do
     local ik = FDBName(inst.name)

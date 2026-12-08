@@ -290,12 +290,6 @@ local newInstanceQuestFixes = {
         startText = "Mistress Nagmara, in the Grim Guzzler tavern",
         finishText = "Mistress Nagmara, in the Grim Guzzler tavern",
     }, -- The Love Potion starts and turns in at Nagmara in the Grim Guzzler
-    [4295] = {
-        startInside = true,
-        finishInside = true,
-        startText = "Private Rocknot, in the Grim Guzzler tavern",
-        finishText = "Private Rocknot, in the Grim Guzzler tavern",
-    }, -- Rocknot's Ale starts and turns in inside BRD
     [97197] = {
         side = "H",
         pre = {},
@@ -548,3 +542,7 @@ for id, fix in pairs(newInstanceQuestFixes) do
         end
     end
 end
+
+-- Rocknot's Ale (4295) is an interactive trigger, not a player quest. Keep it
+-- out of Lootified's quest catalog even if a later ForeverDB snapshot includes it.
+if LJ.Data.Quests then LJ.Data.Quests[4295] = nil end

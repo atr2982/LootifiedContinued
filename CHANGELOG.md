@@ -1,3 +1,9 @@
+## 1.2.0.47 — 2026-12-08
+
+- Refresh collected client and ForeverDB item, quest, NPC, and dungeon data for Forever build 1.60.1.71309.
+- Remove Rocknot's Ale from dungeon quest listings because it is an interactive trigger, not a player quest; add the missing KILL ON SIGHT prerequisites to Grark Lorkrub.
+- Rebuild Best in Slot results when revisiting the page or when character level, spec, gear, filters, or scoring context changes, keeping the dressing-room display current.
+
 ## 1.2.0.46 — 2026-12-07
 
 - Improve dungeon quest locations with descriptive in-instance hints, including the Grim Guzzler tavern, Alcaz Prison areas, and quest objects across multiple dungeons; add the missing map marker for Three Kings of Flame.
