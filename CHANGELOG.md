@@ -1,3 +1,8 @@
+## 1.2.0.48 — 2026-12-08
+
+- Exclude target-specific Undead and Demon bonuses from general Best in Slot scoring when they provide no useful general combat stats; retain Bonecrusher's unconditional stats.
+- Show below-level earlier quests as level-gated instead of counting them as missing prerequisites.
+
 ## 1.2.0.47 — 2026-12-08
 
 - Refresh collected client and ForeverDB item, quest, NPC, and dungeon data for Forever build 1.60.1.71309.

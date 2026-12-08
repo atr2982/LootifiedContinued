@@ -101,6 +101,25 @@ local EQUIP_PATTERNS = {
 local statCache = {}
 local liveStats = {}   -- [itemID] = true when statCache holds stats read from the client this session
 
+-- The client item-stat API can flatten a target-only Equip bonus into an
+-- ordinary stat (for example, Seal of the Dawn's Undead-only Attack Power).
+-- Return general-use stats without mutating the shared item/cache record.
+local function GeneralScoringStats(itemID, stats)
+    local rules = LJ.Data and LJ.Data.GeneralScoringItemRules
+    local rule = rules and rules[itemID]
+    if not rule then return stats end
+    if rule.exclude then return nil end
+    if not rule.subtract then return stats end
+
+    local general = {}
+    for key, value in pairs(stats) do general[key] = value end
+    for key, amount in pairs(rule.subtract) do
+        local remaining = (general[key] or 0) - amount
+        general[key] = remaining > 0 and remaining or nil
+    end
+    return general
+end
+
 -- The "Equip:" lines are read with English patterns (EQUIP_PATTERNS). On a client in another language they do
 -- not match, so stats read there can miss spell power, hit, crit, MP5 and the like. Such clients use the stats
 -- shipped with the addon (read from an English client) for every item that has them (LJ.ENGLISH_CLIENT).
@@ -421,6 +440,8 @@ end
 -- dualWielding: whether the character currently has a weapon in the off hand (PawnForever's over-cap value).
 function Scoring.Score(itemID, spec, slotKey, atCurrentLevel, stats, hitBase, dualWielding)
     local s = stats or Scoring.GetStats(itemID)
+    if not s then return nil end
+    s = GeneralScoringStats(itemID, s)
     if not s then return nil end
     if not Scoring.IsSpecEligible(itemID, spec, slotKey, s) then return nil end
     local w = LJ.UpgradeScoring.Weights(spec)

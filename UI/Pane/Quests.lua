@@ -466,7 +466,8 @@ local function ChainEntries(q, inst)
             local stepStatus = Quests.GetStatus(e.id)
             if Quests.IsCompleted(e.id) then
                 completed = completed + 1
-            elseif not e.passed and stepStatus ~= Quests.AVAILABLE and stepStatus ~= Quests.ACTIVE and stepStatus ~= Quests.READY then
+            elseif not e.passed and stepStatus ~= Quests.AVAILABLE and stepStatus ~= Quests.ACTIVE
+                and stepStatus ~= Quests.READY and stepStatus ~= Quests.LOW_LEVEL then
                 missing = missing + 1
             end
         end
@@ -489,7 +490,7 @@ local function ChainEntries(q, inst)
     local list = {}
     for _, e in ipairs(chain) do
         local cq = Quests.Get(e.id)
-        local cstatus = Quests.GetStatus(cq)
+        local cstatus, cdetail = Quests.GetStatus(cq)
         local current = e.role == "current"
         local done = cstatus == Quests.COMPLETED
         local inLog = cstatus == Quests.READY or cstatus == Quests.ACTIVE
@@ -502,6 +503,8 @@ local function ChainEntries(q, inst)
             nodeColor = C.ok
         elseif inLog then
             nodeColor = Theme.QUEST_STATUS[cstatus].color
+        elseif cstatus == Quests.LOW_LEVEL then
+            nodeColor, ring = Theme.QUEST_STATUS[cstatus].color, true
         elseif passed then
             nodeColor = C.text4
         elseif available then
@@ -513,7 +516,9 @@ local function ChainEntries(q, inst)
         end
         -- at the right: the level (the node shows the state); an earlier quest still to do: "missing"
         local meta
-        if not done and not inLog and not passed and not available and not ahead and not current then
+        if cstatus == Quests.LOW_LEVEL and not done and not inLog and not passed and not ahead and not current then
+            meta = PQ.StatusText(cq, cstatus, cdetail)
+        elseif not done and not inLog and not passed and not available and not ahead and not current then
             meta = Theme.ColorText(L("missing"), C.redText)
         elseif cq.level then
             meta = Theme.ColorText(F("Lv %s", cq.level), (done or passed) and C.text4 or Theme.LevelColor(cq.level))

@@ -410,10 +410,13 @@ function Quests.GetStatus(q)
     local log = LogState(q.id)
     if log then return log end
     if not Quests.IsForPlayer(q) then return Quests.OTHER end
+    local minLevel = q.min or 1
+    -- A quest below its required level is not an actionable missing prerequisite
+    -- yet. Show the level gate first; prerequisite status becomes relevant once
+    -- the character can accept the quest.
+    if (Player.level or 1) < minLevel then return Quests.LOW_LEVEL, minLevel end
     local missing, groups = Quests.GetMissingPrerequisites(q)
     if #missing + #groups > 0 then return Quests.LOCKED, #missing + #groups end
-    local minLevel = q.min or 1
-    if (Player.level or 1) < minLevel then return Quests.LOW_LEVEL, minLevel end
     if not Quests.HasProfession(q) then return Quests.OTHER, "PROFESSION" end
     return Quests.AVAILABLE
 end
