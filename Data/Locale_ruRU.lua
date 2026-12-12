@@ -15108,6 +15108,7 @@ LJ.Locales.ruRU = function()
             [2652] = "Шен'дралас",
         },
         ui = {
+            ["Reset run"] = "Сбросить забег",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "Планировщик экипировки",
             ["Clear planner"] = "Очистить планировщик",

@@ -1,3 +1,9 @@
+## 1.2.0.49 — 2026-12-12
+
+- Add a compact Dungeon Info reset button for the active run, and let the Journal preview clear a saved run after leaving the dungeon.
+- Start the four-hour stale-run timer when leaving the dungeon and stop active tracking during world transitions.
+- Prevent Best in Slot ranking timeouts by reusing each slot's hit context during a ranking pass.
+
 ## 1.2.0.48 — 2026-12-08
 
 - Exclude target-specific Undead and Demon bonuses from general Best in Slot scoring when they provide no useful general combat stats; retain Bonecrusher's unconditional stats.

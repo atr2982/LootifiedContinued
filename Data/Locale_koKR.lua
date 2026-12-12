@@ -15063,6 +15063,7 @@ LJ.Locales.koKR = function()
             [2652] = "셴드랄라스",
         },
         ui = {
+            ["Reset run"] = "진행 기록 초기화",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "장비 계획기",
             ["Clear planner"] = "계획기 비우기",

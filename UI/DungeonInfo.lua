@@ -10,12 +10,14 @@ LJ.DungeonInfo = Info
 
 local WIDTH, HEAD_H, ROW_H, MAX_VISIBLE_BOSSES = 310, 38, 23, 10
 local CONTENT_GAP = 6
+local STALE_RUN_SECONDS = 4 * 60 * 60
 local frame, rows, driver = nil, {}, nil
 local currentInstance, currentRun, previewInstance
 local lastXP, lastMoney, nextDeathScan = nil, nil, 0
 local clockElapsed = 0
 local merchantOpen = false
 local formatDuration
+local resetCurrentRun
 
 local function settings()
     LJ.cdb.dungeonInfo = type(LJ.cdb.dungeonInfo) == "table" and LJ.cdb.dungeonInfo or {}
@@ -142,6 +144,7 @@ local function createRun(inst)
         key = inst.key,
         started = now(),
         lastSeen = now(),
+        leftAt = nil,
         elapsed = 0,
         active = true,
         xp = 0,
@@ -170,9 +173,10 @@ local function resumeRun(inst)
         -- The client does not expose a reliable instance-copy/reset identifier.
         -- Treat a run unseen for four hours as stale so an automatic instance
         -- expiration cannot resurrect old boss clears on the next visit.
-        local lastActivity = type(stored.lastSeen) == "number" and stored.lastSeen or stored.started
+        local lastActivity = type(stored.leftAt) == "number" and stored.leftAt
+            or (type(stored.lastSeen) == "number" and stored.lastSeen or stored.started)
         local currentTime = now()
-        if currentTime >= lastActivity and currentTime - lastActivity >= 4 * 60 * 60 then
+        if currentTime >= lastActivity and currentTime - lastActivity >= STALE_RUN_SECONDS then
             store.runs[inst.key] = nil
             if store.run == stored then store.run = nil end
             stored = nil
@@ -194,6 +198,7 @@ local function resumeRun(inst)
         currentRun.encounterIDs = type(currentRun.encounterIDs) == "table" and currentRun.encounterIDs or {}
         currentRun.active = true
         currentRun.lastSeen = now()
+        currentRun.leftAt = nil
         lastXP, lastMoney = readXP(), readMoney()
         return true
     end
@@ -276,6 +281,14 @@ local function ensureFrame()
         frame:Hide()
         if key then LJ:Fire("DUNGEON_INFO_VISIBILITY_CHANGED", key) end
     end)
+    frame.reset = Widgets.CreateButton(frame.header, nil, "ghost", "reset", 24, 24)
+    frame.reset:SetPoint("RIGHT", frame.close, "LEFT", -4, 0)
+    Widgets.SetTooltip(frame.reset, "Reset run", nil, "ANCHOR_BOTTOM")
+    frame.reset:SetScript("OnClick", function()
+        if resetCurrentRun then resetCurrentRun() end
+    end)
+    frame.count:ClearAllPoints()
+    frame.count:SetPoint("RIGHT", frame.reset, "LEFT", -8, 1)
 
     frame.dungeon = Widgets.Text(frame, "body", C.text1)
     frame.dungeon:SetPoint("TOPLEFT", 14, -(HEAD_H + 10 + CONTENT_GAP))
@@ -354,6 +367,12 @@ local function render(inst, run)
     for _, entry in ipairs(bosses) do if killed[entry.sourceIndex] then complete = complete + 1 end end
     frame.title:SetText(L("Dungeon Info"))
     frame.count:SetText(complete .. "/" .. #bosses)
+    local savedPreviewRun = previewInstance and settings().runs and settings().runs[inst.key]
+    if type(savedPreviewRun) ~= "table" and previewInstance and settings().run and settings().run.key == inst.key then
+        savedPreviewRun = settings().run
+    end
+    frame.reset:SetShown((run ~= nil and currentRun == run and run.active and not previewInstance)
+        or (previewInstance and type(savedPreviewRun) == "table"))
     frame.dungeon:SetText(inst.name or "")
     frame.time:SetText(formatDuration(run and run.elapsed or 0))
     frame.stats[1].label:SetText(L("Deaths"))
@@ -393,6 +412,26 @@ local function setShown(inst, run)
     frame:Show()
 end
 
+resetCurrentRun = function()
+    if not (frame and frame:IsShown()) then return end
+    if previewInstance then
+        local inst = previewInstance
+        local store = settings()
+        store.runs = type(store.runs) == "table" and store.runs or {}
+        store.runs[inst.key] = nil
+        if store.run and store.run.key == inst.key then store.run = nil end
+        if currentRun and currentRun.key == inst.key then currentRun = nil end
+        render(inst, nil)
+        LJ:Fire("DUNGEON_INFO_VISIBILITY_CHANGED", inst.key)
+        return
+    end
+    if not (currentInstance and currentRun and currentRun.active and currentRun.key == currentInstance.key) then return end
+    local inst = currentInstance
+    createRun(inst)
+    render(inst, currentRun)
+    LJ:Fire("DUNGEON_INFO_VISIBILITY_CHANGED", inst.key)
+end
+
 function Info:Toggle(instKey)
     local inst = LJ.instanceByKey[instKey]
     if not (inst and inst.kind == "dungeon") then return end
@@ -426,6 +465,7 @@ local function handleContext()
         if currentRun and currentRun.active then
             currentRun.active = false
             currentRun.lastSeen = now()
+            currentRun.leftAt = currentRun.lastSeen
         end
         if driver then driver:Hide() end
         currentInstance = nil
@@ -446,6 +486,20 @@ local function handleContext()
         setShown(inst, currentRun)
     end
     LJ:Fire("DUNGEON_INFO_VISIBILITY_CHANGED", inst.key)
+end
+
+local function markRunLeftWorld()
+    local key = currentInstance and currentInstance.key
+    if currentRun and currentRun.active then
+        currentRun.active = false
+        currentRun.lastSeen = now()
+        currentRun.leftAt = currentRun.lastSeen
+    end
+    if driver then driver:Hide() end
+    currentInstance = nil
+    previewInstance = nil
+    if frame then frame:Hide() end
+    if key then LJ:Fire("DUNGEON_INFO_VISIBILITY_CHANGED", key) end
 end
 
 local function updateXP()
@@ -720,6 +774,7 @@ local function scheduleContext()
 end
 
 LJ:On("PLAYER_ENTERING_WORLD", scheduleContext)
+LJ:On("PLAYER_LEAVING_WORLD", markRunLeftWorld)
 LJ:On("ZONE_CHANGED_NEW_AREA", scheduleContext)
 LJ:On("PLAYER_XP_UPDATE", updateXP)
 LJ:On("PLAYER_LEVEL_UP", updateXP)

@@ -852,6 +852,7 @@ function Scoring.RankAll(spec, opts)
     for _, slot in ipairs(Scoring.SLOTS) do bySlot[slot] = {} end
     local facts = {}        -- reused for item eligibility checks within this ranking
     local scratchStats = {} -- shipped stats parsed for this ranking only
+    local rankHitContexts = {} -- equipment and hit state do not change during this synchronous ranking pass
     -- the candidates whose data the game has not sent yet (asked for once: Items.Request)
     local waiting = {}
     local rankedItems = {}
@@ -913,8 +914,14 @@ function Scoring.RankAll(spec, opts)
         end
         for _, slot in ipairs(Scoring.GetItemSlots(facts, class, level)) do
             if not fallbackSlots or fallbackSlots[slot] then
-                local hitBase, dualWielding = Scoring.GetRankHitContext(spec, slot)
-                local score = hitBase ~= nil and Scoring.Score(id, spec, slot, opts.current, stats, hitBase, dualWielding) or nil
+                local hitContext = rankHitContexts[slot]
+                if not hitContext then
+                    local hitBase, dualWielding = Scoring.GetRankHitContext(spec, slot)
+                    hitContext = { hitBase = hitBase, dualWielding = dualWielding }
+                    rankHitContexts[slot] = hitContext
+                end
+                local score = hitContext.hitBase ~= nil and Scoring.Score(id, spec, slot, opts.current, stats,
+                    hitContext.hitBase, hitContext.dualWielding) or nil
                 if score and (score > 0 or (sourceFallback and score == 0)) then
                     local list = bySlot[slot]
                     list[#list + 1] = { id = id, score = score, fallback = sourceFallback, itemLevel = itemLevel or 0 }

@@ -14838,6 +14838,7 @@ LJ.Locales.zhTW = function()
             [2652] = "申德拉斯",
         },
         ui = {
+            ["Reset run"] = "重置本次副本紀錄",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "裝備規劃器",
             ["Clear planner"] = "清空規劃器",

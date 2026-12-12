@@ -14395,6 +14395,7 @@ LJ.Locales.frFR = function()
             [2652] = "Shen’dralas",
         },
         ui = {
+            ["Reset run"] = "Réinitialiser la session",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "Planificateur d’équipement",
             ["Clear planner"] = "Vider le planificateur",

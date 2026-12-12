@@ -67,6 +67,7 @@ LJ.Locales.enUS = function()
             ["Gold earned"] = "Gold earned",
             ["Deaths"] = "Deaths",
             ["Open or close the dungeon run summary."] = "Open or close the dungeon run summary.",
+            ["Reset run"] = "Reset run",
             ["Quests"] = "Quests",
             ["Tier Sets"] = "Tier Sets",
             ["Search tier sets"] = "Search tier sets",

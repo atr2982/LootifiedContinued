@@ -14767,6 +14767,7 @@ LJ.Locales.zhCN = function()
             [2652] = "辛德拉",
         },
         ui = {
+            ["Reset run"] = "重置本次副本记录",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "装备规划器",
             ["Clear planner"] = "清空规划器",
