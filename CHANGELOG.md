@@ -1,3 +1,7 @@
+## 1.2.0.52 — 2026-12-14
+
+- Keep Dungeon Info behind quest and purchase dialogs, matching the normal tracker window layering.
+
 ## 1.2.0.51 — 2026-12-14
 
 - Compare complete two-hand and one-hand/off-hand weapon setups for Best in Slot; add a weapon-type switch and one-to-one comparisons in weapon pickers.

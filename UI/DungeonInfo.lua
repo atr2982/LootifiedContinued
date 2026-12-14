@@ -412,8 +412,6 @@ local function ensureFrame()
         if isCurrentRunDisplayed() then advanceRunClock(elapsed) end
     end)
     frame:SetWidth(WIDTH)
-    frame:SetFrameStrata("DIALOG")
-    frame:SetFrameLevel(80)
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     local position = settings().position
