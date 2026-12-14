@@ -104,6 +104,8 @@ end
 -- current Forever dungeon quest guides. ForeverDB labels some faction-variant
 -- quests BOTH, so restore their distinct faction before the Journal filters run.
 local newInstanceQuestFixes = {
+    -- Internal quest-giver locations checked against current Forever guides.
+    [4867] = { start = { kind = "npc", id = 10799, name = "Warosh", zone = "inside Lower Blackrock Spire — near the entrance to Hordemar City" } }, -- Urok Doomhowl
     -- Class-quest gates and endpoint chains checked against the current
     -- Forever dungeon quest index and the individual Forever quest series.
     [1653] = { races = 5, classes = { "PALADIN" }, next = { 1654 } }, -- Test of Righteousness chain start
@@ -439,13 +441,13 @@ local newInstanceQuestFixes = {
     [95284] = { side = "H", pre = { 95283 }, next = { 95285 }, start = { kind = "npc", map = 1445, x = 35.2, y = 30.7, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- The Elite of the Elite
     [95285] = { side = "H", pre = { 95284 }, next = { 96332, 96334, 95309 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- Right Place, Wrong Time
     [95309] = { side = "H", pre = { 95285 }, next = { 95454 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- No Orc Left Behind
-    [95454] = { side = "H", pre = { 95309 }, next = { 96369 }, start = { kind = "npc", zone = "inside Alcaz Prison — prison area" }, finish = { kind = "object", zone = "inside Alcaz Prison — on the floor beside Blazeroar in the Maximum Security Pavilion" } }, -- The Honor of the Kor'kron
-    [95483] = { side = "H", start = { kind = "npc", zone = "inside Alcaz Prison — prison area" }, finish = { kind = "npc", map = 1454, x = 32.0, y = 37.8, zone = "Orgrimmar" } }, -- Thrall Needs to Know
+    [95454] = { side = "H", pre = { 95309 }, next = { 96369 }, start = { kind = "npc", id = 260386, name = "Commander Folkar", zone = "inside Alcaz Prison — in the room behind Katerina the Cleaner" }, finish = { kind = "object", zone = "inside Alcaz Prison — on the floor beside Blazeroar in the Maximum Security Pavilion" } }, -- The Honor of the Kor'kron
+    [95483] = { side = "H", start = { kind = "npc", id = 260386, name = "Commander Folkar", zone = "inside Alcaz Prison — in the room behind Katerina the Cleaner" }, finish = { kind = "npc", map = 1454, x = 32.0, y = 37.8, zone = "Orgrimmar" } }, -- Thrall Needs to Know
     [96332] = { side = "H", pre = { 95285 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" } }, -- A Little Payback
     [96334] = { side = "H", pre = { 95285 }, start = { kind = "npc", map = 1445, x = 70.3, y = 18.9, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1454, x = 34.6, y = 38.6, zone = "Orgrimmar" } }, -- Blood Red Bandanas
     [96335] = { side = "BOTH", next = { 96337 }, start = { kind = "npc", zone = "inside Alcaz Prison — chained at the end, after the final boss" }, finish = { kind = "npc", zone = "inside Alcaz Prison — at the end, after the final boss" } }, -- The Man in the Iron Chains
     [96337] = { side = "BOTH", pre = { 96335 }, start = { kind = "npc", zone = "inside Alcaz Prison — at the end, after the final boss" }, finish = { kind = "object", map = 1436, x = 43.4, y = 67.8, zone = "Westfall" } }, -- More Valuable Than Gold
-    [96369] = { side = "H", pre = { 95454 }, start = { kind = "object", zone = "inside Alcaz Prison — on the floor beside Blazeroar in the Maximum Security Pavilion" }, finish = { kind = "npc", zone = "inside Alcaz Prison — prison area" } }, -- Bad News for Folkar
+    [96369] = { side = "H", pre = { 95454 }, start = { kind = "object", zone = "inside Alcaz Prison — on the floor beside Blazeroar in the Maximum Security Pavilion" }, finish = { kind = "npc", id = 260386, name = "Commander Folkar", zone = "inside Alcaz Prison — in the room behind Katerina the Cleaner" } }, -- Bad News for Folkar
     [96381] = { side = "A", pre = { 95198 }, start = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" }, finish = { kind = "npc", map = 1445, x = 63.4, y = 42.4, zone = "Dustwallow Marsh" } }, -- A Bit of Wet Work
     [96772] = { side = "A", start = { kind = "npc", map = 1416, x = 15.6, y = 73.6, zone = "Alterac Mountains" }, finish = { kind = "npc", map = 1416, x = 15.6, y = 73.6, zone = "Alterac Mountains" } }, -- The Dragon's Journal
     [95194] = { side = "A", next = { 95196 } }, -- Our Man in Theramore
@@ -541,6 +543,20 @@ for id, fix in pairs(newInstanceQuestFixes) do
             end
         end
     end
+end
+
+-- Verified locations for dungeon quest starts. Keep these above sparse
+-- ForeverDB quest text, which can identify the NPC without retaining its room.
+local dungeonStartLocations = {
+    [5724] = { kind = "npc", id = 11834, name = "Maur Grimtotem", zone = "inside Ragefire Chasm — small cave beside the lava in the oval room before the uphill turn toward the next boss" }, -- Returning the Lost Satchel
+    [7066] = { kind = "npc", id = 12238, name = "Zaetar's Spirit", zone = "inside Maraudon — center of Princess Theradras's arena; appears after she is killed", inside = true }, -- Seed of Life
+    [1142] = { kind = "npc", id = 4510, name = "Heralath Fallowbrook", zone = "inside Razorfen Kraul — tent behind Charlga Razorflank, beside Willix the Importer" }, -- Mortality Wanes
+    [5518] = { kind = "npc", id = 14338, name = "Knot Thimblejack", zone = "inside Dire Maul: North — held captive near Guard Slip'kik's patrol and the Broken Trap" }, -- The Gordok Ogre Suit
+    [5525] = { kind = "npc", id = 14338, name = "Knot Thimblejack", zone = "inside Dire Maul: North — held captive near Guard Slip'kik's patrol and the Broken Trap" }, -- Free Knot!
+}
+for id, start in pairs(dungeonStartLocations) do
+    local q = LJ.Data.Quests and LJ.Data.Quests[id]
+    if q then q.start = start end
 end
 
 -- Rocknot's Ale (4295) is an interactive trigger, not a player quest. Keep it

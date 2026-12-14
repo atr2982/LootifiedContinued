@@ -56,6 +56,34 @@ local function QualityColor(quality)
     return 1, 1, 1
 end
 
+-- Community item databases and Forever item listings confirm the standard
+-- quality for each tier even when the item has not entered this client's
+-- cache. Tier 0.5 is the exception: its pieces are a verified Rare/Epic mix,
+-- recorded per item in TierSetItemMeta. References: GuildLoot's Rare/Epic set
+-- index and item records; Forever item listings (including discovered items).
+local TIER_QUALITY_FALLBACK = {
+    [0] = 3, -- Rare
+    [1] = 4, -- Epic
+    [2] = 4, -- Epic
+    [3] = 4, -- Epic
+}
+
+local function SetItemQuality(itemID, infoID, tier, meta)
+    -- Prefer the curated per-item data for Tier 0.5, where quality varies.
+    if meta and meta.quality then return meta.quality end
+
+    -- The public Forever item/set listings identify Tier 0 as Rare and Tiers
+    -- 1-3 as Epic. Use that known quality before client lookups: an uncached
+    -- hidden item can otherwise return a placeholder quality from the API.
+    local tierQuality = TIER_QUALITY_FALLBACK[tier]
+    if tierQuality then return tierQuality end
+
+    local _, catalogQuality = Items.GetQuickInfo(infoID)
+    if catalogQuality and catalogQuality > 1 then return catalogQuality end
+    local clientQuality = C_Item.GetItemQualityByID(itemID)
+    if clientQuality and clientQuality > 1 then return clientQuality end
+end
+
 local function SetPieceIcon(icon, itemID, quality)
     local meta = ITEM_META[itemID]
     if not meta then
@@ -208,13 +236,14 @@ local function Records()
         for order, itemID in ipairs(set.items) do
             local meta = ITEM_META[itemID]
             local infoID = (meta and meta.sourceItemID) or itemID
-            local name, quality = Items.GetQuickInfo(infoID)
+            local name = Items.GetQuickInfo(infoID)
+            local quality = SetItemQuality(itemID, infoID, set.tier, meta)
             local slot = PieceSlot(itemID)
             list[#list + 1] = {
                 id = itemID, setID = set.id, setName = setRow.displayName, tier = set.tier,
                 tierName = setRow.tierName, class = set.class, className = setRow.className,
                 name = name or (meta and meta.name) or FallbackName(setRow.displayName, slot),
-                quality = quality or (meta and meta.quality),
+                quality = quality,
                 slot = slot, order = order,
             }
         end
@@ -286,7 +315,8 @@ Kit.KINDS.dbTierPiece = {
     fill = function(f, row)
         local page, cols = f.sheet.page, f.sheet.page.cols
         local item = LoadPiece(row.id)
-        local quality = item.quality or row.quality or C_Item.GetItemQualityByID(row.id)
+        local quality = row.quality or (item.quality and item.quality > 1 and item.quality)
+            or C_Item.GetItemQualityByID(row.id)
         local r, g, b = QualityColor(quality)
         SetPieceIcon(f.icon, row.id, quality)
         f.glow:SetVertexColor(r, g, b, quality and quality >= 2 and 0.4 or 0)
@@ -350,7 +380,8 @@ local function FillDetail(page, row)
 
     local item = LoadPiece(row.id)
     local meta = ITEM_META[row.id]
-    local quality = item.quality or row.quality or C_Item.GetItemQualityByID(row.id)
+    local quality = row.quality or (item.quality and item.quality > 1 and item.quality)
+        or C_Item.GetItemQualityByID(row.id)
     local r, g, b = QualityColor(quality)
     SetPieceIcon(hero.icon, row.id, quality)
     hero.name:SetText(Util.Upper(item.name or row.name))

@@ -118,7 +118,7 @@ ns.defaultScales = {
                 -- the launch guides (Icy Veins, wow.gg) put expertise first for threat, and agility above strength
                 STAMINA = 1, STRENGTH = 0.6, AGILITY = 0.65, ATTACK_POWER = 0.3,
                 HIT = 8, CRIT = 3, EXPERTISE = 9, WEAPON_SKILL = 1.5, MELEE_DPS = 4,
-                ARMOR = 0.05, DEFENSE = 1.2, DODGE = 7.5, PARRY = 7.5, BLOCK = 4, BLOCK_VALUE = 0.3, HP5 = 0.3,
+                ARMOR = 0.034, DEFENSE = 0.8, DODGE = 5, PARRY = 5, BLOCK = 2.7, BLOCK_VALUE = 0.3, HP5 = 0.2,
             },
         },
     },
@@ -129,8 +129,8 @@ ns.defaultScales = {
             note = GUIDES .. "; sizes from the foreverdb.net level 30 sim (run with a non-dagger setup). Hit damage "
                 .. "assumes Sinister Strike - lower it for a dagger build.",
             weights = {
-                AGILITY = 1, STRENGTH = 0.6, STAMINA = 0.25, ATTACK_POWER = 0.57,
-                HIT = 11, CRIT = 11, EXPERTISE = 11, WEAPON_SKILL = 3, HASTE = 6.5,
+                AGILITY = 1, STRENGTH = 0.6, STAMINA = 0.25, ATTACK_POWER = 0.52,
+                HIT = 9, CRIT = 11.5, EXPERTISE = 13, WEAPON_SKILL = 3, HASTE = 7,
                 MELEE_DPS = 3.6, MELEE_HIT = 0.9, OFFHAND_DPS = 2.8,
             },
         },
@@ -138,8 +138,8 @@ ns.defaultScales = {
             key = "COMBAT", name = "Combat", tab = 2, match = "combat", leveling = true,
             note = GUIDES .. "; sizes from the foreverdb.net level 30 sim.",
             weights = {
-                AGILITY = 1, STRENGTH = 0.6, STAMINA = 0.25, ATTACK_POWER = 0.57,
-                HIT = 9, CRIT = 10.5, EXPERTISE = 10, WEAPON_SKILL = 3, HASTE = 5,
+                AGILITY = 1, STRENGTH = 0.6, STAMINA = 0.25, ATTACK_POWER = 0.53,
+                HIT = 10, CRIT = 10.5, EXPERTISE = 12, WEAPON_SKILL = 3, HASTE = 8.5,
                 MELEE_DPS = 3.6, MELEE_HIT = 0.75, OFFHAND_DPS = 2.9,
             },
         },
@@ -147,8 +147,8 @@ ns.defaultScales = {
             key = "SUBTLETY", name = "Subtlety", tab = 3, match = "subtlety",
             note = GUIDES .. "; sizes from the foreverdb.net level 30 sim (run with a non-dagger setup).",
             weights = {
-                AGILITY = 1, STRENGTH = 0.6, STAMINA = 0.25, ATTACK_POWER = 0.57,
-                HIT = 9, CRIT = 10.5, EXPERTISE = 10, WEAPON_SKILL = 3, HASTE = 4,
+                AGILITY = 1, STRENGTH = 0.6, STAMINA = 0.25, ATTACK_POWER = 0.55,
+                HIT = 7.5, CRIT = 10.5, EXPERTISE = 11, WEAPON_SKILL = 3, HASTE = 6,
                 MELEE_DPS = 3.6, MELEE_HIT = 0.9, OFFHAND_DPS = 2.5,
             },
         },
@@ -160,7 +160,7 @@ ns.defaultScales = {
             note = GUIDES .. "; sizes from the foreverdb.net level 30 sim. The ranged weapon comes first.",
             weights = {
                 AGILITY = 1, INTELLECT = 0.3, STAMINA = 0.05, SPIRIT = 0.1,
-                ATTACK_POWER = 0.38, RANGED_AP = 0.38, HIT = 12, CRIT = 8, HASTE = 8,
+                ATTACK_POWER = 0.35, RANGED_AP = 0.35, HIT = 12, CRIT = 10, HASTE = 7,
                 RANGED_DPS = 3.8, RANGED_HIT = 0.5, MELEE_DPS = 0.3, OFFHAND_DPS = 0.15,
             },
         },
@@ -296,7 +296,7 @@ ns.defaultScales = {
             weights = {
                 STAMINA = 1, STRENGTH = 0.5, AGILITY = 0.4, INTELLECT = 0.2, ATTACK_POWER = 0.2,
                 SPELL_DAMAGE = 0.5, HOLY_DAMAGE = 0.5, HIT = 8, CRIT = 3, EXPERTISE = 7, MELEE_DPS = 3,
-                ARMOR = 0.05, DEFENSE = 1.2, DODGE = 7.5, PARRY = 7.5, BLOCK = 5, BLOCK_VALUE = 0.4, MP5 = 0.5, HP5 = 0.3,
+                ARMOR = 0.034, DEFENSE = 0.8, DODGE = 5, PARRY = 5, BLOCK = 3.3, BLOCK_VALUE = 0.4, MP5 = 0.5, HP5 = 0.2,
             },
         },
         {
@@ -304,8 +304,8 @@ ns.defaultScales = {
             note = GUIDES .. ". The guides disagree on spell power versus strength; both count here. Assumes a two-hander; "
                 .. "intellect rises with Champion of the Light.",
             weights = {
-                STRENGTH = 1, AGILITY = 0.6, INTELLECT = 0.2, STAMINA = 0.15, SPIRIT = 0.05, ATTACK_POWER = 0.45,
-                SPELL_DAMAGE = 0.5, HOLY_DAMAGE = 0.45, HIT = 13, CRIT = 12, EXPERTISE = 12, WEAPON_SKILL = 3, HASTE = 8,
+                STRENGTH = 1, AGILITY = 0.65, INTELLECT = 0.2, STAMINA = 0.15, SPIRIT = 0.05, ATTACK_POWER = 0.45,
+                SPELL_DAMAGE = 0.4, HOLY_DAMAGE = 0.35, HIT = 13, CRIT = 12, EXPERTISE = 12, WEAPON_SKILL = 3, HASTE = 8,
                 MELEE_DPS = 4.7, MELEE_HIT = 0.4, MP5 = 0.3,
             },
         },
@@ -316,8 +316,8 @@ ns.defaultScales = {
             key = "ELEMENTAL", name = "Elemental", tab = 1, match = "elemental",
             note = GUIDES .. ". The guides disagree on where crit sits. No sim publishes shaman numbers.",
             weights = {
-                SPELL_DAMAGE = 1, NATURE_DAMAGE = 0.9, FIRE_DAMAGE = 0.1, HIT = 9.5, CRIT = 8, HASTE = 8,
-                INTELLECT = 0.4, SPIRIT = 0.2, MP5 = 0.5, STAMINA = 0.15, SPELL_PEN = 0.1, SPELL_PIERCE = 1.8,
+                SPELL_DAMAGE = 1, NATURE_DAMAGE = 0.9, FIRE_DAMAGE = 0.1, HIT = 13, CRIT = 9.5, HASTE = 9.5,
+                INTELLECT = 0.3, SPIRIT = 0.15, MP5 = 0.35, STAMINA = 0.15, SPELL_PEN = 0.1, SPELL_PIERCE = 1.8,
             },
         },
         {
@@ -325,7 +325,7 @@ ns.defaultScales = {
             note = GUIDES .. ". Two-handed (no dual wield in Forever); intellect rises with Mental Dexterity.",
             weights = {
                 STRENGTH = 1, INTELLECT = 0.25, AGILITY = 0.6, STAMINA = 0.15, SPIRIT = 0.1, ATTACK_POWER = 0.5,
-                SPELL_DAMAGE = 0.35, HIT = 13, CRIT = 12, EXPERTISE = 12, WEAPON_SKILL = 3, HASTE = 8,
+                SPELL_DAMAGE = 0.5, HIT = 13, CRIT = 12, EXPERTISE = 12, WEAPON_SKILL = 3, HASTE = 5,
                 MELEE_DPS = 4.6, MELEE_HIT = 0.55, MP5 = 0.3,
             },
         },
@@ -343,8 +343,8 @@ ns.defaultScales = {
             key = "BALANCE", name = "Balance", tab = 1, match = "balance",
             note = GUIDES .. ". Crit versus haste is unsolved. No sim publishes druid numbers.",
             weights = {
-                SPELL_DAMAGE = 1, ARCANE_DAMAGE = 0.7, NATURE_DAMAGE = 0.3, HIT = 9.5, CRIT = 8, HASTE = 7,
-                INTELLECT = 0.3, SPIRIT = 0.25, MP5 = 0.5, STAMINA = 0.15, SPELL_PEN = 0.1, SPELL_PIERCE = 2,
+                SPELL_DAMAGE = 1, ARCANE_DAMAGE = 0.3, NATURE_DAMAGE = 0.7, HIT = 5.5, CRIT = 4, HASTE = 1,
+                INTELLECT = 0.2, SPIRIT = 0.2, MP5 = 0.5, STAMINA = 0.15, SPELL_PEN = 0.1, SPELL_PIERCE = 2,
             },
         },
         {

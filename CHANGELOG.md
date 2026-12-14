@@ -1,3 +1,10 @@
+## 1.2.0.50 — 2026-12-13
+
+- Audit dungeon quest-start locations and add descriptive in-instance directions for quest givers and objects across multiple dungeons; keep curated directions visible when client data only provides the NPC name.
+- Correct The Gordok Ogre Suit so it appears only in Dire Maul: North, where Knot Thimblejack is held captive.
+- Show tier-set item names with their known rarity when the item is not yet cached by the client: Tier 0 as Rare and Tiers 1–3 as Epic, while preserving per-item rarity for Tier 0.5.
+- Update embedded default gear-stat weights.
+
 ## 1.2.0.49 — 2026-12-12
 
 - Add a compact Dungeon Info reset button for the active run, and let the Journal preview clear a saved run after leaving the dungeon.

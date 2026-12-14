@@ -444,7 +444,15 @@ local function WhereData(label, glyph, loc, fallbackText, fallbackInside, q, rol
         zone = loc.text or L("starts from an item")
     elseif fallbackText then
         local n, rest = fallbackText:match("^([^,]+),%s*(.+)$")
-        name, zone = n or fallbackText, rest or ""
+        if loc and loc.name then
+            -- ForeverDB often gives only the NPC name in startText. Keep the
+            -- reviewed location detail attached to the curated NPC record.
+            name = loc.name
+            local detail = LocationLine(loc)
+            zone = (detail and detail ~= "" and detail) or rest or ""
+        else
+            name, zone = n or fallbackText, rest or ""
+        end
     elseif loc and loc.name then
         name, zone = loc.name, LocationLine(loc)
     else
