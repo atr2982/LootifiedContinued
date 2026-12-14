@@ -329,7 +329,7 @@ Items.netStats = { requests = 0, repeats = 0, answers = 0, noData = 0, noDataIDs
 -- Saved item cache (SavedVariables, account wide): name, quality, levels and the stats Scoring reads, for every
 -- item the addon has seen. WoW only hands out full item data after asking the server, so without it every
 -- login starts with empty item info. Rebuilt when the game build or the client language changes.
-local CACHE_FORMAT = 3      -- bump when the saved fields or the stat parsing change (3: "when fighting" lines)
+local CACHE_FORMAT = 4      -- bump when the saved fields or stat parsing change (4: passive tooltip stat coverage)
 local saved                 -- [itemID] = { name, quality, itemLevel, minLevel, bindType, setID, s = stats }
 local missing               -- [itemID] = true: the server did not answer for this item (not revealed yet)
 local bakedItems, bakedMissing   -- the same, shipped in Data/ItemStats.lua as one string per item

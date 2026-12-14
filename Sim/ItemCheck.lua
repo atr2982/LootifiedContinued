@@ -157,6 +157,7 @@ local function ScoreLoadout(spec, itemForSlot, linkForSlot)
         - Scoring.HitWorth(baseHit, Scoring.HitCap(spec), beyond)
     return total - totalHit * hitWeight + hitValue * hitWeight
 end
+ItemCheck.ScoreLoadout = ScoreLoadout
 
 -- The score of everything worn (every sheet slot), used as the empty-slot
 -- percentage base and the baseline for a full Best in Slot loadout.
@@ -293,6 +294,21 @@ function ItemCheck.SlotShare(spec, slot, id)
     if id == GetInventoryItemID("player", SimBiS.INV_SLOT[slot]) then return 0 end
     local share = ItemCheck.Share(spec, Items.GetLink(id))
     return share and share.pct or nil
+end
+
+-- The weapon picker can show one hand at a time. Compare those rows only with
+-- the matching equipped slot; TWOHAND replaces the equipped weapon setup.
+function ItemCheck.SlotShareForSlot(spec, slot, id)
+    local invSlot = slot == "TWOHAND" and 16 or SimBiS.INV_SLOT[slot]
+    if not invSlot or id == GetInventoryItemID("player", invSlot) then return nil end
+    if slot == "OFFHAND" and not GetInventoryItemID("player", 17) then return nil end
+    local current, _, _, hitBase, dualWielding = Scoring.GetReplacementScore(spec, slot)
+    if current == nil or current <= 0 or hitBase == nil then return nil end
+    local stats = Scoring.GetStats(id)
+    if not stats then return nil end
+    local score = Scoring.Score(id, spec, slot, true, stats, hitBase, dualWielding)
+    if score == nil then return nil end
+    return (score - current) / current * 100
 end
 
 -- A set by a spec's stat weights against what is worn, in percent (Percent: the Best in Slot sheet; the

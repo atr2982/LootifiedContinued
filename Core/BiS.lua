@@ -55,7 +55,9 @@ local function DataSlot(slot)
 end
 
 -- The weapon setup of a spec: "TWOHAND", nil or "MAINHAND", "OFFHAND".
-function BiS.WeaponSlots(spec)
+function BiS.WeaponSlots(spec, ranking)
+    if ranking and ranking.weaponSetup == "TWOHAND" then return "TWOHAND", nil end
+    if ranking and ranking.weaponSetup == "MAINHAND" then return "MAINHAND", "OFFHAND" end
     local hasMH = spec.slots.MAINHAND and #spec.slots.MAINHAND > 0
     local hasTH = spec.slots.TWOHAND and #spec.slots.TWOHAND > 0
     if (spec.weapon == "2H" and hasTH) or (not hasMH and hasTH) then
@@ -66,9 +68,9 @@ end
 
 -- The data slot (hidden ranking) of a sheet slot: FINGER for both rings, the weapon slot of the setup,
 -- RELIC for the classes that carry one.
-function BiS.ResolveDataSlot(spec, slot)
+function BiS.ResolveDataSlot(spec, slot, ranking)
     if slot == "MAINHAND" or slot == "OFFHAND" then
-        local mh, oh = BiS.WeaponSlots(spec)
+        local mh, oh = BiS.WeaponSlots(spec, ranking)
         return (slot == "MAINHAND") and mh or oh
     elseif slot == "RANGED" then
         return BiS.RELIC_CLASSES[spec.class] and "RELIC" or "RANGED"
@@ -103,7 +105,10 @@ local function SheetList(spec, ranking, dataSlot)
     local byID = {}
     local level = BiS.ListLevel(spec)
     for _, x in ipairs(ranking.bySlot[dataSlot] or {}) do
-        if BiS.OnSheet(spec, x.id, level, x.fallback) then
+        local correctWeaponType = dataSlot == "TWOHAND" and BiS.IsTwoHand(x.id)
+            or dataSlot == "MAINHAND" and not BiS.IsTwoHand(x.id)
+            or (dataSlot ~= "TWOHAND" and dataSlot ~= "MAINHAND")
+        if correctWeaponType and BiS.OnSheet(spec, x.id, level, x.fallback) then
             local item = {}
             for key, value in pairs(x) do item[key] = value end
             kept[#kept + 1] = item
@@ -112,7 +117,10 @@ local function SheetList(spec, ranking, dataSlot)
     end
     for _, slotID in ipairs(Player.SLOT_IDS[dataSlot] or {}) do
         local itemID = Player:GetEquippedItemID(slotID)
-        if itemID then
+        local correctWeaponType = itemID and (dataSlot == "TWOHAND" and BiS.IsTwoHand(itemID)
+            or dataSlot == "MAINHAND" and not BiS.IsTwoHand(itemID)
+            or (dataSlot ~= "TWOHAND" and dataSlot ~= "MAINHAND"))
+        if correctWeaponType then
             local score = Scoring.EquippedScore(slotID, spec, dataSlot, true)
             if score ~= nil then
                 local item = byID[itemID]
@@ -137,10 +145,91 @@ local function SheetList(spec, ranking, dataSlot)
     return kept
 end
 
+-- Compare complete weapon setups, so a good main-hand/off-hand pair can beat a two-hander (and vice versa).
+-- Lists already honor this spec's level, source filters, class eligibility, and equipped items.
+local function ChooseWeaponSetup(spec, ranking)
+    if ranking.weaponSetup then return ranking.weaponSetup end
+    local twoHand = SheetList(spec, ranking, "TWOHAND")
+    local mainHand = SheetList(spec, ranking, "MAINHAND")
+    local offHand = SheetList(spec, ranking, "OFFHAND")
+    local limit, other = 12, {}
+    for _, slot in ipairs(BiS.SLOTS) do
+        if slot ~= "MAINHAND" and slot ~= "OFFHAND" then
+            other[slot] = BiS.ResolveSlot(spec, slot, ranking)
+        end
+    end
+
+    local function Score(mainID, offID)
+        if not LJ.ItemCheck or not LJ.ItemCheck.ScoreLoadout then return nil end
+        return LJ.ItemCheck.ScoreLoadout(spec, function(slot)
+            if slot == "MAINHAND" then return mainID end
+            if slot == "OFFHAND" then return offID end
+            return other[slot]
+        end)
+    end
+
+    local bestTwo, bestPair, fallbackTwo, fallbackPair
+    local bestTwoID, bestPairMain, bestPairOff, fallbackTwoID, fallbackPairMain, fallbackPairOff
+    for i = 1, math.min(#twoHand, limit) do
+        local item = twoHand[i]
+        local score = Score(item.id, nil)
+        if score ~= nil and (bestTwo == nil or score > bestTwo) then bestTwo, bestTwoID = score, item.id end
+        if item.score ~= nil and (fallbackTwo == nil or item.score > fallbackTwo) then
+            fallbackTwo, fallbackTwoID = item.score, item.id
+        end
+    end
+    for i = 1, math.min(#mainHand, limit) do
+        local main = mainHand[i]
+        local emptyScore = Score(main.id, nil)
+        if emptyScore ~= nil and (bestPair == nil or emptyScore > bestPair) then
+            bestPair, bestPairMain, bestPairOff = emptyScore, main.id, nil
+        end
+        if main.score ~= nil and (fallbackPair == nil or main.score > fallbackPair) then
+            fallbackPair, fallbackPairMain, fallbackPairOff = main.score, main.id, nil
+        end
+        for j = 1, math.min(#offHand, limit) do
+            local off = offHand[j]
+            if off.id ~= main.id then
+                local score = Score(main.id, off.id)
+                if score ~= nil and (bestPair == nil or score > bestPair) then
+                    bestPair, bestPairMain, bestPairOff = score, main.id, off.id
+                end
+                local fallback = main.score + off.score
+                if fallbackPair == nil or fallback > fallbackPair then
+                    fallbackPair, fallbackPairMain, fallbackPairOff = fallback, main.id, off.id
+                end
+            end
+        end
+    end
+
+    local twoValue, pairValue
+    if bestTwo ~= nil and bestPair ~= nil then
+        twoValue, pairValue = bestTwo, bestPair
+    else
+        twoValue, pairValue = fallbackTwo, fallbackPair
+    end
+    local preferTwoOnTie = spec.weapon == "2H"
+    if #twoHand > 0 and (#mainHand == 0 or (twoValue or -math.huge) > (pairValue or -math.huge)
+        or (twoValue ~= nil and twoValue == pairValue and preferTwoOnTie)) then
+        ranking.weaponSetup = "TWOHAND"
+        ranking.weaponPicks = { MAINHAND = bestTwo ~= nil and bestTwoID or fallbackTwoID }
+    elseif #mainHand > 0 then
+        ranking.weaponSetup = "MAINHAND"
+        if bestPair ~= nil then
+            ranking.weaponPicks = { MAINHAND = bestPairMain, OFFHAND = bestPairOff }
+        else
+            ranking.weaponPicks = { MAINHAND = fallbackPairMain, OFFHAND = fallbackPairOff }
+        end
+    else
+        ranking.weaponSetup = BiS.WeaponSlots(spec) == "TWOHAND" and "TWOHAND" or "MAINHAND"
+    end
+    return ranking.weaponSetup
+end
+
 -- The hidden ranking's pick of a sheet slot: itemID, its ranking entry, the data slot and the slot's list the sheet
 -- picks from (SheetList).
 function BiS.RankedPick(spec, slot, ranking)
-    local dataSlot = BiS.ResolveDataSlot(spec, slot)
+    local dataSlot = BiS.ResolveDataSlot(spec, slot, ranking)
     if not dataSlot then return nil end
     local list = SheetList(spec, ranking, dataSlot)
     if slot == "FINGER2" or slot == "TRINKET2" then
@@ -170,6 +259,9 @@ local SECOND_OF = { FINGER1 = "FINGER2", TRINKET1 = "TRINKET2" }
 -- no sim yet): what is worn once simmed, then the hidden ranking (ranking: BiS.Ranking), so a slot where nothing adds
 -- damage gets the item with the best other stats. Nothing in the off hand beside a two-hander in the main hand.
 function BiS.ResolveSlot(spec, slot, ranking)
+    if ranking and ranking.weaponPicks and (slot == "MAINHAND" or slot == "OFFHAND") then
+        return ranking.weaponPicks[slot]
+    end
     if slot == "OFFHAND" and BiS.IsTwoHand(BiS.ResolveSlot(spec, "MAINHAND", ranking)) then return nil end
     local taken
     if FIRST_OF[slot] then
@@ -201,7 +293,9 @@ end
 
 -- The hidden ranking of a spec at the level of its list (Scoring caches it).
 function BiS.Ranking(spec)
-    return RankingAt(spec, BiS.ListLevel(spec))
+    local ranking = RankingAt(spec, BiS.ListLevel(spec))
+    if ranking then ChooseWeaponSetup(spec, ranking) end
+    return ranking
 end
 
 -- The picks of a spec as the Best in Slot page shows them (BiS.ResolveSlot). { { slot = sheet slot, id = itemID },
@@ -268,8 +362,8 @@ function BiS.CursorItem()
 end
 
 -- The weapon setup as text ("Two-hand weapon", "Dual wield", "One-hand + off-hand").
-function BiS.WeaponText(spec)
-    if BiS.WeaponSlots(spec) == "TWOHAND" then return L("Two-hand weapon") end
+function BiS.WeaponText(spec, ranking)
+    if BiS.WeaponSlots(spec, ranking) == "TWOHAND" then return L("Two-hand weapon") end
     if Player:CanDualWield(spec.class, BiS.ListLevel(spec)) and spec.weapon == "DW" then return L("Dual wield") end
     return L("One-hand + off-hand")
 end
@@ -304,7 +398,7 @@ local function AddRanked(list, spec)
         if total == 0 then total = nil end
     end
     for _, slot in ipairs(BiS.SLOTS) do
-        local dataSlot = BiS.ResolveDataSlot(spec, slot)
+        local dataSlot = BiS.ResolveDataSlot(spec, slot, ranking)
         if dataSlot and not done[dataSlot] then
             done[dataSlot] = true
             local hitBase, dualWielding = Scoring.GetRankHitContext(spec, dataSlot)

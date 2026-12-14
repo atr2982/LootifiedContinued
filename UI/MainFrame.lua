@@ -868,12 +868,13 @@ function UI:Open(page, arg1, arg2)
     end
 end
 
--- The instance the player is currently in (if we know it; none in a dungeon whose wings share one map, see
--- LJ:GetInstanceByMapID: the window opens as it does elsewhere).
+-- The instance the player is currently in, when the live client or a wing-aware
+-- detector can identify it. Shared map IDs may remain unresolved until a wing signal appears.
 function UI:GetCurrentInstance()
     local name, instanceType, _, _, _, _, _, instanceID = GetInstanceInfo()
     if instanceType ~= "party" and instanceType ~= "raid" then return nil end
-    return LJ:GetInstanceByMapID(instanceID) or LJ:GetInstanceByName(name)
+    return (LJ.DungeonInfo and LJ.DungeonInfo:GetCurrentInstance())
+        or LJ:GetInstanceByMapID(instanceID) or LJ:GetInstanceByName(name)
 end
 
 function UI:Toggle()
@@ -884,9 +885,16 @@ function UI:Toggle()
         return
     end
     if LJ.db.autoOpenInstance and LJ.Modules.On("journal") then
+        local _, instanceType = GetInstanceInfo()
+        local insideInstance = instanceType == "party" or instanceType == "raid"
         local inst = self:GetCurrentInstance()
         if inst then
             self:Open("instance", inst.key)
+            return
+        elseif insideInstance then
+            -- Shared-map wings (such as Dire Maul) may not be identifiable yet.
+            -- Never reopen an unrelated stale dungeon page in that case.
+            self:Open("home")
             return
         end
     end

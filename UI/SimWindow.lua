@@ -512,7 +512,13 @@ end
 -- Sets: what is worn, the Best in Slot sheet and the own sets (LJ.cdb.plans[n] = { [sheet slot] = itemID }: only the
 -- items the player put in with the planner, empty until then; they fight with exactly these items)
 ---------------------------------------------------------------------------
-local function Worn(slot) return GetInventoryItemID("player", INV_SLOT[slot]) end
+local function Worn(slot)
+    if slot == "TWOHAND" then
+        local id = GetInventoryItemID("player", INV_SLOT.MAINHAND)
+        return BiS.IsTwoHand(id) and id or nil
+    end
+    return GetInventoryItemID("player", INV_SLOT[slot])
+end
 local IsTwoHand = BiS.IsTwoHand
 
 -- An item the planner can put in a set: its data ships with the addon (its stats, or none).
@@ -1347,7 +1353,9 @@ local function BagItems(slot)
     for bag = 0, Constants.InventoryConstants.NumBagSlots do
         for i = 1, C_Container.GetContainerNumSlots(bag) do
             local id = C_Container.GetContainerItemID(bag, i)
-            if id and SimBiS.Fits(id, slot) and SimBiS.CanWear(id) and Simmable(id) then out[#out + 1] = id end
+            local fits = id and (SimBiS.Fits(id, slot)
+                or slot == "TWOHAND" and BiS.IsTwoHand(id) and SimBiS.Fits(id, "MAINHAND"))
+            if fits and SimBiS.CanWear(id) and Simmable(id) then out[#out + 1] = id end
         end
     end
     return out
@@ -1372,6 +1380,10 @@ local function WearableItems()
             for _, slot in ipairs(SimBiS.SheetSlots(id) or {}) do
                 out[slot] = out[slot] or {}
                 table.insert(out[slot], id)
+                if slot == "MAINHAND" and BiS.IsTwoHand(id) then
+                    out.TWOHAND = out.TWOHAND or {}
+                    table.insert(out.TWOHAND, id)
+                end
             end
         end
     end
@@ -1392,6 +1404,10 @@ local function HigherItems()
             for _, slot in ipairs(SimBiS.SheetSlots(id) or {}) do
                 out[slot] = out[slot] or {}
                 table.insert(out[slot], id)
+                if slot == "MAINHAND" and BiS.IsTwoHand(id) then
+                    out.TWOHAND = out.TWOHAND or {}
+                    table.insert(out.TWOHAND, id)
+                end
             end
         end
     end
@@ -1472,7 +1488,13 @@ end
 -- The number beside an item of a slot (the pickers): with Sim what the last Best in Slot sim found it adds there, with
 -- Percent the relative upgrade by the stat weights (LJ.ItemCheck.SlotShare); nil for what is worn and an item without
 -- one. text, color
-function SimUI.ItemNumber(spec, slot, id)
+function SimUI.ItemNumber(spec, slot, id, comparisonSlot)
+    if comparisonSlot then
+        local pct = LJ.ItemCheck.SlotShareForSlot(spec, comparisonSlot, id)
+        if not pct then return nil end
+        local dir = LJ.ItemCheck.StatsDirection({ pct = pct })
+        return LJ.ItemCheck.FormatPercent(pct), dir == "up" and C.ok or dir == "down" and C.bad or C.text3
+    end
     if id == Worn(slot) then return nil end
     if SimUI.RanksItems(spec) then
         local gain = SimBiS.SlotGain(spec, slot, id)

@@ -18,6 +18,22 @@ local clockElapsed = 0
 local merchantOpen = false
 local formatDuration
 local resetCurrentRun
+local handleContext
+local now
+
+local DIRE_MAUL_WINGS = { "DME", "DMW", "DMN" }
+local DIRE_MAUL_MAP_ID = 429
+local DIRE_MAUL_APPROACH_MAP_ID = 1444
+local DIRE_MAUL_DOOR_RADIUS = 2.0
+local DIRE_MAUL_DOOR_MAX_AGE = 5 * 60
+local DIRE_MAUL_DOORS = {
+    { key = "DME", x = 64.8, y = 30.2 }, -- Eldreth Row gate
+    { key = "DME", x = 67.2, y = 34.9 }, -- East wing inner gate
+    { key = "DME", x = 76.5, y = 35.9 }, -- Lariss Pavilion back door
+    { key = "DMW", x = 60.2, y = 30.4 }, -- Capital Gardens
+    { key = "DMN", x = 62.4, y = 24.8 }, -- Gordok Commons
+}
+local DIRE_MAUL_WING_KEYS = { DME = true, DMW = true, DMN = true }
 
 local function settings()
     LJ.cdb.dungeonInfo = type(LJ.cdb.dungeonInfo) == "table" and LJ.cdb.dungeonInfo or {}
@@ -57,7 +73,138 @@ local function dungeonList()
     return LJ.instancesByKind and LJ.instancesByKind.dungeon or LJ.Data.Instances or {}
 end
 
-local function findDungeon(name, mapID)
+local function direMaulWingFromDoor()
+    local saved = settings().lastDireMaulDoor
+    if type(saved) ~= "table" or type(saved.key) ~= "string" or type(saved.at) ~= "number" then return nil end
+    local currentTime = now()
+    if currentTime < saved.at or currentTime - saved.at > DIRE_MAUL_DOOR_MAX_AGE then return nil end
+    for _, key in ipairs(DIRE_MAUL_WINGS) do
+        if saved.key == key then return LJ.instanceByKey and LJ.instanceByKey[key] end
+    end
+end
+
+local function npcIDFromGUID(guid)
+    if not readable(guid) or type(guid) ~= "string" then return nil end
+    local unitType, _, _, _, _, rawNPCID = strsplit("-", guid)
+    if unitType == "Creature" then return tonumber(rawNPCID) end
+end
+
+local function direMaulWingFromNPC(npcID, wantedName)
+    if not npcID and (not readable(wantedName) or type(wantedName) ~= "string") then return nil end
+    local wanted = norm(wantedName or "")
+    for _, key in ipairs(DIRE_MAUL_WINGS) do
+        local inst = LJ.instanceByKey and LJ.instanceByKey[key]
+        for _, boss in ipairs(inst and inst.bosses or {}) do
+            local matches = npcID and (boss.npc == npcID)
+            if not matches and npcID and boss.npcIDs then
+                for _, id in ipairs(boss.npcIDs) do
+                    if id == npcID then matches = true; break end
+                end
+            end
+            if not matches and wanted ~= "" then
+                matches = wanted == norm(boss.name) or wanted == norm(boss.englishName)
+                if not matches then
+                    for _, alias in ipairs(boss.encounterNames or {}) do
+                        if wanted == norm(alias) then matches = true; break end
+                    end
+                end
+            end
+            if matches then return inst end
+        end
+    end
+end
+
+local function direMaulWingFromVisibleNPCs()
+    local found
+    local function inspect(unit)
+        local guid = safeCall(UnitGUID, unit)
+        local name = safeCall(UnitName, unit)
+        local inst = direMaulWingFromNPC(npcIDFromGUID(guid), name)
+        if inst and found and found.key ~= inst.key then return false end
+        if inst then found = inst end
+        return true
+    end
+    for _, unit in ipairs({ "target", "mouseover", "focus" }) do
+        if not inspect(unit) then return nil end
+    end
+    for i = 1, 40 do
+        if not inspect("nameplate" .. i) then return nil end
+    end
+    return found
+end
+
+local function sampleDireMaulDoor()
+    local _, instanceType = safeCall(GetInstanceInfo)
+    if readable(instanceType) and instanceType == "party" then return end
+
+    local mapID = safeCall(C_Map.GetBestMapForUnit, "player")
+    if not readable(mapID) or mapID ~= DIRE_MAUL_APPROACH_MAP_ID then
+        settings().lastDireMaulDoor = nil
+        return
+    end
+
+    local position = safeCall(C_Map.GetPlayerMapPosition, mapID, "player")
+    if not position then return end
+    local x, y = safeCall(position.GetXY, position)
+    if not (readable(x) and readable(y) and type(x) == "number" and type(y) == "number") then
+        settings().lastDireMaulDoor = nil
+        return
+    end
+    x, y = x * 100, y * 100
+
+    local nearest, nearestDistance, secondDistance
+    for _, door in ipairs(DIRE_MAUL_DOORS) do
+        local inst = LJ.instanceByKey and LJ.instanceByKey[door.key]
+        local dx, dy = x - door.x, y - door.y
+        local distance = math.sqrt(dx * dx + dy * dy)
+        if not nearestDistance or distance < nearestDistance then
+            secondDistance = nearestDistance
+            nearest, nearestDistance = inst, distance
+        elseif not secondDistance or distance < secondDistance then
+            secondDistance = distance
+        end
+    end
+
+    if nearest and nearestDistance <= DIRE_MAUL_DOOR_RADIUS
+        and (not secondDistance or secondDistance - nearestDistance >= 0.75) then
+        settings().lastDireMaulDoor = { key = nearest.key, at = now() }
+    end
+end
+
+local function direMaulWingFromLFGID(lfgDungeonID)
+    if not (readable(lfgDungeonID) and type(lfgDungeonID) == "number") then return nil end
+    local info = safeCall(C_LFGInfo and C_LFGInfo.GetDungeonInfo, lfgDungeonID)
+    local lfgName = type(info) == "table" and info.name
+    local key = norm(lfgName)
+    if key == "" then return nil end
+    if key:find("diremaul", 1, true) then
+        if key:find("east", 1, true) or key:find("warpwood", 1, true) then
+            return LJ.instanceByKey and LJ.instanceByKey.DME
+        elseif key:find("west", 1, true) or key:find("capitalgardens", 1, true) then
+            return LJ.instanceByKey and LJ.instanceByKey.DMW
+        elseif key:find("north", 1, true) or key:find("gordokcommons", 1, true) then
+            return LJ.instanceByKey and LJ.instanceByKey.DMN
+        end
+    end
+end
+
+local function direMaulWingFromName(lfgName)
+    local key = norm(lfgName)
+    if key == "" then return nil end
+    local isDireMaul = key:find("diremaul", 1, true) ~= nil
+    if (isDireMaul and (key:find("east", 1, true) or key:find("warpwood", 1, true)))
+        or key:find("warpwoodquarter", 1, true) then
+        return LJ.instanceByKey and LJ.instanceByKey.DME
+    elseif (isDireMaul and (key:find("west", 1, true) or key:find("capitalgardens", 1, true)))
+        or key:find("capitalgardens", 1, true) then
+        return LJ.instanceByKey and LJ.instanceByKey.DMW
+    elseif (isDireMaul and (key:find("north", 1, true) or key:find("gordokcommons", 1, true)))
+        or key:find("gordokcommons", 1, true) then
+        return LJ.instanceByKey and LJ.instanceByKey.DMN
+    end
+end
+
+local function findDungeon(name, mapID, hintNPCID, hintName, lfgDungeonID, forcedKey)
     local key = norm(name)
     if key ~= "" then
         for _, inst in ipairs(dungeonList()) do
@@ -65,6 +212,21 @@ local function findDungeon(name, mapID)
                 return inst
             end
         end
+    end
+    if readable(mapID) and mapID == DIRE_MAUL_MAP_ID and (key == "diremaul" or key == "") then
+        if DIRE_MAUL_WING_KEYS[forcedKey] then
+            return LJ.instanceByKey and LJ.instanceByKey[forcedKey]
+        end
+        local activeLFGName = safeCall(C_LFGInfo and C_LFGInfo.GetActiveLFGDungeonName)
+        local realZoneName = safeCall(GetRealZoneText)
+        local subZoneName = safeCall(GetSubZoneText)
+        local areaName = safeCall(GetAreaText)
+        return direMaulWingFromLFGID(lfgDungeonID) or direMaulWingFromName(activeLFGName)
+            or direMaulWingFromName(realZoneName) or direMaulWingFromName(subZoneName)
+            or direMaulWingFromName(areaName)
+            or direMaulWingFromDoor()
+            or direMaulWingFromNPC(hintNPCID, hintName)
+            or direMaulWingFromVisibleNPCs()
     end
     -- Forever's GetInstanceInfo instanceID is the instance map ID. Use it only when unique;
     -- several wings/sub-dungeons can share an ID in Lootified's catalog.
@@ -84,13 +246,31 @@ local function findDungeon(name, mapID)
     end
 end
 
-local function context()
-    local name, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+local function context(hintNPCID, hintName, forcedKey)
+    local name, instanceType, _, _, _, _, _, mapID, _, lfgDungeonID = safeCall(GetInstanceInfo)
     if not readable(instanceType) or instanceType ~= "party" then return nil end
-    return findDungeon(name, mapID)
+    return findDungeon(name, mapID, hintNPCID, hintName, lfgDungeonID, forcedKey)
 end
 
-local function now()
+function Info:GetCurrentInstance()
+    local detected = context()
+    if detected then return detected end
+
+    -- A shared-map wing may already be resolved for the active run even when
+    -- a fresh scan has no new signal. Let auto-open use that same live context.
+    if currentInstance and currentRun and currentRun.active and currentRun.key == currentInstance.key then
+        local _, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+        if readable(instanceType) and instanceType == "party" and readable(mapID) then
+            for _, knownMapID in ipairs(currentInstance.instanceIDs or {}) do
+                if knownMapID == mapID and not LJ:GetInstanceByMapID(mapID) then
+                    return currentInstance
+                end
+            end
+        end
+    end
+end
+
+now = function()
     return safeCall(GetServerTime) or safeCall(time) or 0
 end
 
@@ -443,7 +623,33 @@ function Info:Toggle(instKey)
         LJ:Fire("DUNGEON_INFO_VISIBILITY_CHANGED", inst.key)
         return
     end
-    if currentRun and currentRun.key == inst.key and currentRun.active and currentInstance == inst then
+
+    local activeContext = context()
+    local selectedDireMaulWing = false
+    if not activeContext and DIRE_MAUL_WING_KEYS[inst.key] then
+        local name, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+        selectedDireMaulWing = readable(instanceType) and instanceType == "party" and readable(mapID)
+            and mapID == DIRE_MAUL_MAP_ID and norm(name) == "diremaul"
+    end
+
+    if activeContext and activeContext.key == inst.key then
+        if not (currentRun and currentRun.active and currentInstance == inst) then handleContext() end
+        currentRun.hidden = false
+        previewInstance = nil
+        setShown(inst, currentRun)
+    elseif selectedDireMaulWing then
+        -- The Journal's selected wing is an explicit user selection when Forever
+        -- exposes only the shared Dire Maul map name/ID.
+        handleContext(nil, nil, inst.key)
+        if currentRun and currentRun.active and currentInstance == inst then
+            currentRun.hidden = false
+            previewInstance = nil
+            setShown(inst, currentRun)
+        else
+            previewInstance = inst
+            setShown(inst, nil)
+        end
+    elseif currentRun and currentRun.key == inst.key and currentRun.active and currentInstance == inst then
         currentRun.hidden = false
         previewInstance = nil
         setShown(inst, currentRun)
@@ -459,9 +665,20 @@ function Info:IsShownFor(instKey)
         and currentInstance.key == instKey) or (previewInstance and previewInstance.key == instKey)) or false
 end
 
-local function handleContext()
-    local inst = context()
+handleContext = function(hintNPCID, hintName, forcedKey)
+    local inst = context(hintNPCID, hintName, forcedKey)
     if not inst then
+        local name, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+        local unresolvedDireMaul = readable(instanceType) and instanceType == "party"
+            and readable(mapID) and mapID == DIRE_MAUL_MAP_ID and norm(name) == "diremaul"
+        -- Dire Maul reports one shared name and map ID for all three wings. A
+        -- transient failure to identify a wing must not stop a run already
+        -- associated with one of those wings.
+        if unresolvedDireMaul and currentInstance and DIRE_MAUL_WING_KEYS[currentInstance.key]
+            and currentRun and currentRun.active and currentRun.key == currentInstance.key then
+            currentRun.lastSeen = now()
+            return
+        end
         if currentRun and currentRun.active then
             currentRun.active = false
             currentRun.lastSeen = now()
@@ -469,8 +686,13 @@ local function handleContext()
         end
         if driver then driver:Hide() end
         currentInstance = nil
-        previewInstance = nil
-        if frame then frame:Hide() end
+        if not unresolvedDireMaul then
+            previewInstance = nil
+            if frame then frame:Hide() end
+        elseif not (previewInstance and (previewInstance.key == "DME" or previewInstance.key == "DMW"
+            or previewInstance.key == "DMN")) then
+            if frame then frame:Hide() end
+        end
         return
     end
     if currentInstance == inst and currentRun and currentRun.active then
@@ -773,9 +995,21 @@ local function scheduleContext()
     LJ:Debounce("dungeon-info-context", 0.25, handleContext)
 end
 
+local function identifyDireMaulFromNPC(unitGUID, unitName)
+    local npcID = npcIDFromGUID(unitGUID)
+    local name, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+    if readable(instanceType) and instanceType == "party" and readable(mapID)
+        and mapID == DIRE_MAUL_MAP_ID and norm(name) == "diremaul" then
+        handleContext(npcID, unitName)
+    end
+end
+
 LJ:On("PLAYER_ENTERING_WORLD", scheduleContext)
 LJ:On("PLAYER_LEAVING_WORLD", markRunLeftWorld)
 LJ:On("ZONE_CHANGED_NEW_AREA", scheduleContext)
+LJ:On("PLAYER_TARGET_CHANGED", scheduleContext)
+LJ:On("UPDATE_MOUSEOVER_UNIT", scheduleContext)
+LJ:On("NAME_PLATE_UNIT_ADDED", scheduleContext)
 LJ:On("PLAYER_XP_UPDATE", updateXP)
 LJ:On("PLAYER_LEVEL_UP", updateXP)
 LJ:On("PLAYER_MONEY", updateMoney)
@@ -787,18 +1021,34 @@ LJ:On("PLAYER_ALIVE", clearPlayerDeath)
 LJ:On("PLAYER_UNGHOST", clearPlayerDeath)
 LJ:On("CHAT_MSG_SYSTEM", handleInstanceResetMessage)
 LJ:On("ENCOUNTER_START", function(_, encounterID, encounterName)
+    local _, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+    if readable(instanceType) and instanceType == "party" and readable(mapID) and mapID == DIRE_MAUL_MAP_ID then
+        handleContext(nil, encounterName)
+    end
     resetRunForRepeatedBoss(encounterID, encounterName)
 end)
 LJ:On("ENCOUNTER_END", function(_, encounterID, encounterName, _, _, success, unitStatus)
-    if success == 1 or success == true then markBosses(encounterID, encounterName, unitStatus) end
+    if success == 1 or success == true then
+        local _, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+        if readable(instanceType) and instanceType == "party" and readable(mapID) and mapID == DIRE_MAUL_MAP_ID then
+            handleContext(nil, encounterName)
+        end
+        markBosses(encounterID, encounterName, unitStatus)
+    end
 end)
 LJ:On("BOSS_KILL", function(_, encounterID, encounterName)
+    local _, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+    if readable(instanceType) and instanceType == "party" and readable(mapID) and mapID == DIRE_MAUL_MAP_ID then
+        handleContext(nil, encounterName)
+    end
     markBosses(encounterID, encounterName)
 end)
 LJ:On("UNIT_DIED", function(_, unitGUID)
+    identifyDireMaulFromNPC(unitGUID)
     markNPCDeath(unitGUID)
 end)
 LJ:On("PARTY_KILL", function(_, _, targetGUID)
+    identifyDireMaulFromNPC(targetGUID)
     markNPCDeath(targetGUID)
 end)
 LJ:Listen("SKIN_CHANGED", function()
@@ -821,3 +1071,16 @@ driver:SetScript("OnUpdate", function(_, elapsed)
     end
 end)
 driver:Hide()
+
+-- Sample the outdoor Dire Maul approach while the tracker itself stays dormant.
+-- Inside the shared 429 instance, retry the wing resolver until a unique boss is seen.
+if C_Timer and C_Timer.NewTicker then
+    C_Timer.NewTicker(1, function()
+        sampleDireMaulDoor()
+        local name, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+        if readable(instanceType) and instanceType == "party" and readable(mapID)
+            and mapID == DIRE_MAUL_MAP_ID and norm(name) == "diremaul" then
+            handleContext()
+        end
+    end)
+end

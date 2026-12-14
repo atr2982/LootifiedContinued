@@ -68,6 +68,13 @@ Scoring.STAT_KEYS = STAT_KEYS
 -- Attack power that only counts in Cat and Bear form is feral attack power (e.g. Mace of Unending Life: "+140 Attack
 -- Power in Cat, Bear, and Dire Bear forms only.").
 local EQUIP_PATTERNS = {
+    { "(%d+) health per 5 sec", "HP5" },
+    { "(%d+) health every 5 sec", "HP5" },
+    { "(%d+) mana per 5 sec", "MP5" },
+    { "(%d+) mana every 5 sec", "MP5" },
+    { "(%d+) ranged attack power", "RangedAttackPower" },
+    { "%+(%d+) block value", "BlockValue" },
+    { "block value.-by (%d+)", "BlockValue" },
     { "%+(%d+) Attack Power in Cat", "FeralAttackPower" },
     { "attack power by (%d+) in Cat", "FeralAttackPower" },
     { "chance to hit with spells by (%d+)%%", "SpellHitPct" },
@@ -142,18 +149,28 @@ local function ParseTooltipData(data, stats)
                 stats.MeleeDamage = (stats.MeleeDamage or 0) + tonumber(meleeDamage)
             end
         end
-        if type(text) == "string" and not LJ.Util.IsSecret(text) and text:find("Equip:", 1, true)
-            and not text:find(" when fighting ", 1, true) then
-            local recognized = false
-            for _, p in ipairs(EQUIP_PATTERNS) do
-                local value = text:match(p[1])
-                if value then
-                    recognized = true
-                    if not stats[p[2]] then stats[p[2]] = tonumber(value) end
-                    break
+        if type(text) == "string" and not LJ.Util.IsSecret(text) then
+            local lower = text:lower()
+            local equipLine = lower:find("equip:", 1, true) ~= nil
+            local plainBonusLine = lower:match("^%s*%+%d") ~= nil
+            local conditionalOrProc = lower:find(" when fighting ", 1, true)
+                or lower:find(" against ", 1, true)
+                or lower:find(" while ", 1, true)
+                or lower:find("chance on hit", 1, true)
+                or lower:find("has a chance", 1, true)
+                or lower:match(" for %d+ sec")
+            if (equipLine or plainBonusLine) and not conditionalOrProc then
+                local recognized = false
+                for _, p in ipairs(EQUIP_PATTERNS) do
+                    local value = lower:match(p[1]:lower())
+                    if value then
+                        recognized = true
+                        if not stats[p[2]] then stats[p[2]] = tonumber(value) end
+                        break
+                    end
                 end
+                if equipLine and not recognized then stats.HasUnparsedEquip = true end
             end
-            if not recognized then stats.HasUnparsedEquip = true end
         end
     end
 end

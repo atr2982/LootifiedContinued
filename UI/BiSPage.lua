@@ -26,7 +26,6 @@ local COLUMN = 276        -- the slot columns at the left and the right of the c
 local TEXT = COLUMN - ICON - 22   -- the most a slot's name takes beside its icon
 local GAP = 16            -- between a column and the character, between two weapons
 local VIEW_GAP = 6        -- between the view chips above the character
-local ResolveDataSlot = BiS.ResolveDataSlot
 local PICK_ROWS = 8       -- the slot list's items shown at a time (the mouse wheel scrolls)
 
 ---------------------------------------------------------------------------
@@ -382,8 +381,6 @@ function Page:CreateWell(doll)
         chip:HookScript("OnLeave", function() GameTooltip:Hide() end)
         self.viewChips[#self.viewChips + 1] = chip
     end
-    -- between What I wear and Best in Slot: what the Best in Slot set adds, an arrow toward it
-    self.viewGain = Widgets.Text(row, "smallSemi", C.okText)
     self.clearPlanner = Widgets.CreateButton(row, "Clear All", "ghost", "close", nil, 24)
     self.clearPlanner:SetScript("OnClick", function()
         local picks = LJ.cdb.gearPlanner
@@ -394,24 +391,18 @@ function Page:CreateWell(doll)
     Widgets.SetTooltip(self.clearPlanner, "Clear planner", "Removes every selected item from the Gear Planner.", "ANCHOR_BOTTOM")
 end
 
--- What I wear and Best in Slot share the top row with their gain; the persistent, manually selected Gear Planner is
--- centered on the second row, with its clear action beside it while selected.
-function Page:LayoutViews(view, gain)
+-- What I wear and Best in Slot share the top row; the Gear Planner is centered on the second row.
+function Page:LayoutViews(view)
     local width = self.well:GetWidth() - 16
     local worn, bis, planner = self.viewChips[1], self.viewChips[2], self.viewChips[3]
     worn:SetLabel("What I wear")
     bis:SetLabel("Best in Slot")
     planner:SetLabel("Gear Planner")
-    local arrow = Theme.GlyphString("arrowRight", 12, C.okText)
-    self.viewGain:SetText(gain and (gain .. " " .. arrow) or arrow)
-    local x = math.floor((width - worn:GetWidth() - Widgets.TextWidth(self.viewGain) - bis:GetWidth()
-        - 2 * VIEW_GAP) / 2)
+    local x = math.floor((width - worn:GetWidth() - bis:GetWidth() - VIEW_GAP) / 2)
     worn:ClearAllPoints()
     worn:SetPoint("TOPLEFT", x, 0)
-    self.viewGain:ClearAllPoints()
-    self.viewGain:SetPoint("LEFT", worn, "RIGHT", VIEW_GAP, 0)
     bis:ClearAllPoints()
-    bis:SetPoint("LEFT", self.viewGain, "RIGHT", VIEW_GAP, 0)
+    bis:SetPoint("LEFT", worn, "RIGHT", VIEW_GAP, 0)
     local clear = self.clearPlanner
     clear:SetShown(view == "gearPlanner")
     clear:SetEnabled(view == "gearPlanner" and next(LJ.cdb.gearPlanner) ~= nil)
@@ -431,6 +422,7 @@ end
 -- A view chip: the sheet and character preview show the worn gear, scored list, or saved manual Gear Planner.
 function Page:SetView(view)
     Util.PlaySound("U_CHAT_SCROLL_BUTTON")
+    self.flyout:Hide()
     self.view = view
     self:Refresh()
 end
@@ -520,6 +512,19 @@ function Page:CreateFlyout(root)
         fly.offset = 0
         if fly:IsShown() then self:LayoutFlyout() end
     end)
+    fly.search:SetPoint("TOPLEFT", 12, -36)
+    fly.weaponChips = {}
+    for _, choice in ipairs({ { slot = "PAIR", label = "One-hand + off-hand" },
+        { slot = "TWOHAND", label = "Two-hand weapon" } }) do
+        local chip = Widgets.CreateChip(fly, L(choice.label), nil, 24)
+        chip.listSlot = choice.slot
+        chip:SetScript("OnClick", function(c)
+            Util.PlaySound("U_CHAT_SCROLL_BUTTON")
+            fly.weaponMode, fly.offset = c.listSlot, 0
+            self:ShowFlyout(fly.owner)
+        end)
+        fly.weaponChips[#fly.weaponChips + 1] = chip
+    end
     fly.search:SetPoint("TOPLEFT", 12, -36)
     -- the armor kinds: all, or one (Page:LayoutFlyout)
     fly.kindChips = {}
@@ -654,13 +659,37 @@ function Page:CreateNone(fly)
 end
 
 -- The slot's list beside it (Page:LayoutFlyout); choices are kept in the Gear Planner and never update the Best in Slot list.
+-- LayoutFlyout calls this while constructing Gear Planner rows; declare it first so Lua captures the local helper.
+local PlannerGain
+
 function Page:ShowFlyout(slotFrame)
     local spec = self:GetViewSpec()
     if not spec then return end
     local fly = self.flyout
-    fly.entries = UI.Sim.SlotItems(spec, slotFrame.slot, nil, LJ.db.sim.higher)
+    local isWeapon = slotFrame.slot == "MAINHAND" or slotFrame.slot == "OFFHAND"
+    local ranking = self.ranking or BiS.Ranking(spec)
+    if isWeapon then
+        if fly.weaponMode ~= "PAIR" and fly.weaponMode ~= "TWOHAND" then
+            local selectedMode = BiS.ResolveDataSlot(spec, slotFrame.slot, ranking)
+            fly.weaponMode = selectedMode == "TWOHAND" and "TWOHAND" or "PAIR"
+        end
+    else
+        fly.weaponMode = nil
+    end
+    local listSlot = fly.weaponMode == "TWOHAND" and "TWOHAND" or slotFrame.slot
+    fly.entries = UI.Sim.SlotItems(spec, listSlot, nil, LJ.db.sim.higher)
+    if listSlot == "TWOHAND" or listSlot == "MAINHAND" or listSlot == "OFFHAND" then
+        local kept = {}
+        for _, entry in ipairs(fly.entries) do
+            if BiS.IsTwoHand(entry.id) == (listSlot == "TWOHAND") then
+                kept[#kept + 1] = entry
+            end
+        end
+        fly.entries = kept
+    end
     if self.view == "gearPlanner" then
-        local selected = LJ.cdb.gearPlanner[slotFrame.slot]
+        local selectedSlot = listSlot == "TWOHAND" and "MAINHAND" or slotFrame.slot
+        local selected = LJ.cdb.gearPlanner[selectedSlot]
         if selected then
             local found = false
             for _, entry in ipairs(fly.entries) do
@@ -685,10 +714,32 @@ function Page:LayoutFlyout()
     local slotFrame = fly.owner
     local spec = self:GetViewSpec()
     local slot = slotFrame.slot
-    local dataSlot = ResolveDataSlot(spec, slot)
-    fly.title:SetText(F("%s · %d items", L(dataSlot == "TWOHAND" and "Two-hand weapon" or slotFrame.label), #fly.entries))
+    local listSlot = fly.weaponMode == "TWOHAND" and "TWOHAND" or slot
+    fly.title:SetText(F("%s · %d items", L(listSlot == "TWOHAND" and "Two-hand weapon"
+        or listSlot == "MAINHAND" and "Main Hand" or listSlot == "OFFHAND" and "Off Hand" or slotFrame.label), #fly.entries))
     for _, r in ipairs(fly.rows) do r:Hide() end
     local y = -70
+    local weaponToggle = fly.weaponMode ~= nil and (slot == "MAINHAND" or slot == "OFFHAND")
+    for _, chip in ipairs(fly.weaponChips) do
+        chip:SetShown(weaponToggle)
+        if weaponToggle then
+            chip:SetActive(chip.listSlot == (fly.weaponMode == "TWOHAND" and "TWOHAND" or "PAIR"))
+            chip:ClearAllPoints()
+        end
+    end
+    if weaponToggle then
+        local x = 12
+        for _, chip in ipairs(fly.weaponChips) do
+            chip:SetPoint("TOPLEFT", x, -36)
+            x = x + chip:GetWidth() + 6
+        end
+        fly.search:ClearAllPoints()
+        fly.search:SetPoint("TOPLEFT", 12, -65)
+        y = -99
+    else
+        fly.search:ClearAllPoints()
+        fly.search:SetPoint("TOPLEFT", 12, -36)
+    end
     local kinds = ARMOR_SLOTS[slot] and ClassKinds()
     if not kinds or not tContains(kinds, fly.kind) then fly.kind = "ALL" end
     local counts, entries, ids = { ALL = #fly.entries }, {}, {}
@@ -753,9 +804,14 @@ function Page:LayoutFlyout()
         row.tag:SetText(entry.tag or "")
         Widgets.SetTextColor(row.tag, entry.higher and C.warn or C.text3)
         local value, color
-        if self.view ~= "gearPlanner" then value, color = UI.Sim.ItemNumber(spec, slot, entry.id) end
+        if self.view == "gearPlanner" then
+            value, color = PlannerGain(spec, slot, entry.id)
+        else
+            value, color = UI.Sim.ItemNumber(spec, listSlot, entry.id,
+                weaponToggle and listSlot or nil)
+        end
         row.value:SetText(value or "")
-        if value then
+        if value and value ~= "" then
             Widgets.SetTextColor(row.value, color)
             numbers = true
         end
@@ -763,7 +819,13 @@ function Page:LayoutFlyout()
         local right = wide > 0 and (8 + wide + 8) or 8
         row.name:SetPoint("TOPRIGHT", -right, -3)
         row.src:SetPoint("BOTTOMRIGHT", -right, 3)
-        row.selected = entry.id == slotFrame.itemID
+        local selectedID = slotFrame.itemID
+        if self.view == "gearPlanner" then
+            selectedID = LJ.cdb.gearPlanner[listSlot == "TWOHAND" and "MAINHAND" or slot]
+        end
+        row.selected = entry.id == selectedID
+            and (listSlot == "TWOHAND" and BiS.IsTwoHand(entry.id)
+                or (listSlot == "MAINHAND" or listSlot == "OFFHAND") and not BiS.IsTwoHand(entry.id))
         FlyRowVisual(row)
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", 10, y)
@@ -781,7 +843,8 @@ function Page:LayoutFlyout()
         fly.more:SetPoint("RIGHT", fly, "TOPRIGHT", -14, y - 17)
     end
     y = y - 34
-    local note = UI.Sim.NumbersNote(spec, numbers)
+    local note = self.view == "gearPlanner" and numbers
+        and L("%: the upgrade by your stat weights.") or UI.Sim.NumbersNote(spec, numbers)
     fly.note:SetShown(note ~= nil)
     if note then
         fly.note:SetText(note)
@@ -835,17 +898,21 @@ end
 -- only the selected item; choosing while already in the Gear Planner changes only that planner slot.
 function Page:PickItem(slot, id)
     self.flyout:Hide()
-    if id == self.slots[slot].itemID then return end
     if self.view ~= "gearPlanner" then
         assert(id, "None outside an own set")
         self.view = "gearPlanner"
+    elseif id == self.slots[slot].itemID then
+        return
     end
     local picks = LJ.cdb.gearPlanner
-    picks[slot] = id
-    if slot == "MAINHAND" and BiS.IsTwoHand(id) then
+    if (slot == "MAINHAND" or slot == "OFFHAND") and BiS.IsTwoHand(id) then
+        picks.MAINHAND = id
         picks.OFFHAND = nil
     elseif slot == "OFFHAND" and BiS.IsTwoHand(picks.MAINHAND) then
         picks.MAINHAND = nil
+        picks.OFFHAND = id
+    else
+        picks[slot] = id
     end
     self:Refresh()
 end
@@ -886,6 +953,22 @@ end
 
 -- A share by the stat weights as the sheet shows it: "+4.1%".
 local function Pct(pct) return string.format("%+.1f%%", pct) end
+
+-- A planned piece's score change against the currently worn item or weapon setup.
+PlannerGain = function(spec, slot, itemID)
+    local compareSlot = slot
+    if (slot == "MAINHAND" or slot == "OFFHAND") and BiS.IsTwoHand(itemID) then
+        compareSlot = "TWOHAND"
+    end
+    local pct
+    if compareSlot == "MAINHAND" or compareSlot == "OFFHAND" or compareSlot == "TWOHAND" then
+        pct = LJ.ItemCheck.SlotShareForSlot(spec, compareSlot, itemID)
+    else
+        pct = LJ.ItemCheck.SlotShare(spec, slot, itemID)
+    end
+    if not pct or math.abs(pct) < 0.05 then return "", C.text3 end
+    return LJ.ItemCheck.FormatPercent(pct), pct > 0 and C.okText or C.redText
+end
 
 -- A text in the color of its number: green when it adds, red when it takes away.
 local function InColor(text, v)
@@ -934,8 +1017,20 @@ function Page:Refresh()
 
     -- header
     local header = self.header
+    local weaponText = BiS.WeaponText(spec, ranking)
+    if view == "worn" then
+        local wornMain, wornOff = WornOf("MAINHAND"), WornOf("OFFHAND")
+        if BiS.IsTwoHand(wornMain) then
+            weaponText = L("Two-hand weapon")
+        elseif wornOff and Player:CanDualWield(spec.class, level)
+            and select(6, C_Item.GetItemInfoInstant(wornOff)) == 2 then
+            weaponText = L("Dual wield")
+        else
+            weaponText = L("One-hand + off-hand")
+        end
+    end
     header.title:SetText(Theme.Case(F("%s %s", L(spec.name), Util.ClassName(class))))
-    header.sub:SetText(F("Level %d", level) .. " · " .. BiS.WeaponText(spec) .. SimState(spec))
+    header.sub:SetText(F("Level %d", level) .. " · " .. weaponText .. SimState(spec))
     self:RefreshSimButton(false)
     self.bisButton:SetShown(ranks)
     if ranks then self:RefreshBiSButton(spec) end
@@ -956,31 +1051,17 @@ function Page:Refresh()
         frame.itemID = itemID
         frame.icon:SetItem(itemID)
         frame.wornBest, frame.why = false, nil
-        local gain = ""
-        -- the sim's best pick of the slot (Sim/SimBiS.lua); what is worn shows what it adds over it (Percent: the
-        -- list's item by the stat weights)
-        local best = rec and rec.best[slot]
-        local bestGain
-        if view == "worn" then
-            if shares then
-                local listID = ListOf(slot)
-                local pct = listID and listID ~= itemID and LJ.ItemCheck.SlotShare(spec, slot, listID)
-                if pct and pct >= 0.05 then bestGain = F("%s with Best in Slot", Pct(pct)) end
-            elseif best and best.id ~= itemID then
-                bestGain = F("%s DPS with Best in Slot", string.format("+%.1f", best.delta))
-            end
-            bestGain = bestGain and (Theme.GlyphString("upgrade", 11, C.okText) .. " " .. bestGain)
-        end
+        local gain, gainColor = "", C.okText
+        -- the sim's best pick of the slot (Sim/SimBiS.lua)
         if itemID then
             -- (what is worn: every item is owned, no marks)
             frame.icon:SetOwned(Items.IsOwned(itemID) and view ~= "worn")
             frame.name:SetText(Theme.ItemName(itemID))
-            -- what is worn: what the slot's best adds over it; else the share the item adds (Percent), what is worn is
-            -- best (no pick of the sim beats it) or the damage the item adds
+            -- Show per-item comparisons for ranked lists, not in the What I wear view.
             if view == "gearPlanner" then
+                gain, gainColor = PlannerGain(spec, slot, itemID)
+            elseif view == "worn" then
                 gain = ""
-            elseif bestGain then
-                gain = bestGain
             elseif shares then
                 local pct = LJ.ItemCheck.SlotShare(spec, slot, itemID)
                 if pct and pct >= 0.05 then gain = Pct(pct) end
@@ -996,7 +1077,7 @@ function Page:Refresh()
             -- the slot's own empty picture, its name in grey; the tooltip says why it is empty
             frame.icon.icon:SetTexture(emptyIcon)
             frame.name:SetText(Theme.ColorText(frame.labelText, C.text4))
-            gain = bestGain or ""
+            gain = ""
             if view == "gearPlanner" then
                 frame.why = L("Click to choose an item for your Gear Planner.")
             elseif view == "worn" then
@@ -1008,19 +1089,12 @@ function Page:Refresh()
             end
         end
         frame.gain:SetText(gain)
+        Widgets.SetTextColor(frame.gain, gainColor)
         frame.gain:SetShown(gain ~= "")
         SlotVisual(frame)
     end
     self:LayoutSlots()
-    -- the Best in Slot list's total gain compared with what is worn
-    local listGain
-    if shares then
-        local pct = LJ.ItemCheck.SetShare(spec, ListOf)
-        listGain = pct and Pct(pct)
-    elseif ranks then
-        listGain = rec and not LJ.SimBiS.IsOutdated(rec) and F("%s DPS", string.format("%+.1f", rec.gain)) or nil
-    end
-    self:LayoutViews(view, listGain)
+    self:LayoutViews(view)
     self:DressModel()
 
     if self.flyout:IsShown() and self.flyout.owner then

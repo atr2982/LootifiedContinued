@@ -13307,7 +13307,7 @@ local c = {
         [18312] = "Energized Chestplate|3|59|54|1|0|Intellect=12,SpellPowerAll=15,Stamina=20,Strength=13,Armor=617",
         [18313] = "Helm of Awareness|3|58|53|1|0|Armor=493,Stamina=17,DodgeRating=24,HasUnparsedEquip=1",
         [18314] = "Ring of Demonic Guile|3|59|54|1|0|Intellect=10,MP5=4,HitRating=10,HasUnparsedEquip=1",
-        [18315] = "Ring of Demonic Potency|3|59|54|1|0|Stamina=10,Defense=7,HasUnparsedEquip=1",
+        [18315] = "Ring of Demonic Potency|3|59|54|1|0|Stamina=10,Defense=7,HP5=12,HasUnparsedEquip=1",
         [18316] = "Obsidian Bauble|3|58|53|1|0|Intellect=9,HasUnparsedEquip=1,CritRating=7,SpellPowerAll=15",
         [18317] = "Tempest Talisman|3|58|53|1|0|Intellect=6,SpellDamage=2,HasUnparsedEquip=1,CritRating=14,Healing=7,Spirit=6",
         [18318] = "Merciful Greaves|3|59|54|1|0|Intellect=14,SpellDamage=7,HasUnparsedEquip=1,Stamina=14,Healing=20,Armor=240",

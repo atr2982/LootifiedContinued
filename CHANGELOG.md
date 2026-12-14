@@ -1,3 +1,12 @@
+## 1.2.0.51 — 2026-12-14
+
+- Compare complete two-hand and one-hand/off-hand weapon setups for Best in Slot; add a weapon-type switch and one-to-one comparisons in weapon pickers.
+- Show positive and negative stat-weighted comparisons in Gear Planner, restore slot item picking, and remove the confusing overall percentage between What I wear and Best in Slot.
+- Improve Forever item-stat parsing for passive health/mana regeneration, ranged attack power, and block value; include Ring of Demonic Potency's health regeneration in comparisons.
+- Enforce verified class restrictions for additional Forever items in Best in Slot.
+- Correct Shards of the Felvine to Dire Maul: East and Elven Legends to Dire Maul: North.
+- Detect Dire Maul wings for Journal auto-open and Dungeon Info tracking, and keep unresolved shared-wing instances from opening an unrelated dungeon page.
+
 ## 1.2.0.50 — 2026-12-13
 
 - Audit dungeon quest-start locations and add descriptive in-instance directions for quest givers and objects across multiple dungeons; keep curated directions visible when client data only provides the NPC name.

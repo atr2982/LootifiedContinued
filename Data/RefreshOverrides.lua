@@ -100,12 +100,28 @@ if input and input.web then
     LJ.DATA_SOURCES = "Forever client collection; reviewed Wowhead and Bind on Forever records"
 end
 
+-- Forever item pages identify these class-restricted items, but the client collection
+-- omitted their class masks. Keep them out of Best in Slot candidates for classes that
+-- cannot equip them (Warlock=256, Priest=16, Priest+Mage+Warlock=400).
+LJ.Data.ItemClasses = LJ.Data.ItemClasses or {}
+LJ.Data.ItemClasses[18354] = 256
+LJ.Data.ItemClasses[20534] = 256 -- Abyss Shard (Warlock)
+LJ.Data.ItemClasses[19990] = 16 -- Blessed Prayer Beads (Priest)
+LJ.Data.ItemClasses[22351] = 400 -- Desecrated Robe (Priest, Mage, Warlock)
+
 -- Curated quest corrections verified against Forever build 1.60.1.70938 and
 -- current Forever dungeon quest guides. ForeverDB labels some faction-variant
 -- quests BOTH, so restore their distinct faction before the Journal filters run.
 local newInstanceQuestFixes = {
     -- Internal quest-giver locations checked against current Forever guides.
     [4867] = { start = { kind = "npc", id = 10799, name = "Warosh", zone = "inside Lower Blackrock Spire — near the entrance to Hordemar City" } }, -- Urok Doomhowl
+    -- Shards of the Felvine is the Dire Maul: East endpoint of the Moonglade chain.
+    [5527] = {
+        next = { 5526 },
+        start = { kind = "npc", name = "Rabine Saturna", zone = "Moonglade", map = 1450, x = 51.6, y = 44.8 },
+        finish = { kind = "npc", name = "Rabine Saturna", zone = "Moonglade", map = 1450, x = 51.6, y = 44.8 },
+    }, -- A Reliquary of Purity -> Shards of the Felvine; Rabine 51.6,44.8 verified 2026-12-13 on Wowhead Forever and Questing.wiki.
+    [5526] = { pre = { 5527 } },
     -- Class-quest gates and endpoint chains checked against the current
     -- Forever dungeon quest index and the individual Forever quest series.
     [1653] = { races = 5, classes = { "PALADIN" }, next = { 1654 } }, -- Test of Righteousness chain start
@@ -557,6 +573,11 @@ local dungeonStartLocations = {
 for id, start in pairs(dungeonStartLocations) do
     local q = LJ.Data.Quests and LJ.Data.Quests[id]
     if q then q.start = start end
+end
+
+-- Shards of the Felvine (5526) is completed in Dire Maul: East at Alzzin.
+if LJ.Data.Quests and LJ.Data.Quests[5526] then
+    LJ.Data.Quests[5526].inst = { "DME" }
 end
 
 -- Rocknot's Ale (4295) is an interactive trigger, not a player quest. Keep it
