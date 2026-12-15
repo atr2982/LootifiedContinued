@@ -905,8 +905,13 @@ function Page:SelectQuest(qid, step)
         self:SetTab("quests")
         return
     end
+    -- A chain step can also be one of this instance's list rows. Keep the left
+    -- selection in sync with the detail pane and reveal its status group.
+    if step and self.questRowY and self.questRowY[qid] then self.questRow = qid end
     self:RefreshLeft()
     self:RefreshQuestDetail()
+    local y = self.questRowY and self.questRowY[qid]
+    if y then self.left:Reveal(y, 60) end
     self.right:ScrollToTop()
 end
 

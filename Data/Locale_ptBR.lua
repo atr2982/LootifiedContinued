@@ -13936,6 +13936,9 @@ LJ.Locales.ptBR = function()
             ["Tsunaman, Sun Rock Retreat, Stonetalon Mountains"] = "Tsunomem, Retiro Rocha do Sol, Cordilheira das Torres de Pedra",
             ["Varimathras, Royal Quarter, Undercity"] = "Varimatras, bairro real, Cidade Baixa",
             ["Wilder Thistlenettle, Dwarven District (Stormwind)"] = "Wilder Urtigão, distrito dos anões (Ventobravo)",
+            -- LANGUAGE REVIEW REQUIRED: Forever-specific quest location wording for quest 98830.
+            ["Prince Tortheldrin's corpse, inside the Athenaeum in Dire Maul: West; loot Tortheldrin's Broken Glaive from the corpse"] = "Cadáver do príncipe Tortheldrin, dentro do Ateneu de Gládio Selvagem: Oeste; saqueie a Glaive Quebrada de Tortheldrin do cadáver",
+            ["Shen'dralar Ancient, inside Dire Maul: West — upper corridor leading toward Illyanna Ravenoak"] = "Ancião Shen'dralar, dentro de Gládio Selvagem: Oeste — corredor superior que leva a Illyanna Ravenoak",
         },
         bisSrc = {
             ["Abyssal Council (Silithus)"] = "Abyssal Council (Silithus)",
@@ -14238,7 +14241,7 @@ LJ.Locales.ptBR = function()
             [18423] = "Começa com o item: Cabeça da Onyxia, dropa de: Onyxia",
             [18513] = "Começa com o item: Lâmina Élfica Lisa e Cega",
             [18703] = "Começa com o item: Folha Antiga Petrificada",
-            [18987] = "Começa com o item: Comando do Mão Negra, dropa de: Intendente do Escudo Marcado",
+            [18987] = "Começa com o item Comando do Mão Negra, que cai do Intendente do Escudo Marcado nas Estepes Ardentes, em 35,0, 27,9, bem do lado de fora da entrada do Pináculo da Rocha Negra Superior; mate-o para obter a carta.", -- language-review
             [21514] = "Começa com o item: Instruções de Logística XI",
             [251522] = "Começa com o item: Carta Manchada de Sangue",
             [268540] = "Começa com o item: Insígnia Ensanguentada",
@@ -14513,6 +14516,7 @@ LJ.Locales.ptBR = function()
             ["inside Lower Blackrock Spire — patrols near the beginning"] = "inside Lower Blackrock Spire — patrols near the beginning", -- language-review
             ["inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk"] = "inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk", -- language-review
             ["inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand"] = "inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand", -- language-review
+            ["inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner"] = "inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner", -- language-review
             ["inside Stratholme: Service Gate — circle in Baron Rivendare's chamber"] = "inside Stratholme: Service Gate — circle in Baron Rivendare's chamber", -- language-review
             ["inside Stratholme: Service Gate — chapel near the Undead-side entrance"] = "inside Stratholme: Service Gate — chapel near the Undead-side entrance", -- language-review
             ["inside Alcaz Prison — at the end, after the final boss"] = "inside Alcaz Prison — at the end, after the final boss", -- language-review
@@ -14543,6 +14547,7 @@ LJ.Locales.ptBR = function()
             ["Westfall"] = "Cerro Oeste",
             ["Wetlands"] = "Pantanal",
             ["inside Lower Blackrock Spire — near the entrance to Hordemar City"] = "dentro da Agulha Rocha Negra Inferior — perto da entrada da Cidade de Hordemar", -- language-review
+            ["inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left"] = "inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left", -- language-review
             ["inside Alcaz Prison — in the room behind Katerina the Cleaner"] = "dentro da Prisão de Alcaz — na sala atrás de Katerina the Cleaner", -- language-review
         },
         zoneId = {

@@ -14454,6 +14454,9 @@ LJ.Locales.ruRU = function()
             ["Tsunaman, Sun Rock Retreat, Stonetalon Mountains"] = "Цунаман, Приют у Солнечного Камня, Когтистые горы",
             ["Varimathras, Royal Quarter, Undercity"] = "Вариматрас, королевский квартал, Подгород",
             ["Wilder Thistlenettle, Dwarven District (Stormwind)"] = "Чертополохх Дикий, квартал дворфов (Штормград)",
+            -- LANGUAGE REVIEW REQUIRED: Forever-specific quest location wording for quest 98830.
+            ["Prince Tortheldrin's corpse, inside the Athenaeum in Dire Maul: West; loot Tortheldrin's Broken Glaive from the corpse"] = "Труп принца Тор'телдрина, в Атенеуме Западного крыла Забытого Города; заберите сломанный клинок Тор'телдрина с трупа",
+            ["Shen'dralar Ancient, inside Dire Maul: West — upper corridor leading toward Illyanna Ravenoak"] = "Древний из клана Шен'дралар, в верхнем коридоре Западного крыла Забытого Города, ведущем к Иллианне Вороньей Дубраве",
         },
         bisSrc = {
             ["Abyssal Council (Silithus)"] = "Abyssal Council (Силитус)",
@@ -14762,7 +14765,7 @@ LJ.Locales.ruRU = function()
             [18423] = "Начинается с предмета: Голова Ониксии, выпадает из: Ониксия",
             [18513] = "Начинается с предмета: Тупой плоский эльфийский клинок",
             [18703] = "Начинается с предмета: Древний окаменелый древесный лист",
-            [18987] = "Начинается с предмета: Распоряжения Ренда Чернорука, выпадает из: Интендант из легиона Изрубленного Щита",
+            [18987] = "Начинается с предмета «Приказ Чернорука», который выпадает из интенданта легиона Изрубленного Щита в Пылающих степях, координаты 35,0, 27,9, прямо у входа в Верхнюю часть Пика Черной горы. Убейте его, чтобы получить письмо.", -- language-review
             [21514] = "Начинается с предмета: Краткий обзор задач перевозок XI",
             [251522] = "Начинается с предмета: Запятнанное кровью письмо",
             [268540] = "Начинается с предмета: Окровавленный знак отличия",
@@ -15050,6 +15053,7 @@ LJ.Locales.ruRU = function()
             ["inside Lower Blackrock Spire — patrols near the beginning"] = "inside Lower Blackrock Spire — patrols near the beginning", -- language-review
             ["inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk"] = "inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk", -- language-review
             ["inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand"] = "inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand", -- language-review
+            ["inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner"] = "inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner", -- language-review
             ["inside Stratholme: Service Gate — circle in Baron Rivendare's chamber"] = "inside Stratholme: Service Gate — circle in Baron Rivendare's chamber", -- language-review
             ["inside Stratholme: Service Gate — chapel near the Undead-side entrance"] = "inside Stratholme: Service Gate — chapel near the Undead-side entrance", -- language-review
             ["inside Alcaz Prison — at the end, after the final boss"] = "inside Alcaz Prison — at the end, after the final boss", -- language-review
@@ -15086,6 +15090,7 @@ LJ.Locales.ruRU = function()
             ["Westfall"] = "Западный Край",
             ["Wetlands"] = "Болотина",
             ["inside Lower Blackrock Spire — near the entrance to Hordemar City"] = "внутри Нижнего Шпиля Черной горы — у входа в город Хордемар", -- language-review
+            ["inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left"] = "inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left", -- language-review
             ["inside Alcaz Prison — in the room behind Katerina the Cleaner"] = "внутри тюрьмы Альказ — в комнате за Катериной Чистильщицей", -- language-review
         },
         zoneId = {

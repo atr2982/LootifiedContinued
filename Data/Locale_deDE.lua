@@ -16164,6 +16164,9 @@ LJ.Locales.deDE = function()
             ["Tsunaman, Sun Rock Retreat, Stonetalon Mountains"] = "Tsunaman, in Sonnenfels, Steinkrallengebirge",
             ["Varimathras, Royal Quarter, Undercity"] = "Varimathras, im Königsviertel, Undercity",
             ["Wilder Thistlenettle, Dwarven District (Stormwind)"] = "Wilder Thistlenettle, im Zwergendistrikt (Stormwind)",
+            -- LANGUAGE REVIEW REQUIRED: Forever-specific quest location wording for quest 98830.
+            ["Prince Tortheldrin's corpse, inside the Athenaeum in Dire Maul: West; loot Tortheldrin's Broken Glaive from the corpse"] = "Leiche von Prinz Tortheldrin, in der Bibliothek Athenaeum in Dire Maul: West; plündere Tortheldrins zerbrochene Gleve von der Leiche",
+            ["Shen'dralar Ancient, inside Dire Maul: West — upper corridor leading toward Illyanna Ravenoak"] = "Shen'dralar-Uralte, im oberen Korridor von Dire Maul: West in Richtung Illyanna Ravenoak",
         },
         bisSrc = {
             ["Abyssal Council (Silithus)"] = "Abyssischer Rat (Silithus)",
@@ -16282,7 +16285,7 @@ LJ.Locales.deDE = function()
             [18423] = "Startet mit: Onyxias Kopf, droppt bei Onyxia",
             [18513] = "Startet mit: Eine stumpfe und glanzlose Elfenklinge",
             [18703] = "Startet mit: Uraltes versteinertes Blatt",
-            [18987] = "Startet mit: Blackhands Befehl, droppt bei Rüstmeister der Schmetterschilde",
+            [18987] = "Startet mit Blackhands Befehl, den der Rüstmeister der Schmetterschilde in den Brennenden Steppen bei 35,0, 27,9 direkt vor dem Eingang zur oberen Blackrockspitze fallen lässt; tötet ihn, um den Brief zu erhalten.", -- language-review
             [21514] = "Startet mit: Logistikeinsatz XI",
             [251522] = "Startet mit: Blutbefleckter Brief",
             [268540] = "Startet mit: Blutverschmiertes Insigne",
@@ -16556,6 +16559,7 @@ LJ.Locales.deDE = function()
             ["inside Lower Blackrock Spire — patrols near the beginning"] = "inside Lower Blackrock Spire — patrols near the beginning", -- language-review
             ["inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk"] = "inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk", -- language-review
             ["inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand"] = "inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand", -- language-review
+            ["inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner"] = "inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner", -- language-review
             ["inside Stratholme: Service Gate — circle in Baron Rivendare's chamber"] = "inside Stratholme: Service Gate — circle in Baron Rivendare's chamber", -- language-review
             ["inside Stratholme: Service Gate — chapel near the Undead-side entrance"] = "inside Stratholme: Service Gate — chapel near the Undead-side entrance", -- language-review
             ["inside Alcaz Prison — at the end, after the final boss"] = "inside Alcaz Prison — at the end, after the final boss", -- language-review
@@ -16582,6 +16586,7 @@ LJ.Locales.deDE = function()
             ["Western Plaguelands"] = "Westliche Pestländer",
             ["Wetlands"] = "Sumpfland",
             ["inside Lower Blackrock Spire — near the entrance to Hordemar City"] = "in der unteren Blackrockspitze — nahe dem Eingang zur Stadt Hordemar", -- language-review
+            ["inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left"] = "inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left", -- language-review
             ["inside Alcaz Prison — in the room behind Katerina the Cleaner"] = "im Gefängnis von Alcaz — im Raum hinter Katerina the Cleaner", -- language-review
         },
         zoneId = {

@@ -14409,6 +14409,9 @@ LJ.Locales.koKR = function()
             ["Tsunaman, Sun Rock Retreat, Stonetalon Mountains"] = "츄나만, 해바위 야영지, 돌발톱 산맥",
             ["Varimathras, Royal Quarter, Undercity"] = "바리마트라스, 왕실 지구, 언더시티",
             ["Wilder Thistlenettle, Dwarven District (Stormwind)"] = "빌더 시슬네틀, 드워프 지구 (스톰윈드)",
+            -- LANGUAGE REVIEW REQUIRED: Forever-specific quest location wording for quest 98830.
+            ["Prince Tortheldrin's corpse, inside the Athenaeum in Dire Maul: West; loot Tortheldrin's Broken Glaive from the corpse"] = "토르텔드린 왕자의 시체, 혈투의 전장 서쪽의 아테나움 내부; 시체에서 토르텔드린의 부러진 글레이브 획득",
+            ["Shen'dralar Ancient, inside Dire Maul: West — upper corridor leading toward Illyanna Ravenoak"] = "셴드랄라 고대인, 혈투의 전장 서쪽 내부 — 일리안나 레이븐오크로 이어지는 위쪽 복도",
         },
         bisSrc = {
             ["Abyssal Council (Silithus)"] = "Abyssal Council (실리더스)",
@@ -14717,7 +14720,7 @@ LJ.Locales.koKR = function()
             [18423] = "시작 아이템: 오닉시아의 머리, 드롭: 오닉시아",
             [18513] = "시작 아이템: 납작하고 무딘 엘프 검",
             [18703] = "시작 아이템: 단단한 고대의 잎사귀",
-            [18987] = "시작 아이템: 블랙핸드의 명령서, 드롭: 방패부대 병참장교",
+            [18987] = "시작 아이템: 블랙핸드의 명령서. 불타는 평원 35.0, 27.9, 상층 검은바위 첨탑 입구 바로 밖의 방패부대 병참장교를 처치하면 획득할 수 있습니다.", -- language-review
             [21514] = "시작 아이템: 병참 임무 지령 XI",
             [251522] = "시작 아이템: 피로 얼룩진 편지",
             [268540] = "시작 아이템: 피투성이 휘장",
@@ -15005,6 +15008,7 @@ LJ.Locales.koKR = function()
             ["inside Lower Blackrock Spire — patrols near the beginning"] = "inside Lower Blackrock Spire — patrols near the beginning", -- language-review
             ["inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk"] = "inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk", -- language-review
             ["inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand"] = "inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand", -- language-review
+            ["inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner"] = "inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner", -- language-review
             ["inside Stratholme: Service Gate — circle in Baron Rivendare's chamber"] = "inside Stratholme: Service Gate — circle in Baron Rivendare's chamber", -- language-review
             ["inside Stratholme: Service Gate — chapel near the Undead-side entrance"] = "inside Stratholme: Service Gate — chapel near the Undead-side entrance", -- language-review
             ["inside Alcaz Prison — at the end, after the final boss"] = "inside Alcaz Prison — at the end, after the final boss", -- language-review
@@ -15041,6 +15045,7 @@ LJ.Locales.koKR = function()
             ["Westfall"] = "서부 몰락지대",
             ["Wetlands"] = "저습지",
             ["inside Lower Blackrock Spire — near the entrance to Hordemar City"] = "하층 검은바위 첨탑 내부 — 호르데마르 도시 입구 근처", -- language-review
+            ["inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left"] = "inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left", -- language-review
             ["inside Alcaz Prison — in the room behind Katerina the Cleaner"] = "알카즈 감옥 내부 — 청소부 카테리나 뒤쪽 방", -- language-review
         },
         zoneId = {

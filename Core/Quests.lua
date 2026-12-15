@@ -415,9 +415,11 @@ function Quests.GetStatus(q)
     -- yet. Show the level gate first; prerequisite status becomes relevant once
     -- the character can accept the quest.
     if (Player.level or 1) < minLevel then return Quests.LOW_LEVEL, minLevel end
+    -- Profession requirements are a hard eligibility gate, not a missing quest
+    -- prerequisite. Keep non-profession characters out of the locked-chain list.
+    if not Quests.HasProfession(q) then return Quests.OTHER, "PROFESSION" end
     local missing, groups = Quests.GetMissingPrerequisites(q)
     if #missing + #groups > 0 then return Quests.LOCKED, #missing + #groups end
-    if not Quests.HasProfession(q) then return Quests.OTHER, "PROFESSION" end
     return Quests.AVAILABLE
 end
 
@@ -579,8 +581,7 @@ local function Earlier(q, out, depth)
 end
 
 -- faction filter: "MINE" (quests this character can take), "ALLIANCE", "HORDE", "ALL"
--- chainsOnce: one quest per chain, its last one in the list (the dungeon quest with the reward): a quest that comes
--- before another quest of the list is left out, done or not. Its steps are in that quest's chain.
+-- chainsOnce: show each chain's dungeon endpoint, plus earlier steps that are currently in the quest log.
 function Quests.ForInstance(instKey, filter, chainsOnce)
     local list = Quests.ListForInstance(instKey, filter)
     if not chainsOnce then return list end
@@ -613,7 +614,9 @@ function Quests.ForInstance(instKey, filter, chainsOnce)
     end
     local shown = {}
     for _, q in ipairs(list) do
-        if not before[q.id] then
+        local status = Quests.GetStatus(q)
+        local inLog = status == Quests.ACTIVE or status == Quests.READY
+        if q.instanceRow or inLog or not before[q.id] then
             shown[#shown + 1] = q
         end
     end
@@ -634,7 +637,9 @@ local function ChainOpen(q)
     return false
 end
 
--- Every quest of the instance that passes the faction filter (finished ones too).
+-- Every quest of the instance that passes the faction filter and the current
+-- character's profession requirements. Keep quests already in the log or
+-- completed visible even if the character later loses the required profession.
 function Quests.ListForInstance(instKey, filter)
     local list = {}
     local ids = LJ.Data.InstanceQuests and LJ.Data.InstanceQuests[instKey]
@@ -653,14 +658,15 @@ function Quests.ListForInstance(instKey, filter)
             else
                 ok = true
             end
-            if ok then list[#list + 1] = q end
+            local professionOK = Quests.HasProfession(q) or LogState(q.id) or IsFlaggedCompleted(q.id)
+            if ok and professionOK then list[#list + 1] = q end
         end
     end
     return list
 end
 
 -- Counts for an instance: quests this character can take, and how many of them can be worked on now. Counted like the
--- Quests tab lists them (one per chain; a chain whose earlier quest can be taken counts as open). Kept until the
+-- Quests tab lists them (each endpoint plus any logged earlier steps; a chain whose earlier quest can be taken counts as open). Kept until the
 -- quest states change (Quests.InvalidateCache: the quest log, the level, the window closed).
 function Quests.CountForInstance(instKey, includeUnavailable)
     local cacheKey = includeUnavailable and (instKey .. ":all") or instKey

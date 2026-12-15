@@ -13800,6 +13800,9 @@ LJ.Locales.frFR = function()
             ["Tsunaman, Sun Rock Retreat, Stonetalon Mountains"] = "Tsunaman, Retraite de Roche-Soleil, Les Serres-Rocheuses",
             ["Varimathras, Royal Quarter, Undercity"] = "Varimathras, quartier royal, Fossoyeuse",
             ["Wilder Thistlenettle, Dwarven District (Stormwind)"] = "Wilder Crispechardon, quartier des Nains (Hurlevent)",
+            -- LANGUAGE REVIEW REQUIRED: Forever-specific quest location wording for quest 98830.
+            ["Prince Tortheldrin's corpse, inside the Athenaeum in Dire Maul: West; loot Tortheldrin's Broken Glaive from the corpse"] = "Cadavre du prince Tortheldrin, dans l'Athenaeum de Dire Maul : Ouest ; récupérez la Glaive brisée de Tortheldrin sur son cadavre",
+            ["Shen'dralar Ancient, inside Dire Maul: West — upper corridor leading toward Illyanna Ravenoak"] = "Ancien Shen'dralar, dans Dire Maul : Ouest — couloir supérieur menant vers Illyanna Ravenoak",
         },
         bisSrc = {
             ["Abyssal Council (Silithus)"] = "Abyssal Council (Silithus)",
@@ -14088,7 +14091,7 @@ LJ.Locales.frFR = function()
             [18423] = "Débute par l’objet : Tête d'Onyxia, lâché par : Onyxia",
             [18513] = "Débute par l’objet : Une lame elfique inachevée",
             [18703] = "Débute par l’objet : Feuille ancienne pétrifiée",
-            [18987] = "Débute par l’objet : Instructions de Blackhand, lâché par : Intendant du Bouclier balafré",
+            [18987] = "Commence avec Instructions de Blackhand, lâchées par l'Intendant du Bouclier balafré dans les Steppes ardentes, en 35,0, 27,9, juste devant l'entrée du Pic Rochenoire supérieur ; tuez-le pour obtenir la lettre.", -- language-review
             [21514] = "Débute par l’objet : Briefing logistique XI",
             [251522] = "Débute par l’objet : Lettre tachée de sang",
             [268540] = "Débute par l’objet : Insigne ensanglanté",
@@ -14344,6 +14347,7 @@ LJ.Locales.frFR = function()
             ["inside Lower Blackrock Spire — patrols near the beginning"] = "inside Lower Blackrock Spire — patrols near the beginning", -- language-review
             ["inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk"] = "inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk", -- language-review
             ["inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand"] = "inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand", -- language-review
+            ["inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner"] = "inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner", -- language-review
             ["inside Stratholme: Service Gate — circle in Baron Rivendare's chamber"] = "inside Stratholme: Service Gate — circle in Baron Rivendare's chamber", -- language-review
             ["inside Stratholme: Service Gate — chapel near the Undead-side entrance"] = "inside Stratholme: Service Gate — chapel near the Undead-side entrance", -- language-review
             ["inside Alcaz Prison — at the end, after the final boss"] = "inside Alcaz Prison — at the end, after the final boss", -- language-review
@@ -14373,6 +14377,7 @@ LJ.Locales.frFR = function()
             ["Westfall"] = "Marche de l'Ouest",
             ["Wetlands"] = "Les Paluns",
             ["inside Lower Blackrock Spire — near the entrance to Hordemar City"] = "dans la Basse Flèche de Blackrock — près de l'entrée de la cité de Hordemar", -- language-review
+            ["inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left"] = "inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left", -- language-review
             ["inside Alcaz Prison — in the room behind Katerina the Cleaner"] = "dans la prison d'Alcaz — dans la salle derrière Katerina the Cleaner", -- language-review
         },
         zoneId = {

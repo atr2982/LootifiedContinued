@@ -13797,6 +13797,9 @@ LJ.Locales.esES = function()
             ["Tsunaman, Sun Rock Retreat, Stonetalon Mountains"] = "Tsunaman, Refugio Roca del Sol, Sierra Espolón",
             ["Varimathras, Royal Quarter, Undercity"] = "Varimathras, barrio real, Entrañas",
             ["Wilder Thistlenettle, Dwarven District (Stormwind)"] = "Wilder Cardortiga, distrito de los enanos (Ciudad de Ventormenta)",
+            -- LANGUAGE REVIEW REQUIRED: Forever-specific quest location wording for quest 98830.
+            ["Prince Tortheldrin's corpse, inside the Athenaeum in Dire Maul: West; loot Tortheldrin's Broken Glaive from the corpse"] = "Cadáver del príncipe Tortheldrin, dentro del Ateneo de Dire Maul: Oeste; recoge la Guja rota de Tortheldrin de su cadáver",
+            ["Shen'dralar Ancient, inside Dire Maul: West — upper corridor leading toward Illyanna Ravenoak"] = "Anciano Shen'dralar, dentro de Dire Maul: Oeste — corredor superior que lleva hacia Illyanna Ravenoak",
         },
         bisSrc = {
             ["Abyssal Council (Silithus)"] = "Abyssal Council (Silithus)",
@@ -14083,7 +14086,7 @@ LJ.Locales.esES = function()
             [18423] = "Empieza con el objeto: Cabeza de Onyxia, lo suelta: Onyxia",
             [18513] = "Empieza con el objeto: Una hoja élfica apagada y lisa",
             [18703] = "Empieza con el objeto: Hoja petrificada vieja",
-            [18987] = "Empieza con el objeto: Orden de Puño Negro, lo suelta: Intendente Escudo del Estigma",
+            [18987] = "Empieza con el objeto Orden de Puño Negro, que suelta el Intendente Escudo del Estigma en las Estepas Ardientes, en 35.0, 27.9, justo fuera de la entrada a la Cumbre de Roca Negra; mátalo para conseguir la carta.", -- language-review
             [21514] = "Empieza con el objeto: Informe de tareas logísticas 11",
             [251522] = "Empieza con el objeto: Carta manchada de sangre",
             [268540] = "Empieza con el objeto: Insignia ensangrentada",
@@ -14346,6 +14349,7 @@ LJ.Locales.esES = function()
             ["inside Lower Blackrock Spire — patrols near the beginning"] = "inside Lower Blackrock Spire — patrols near the beginning", -- language-review
             ["inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk"] = "inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk", -- language-review
             ["inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand"] = "inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand", -- language-review
+            ["inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner"] = "inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner", -- language-review
             ["inside Stratholme: Service Gate — circle in Baron Rivendare's chamber"] = "inside Stratholme: Service Gate — circle in Baron Rivendare's chamber", -- language-review
             ["inside Stratholme: Service Gate — chapel near the Undead-side entrance"] = "inside Stratholme: Service Gate — chapel near the Undead-side entrance", -- language-review
             ["inside Alcaz Prison — at the end, after the final boss"] = "inside Alcaz Prison — at the end, after the final boss", -- language-review
@@ -14375,6 +14379,7 @@ LJ.Locales.esES = function()
             ["Westfall"] = "Páramos de Poniente",
             ["Wetlands"] = "Los Humedales",
             ["inside Lower Blackrock Spire — near the entrance to Hordemar City"] = "dentro de la Aguja de Roca Negra Inferior — cerca de la entrada a la Ciudad de Hordemar", -- language-review
+            ["inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left"] = "inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left", -- language-review
             ["inside Alcaz Prison — in the room behind Katerina the Cleaner"] = "dentro de la Prisión de Alcaz — en la sala detrás de Katerina the Cleaner", -- language-review
         },
         zoneId = {

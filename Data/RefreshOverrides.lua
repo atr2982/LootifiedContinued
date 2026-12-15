@@ -112,7 +112,62 @@ LJ.Data.ItemClasses[22351] = 400 -- Desecrated Robe (Priest, Mage, Warlock)
 -- Curated quest corrections verified against Forever build 1.60.1.70938 and
 -- current Forever dungeon quest guides. ForeverDB labels some faction-variant
 -- quests BOTH, so restore their distinct faction before the Journal filters run.
+local function MidsummerFlamekeeper()
+    if LJ.Player and LJ.Player.faction == "Horde" then
+        return { kind = "npc", id = 16788, name = "Festival Flamekeeper", zone = "Orgrimmar", map = 1454, x = 42.6, y = 34.2 }
+    end
+    return { kind = "npc", id = 16788, name = "Festival Flamekeeper", zone = "Stormwind City", map = 1453, x = 49.4, y = 71.9 }
+end
+
+local midsummerFlamekeeperFix = MidsummerFlamekeeper()
+local function CopyFlamekeeperSpot()
+    return {
+        kind = midsummerFlamekeeperFix.kind,
+        id = midsummerFlamekeeperFix.id,
+        name = midsummerFlamekeeperFix.name,
+        zone = midsummerFlamekeeperFix.zone,
+        map = midsummerFlamekeeperFix.map,
+        x = midsummerFlamekeeperFix.x,
+        y = midsummerFlamekeeperFix.y,
+    }
+end
+
 local newInstanceQuestFixes = {
+    [7703] = { inst = { "DMN" } }, -- Unfinished Gordok Business is a Dire Maul: North quest only.
+    [7461] = { instanceRow = true }, -- The Madness Within is a playable West-wing quest before its treasure follow-up.
+    [4734] = { inst = { "UBRS" }, instanceRow = true, pre = { 4907 } }, -- Egg Freezing is its own UBRS objective and follows Tinkee's outdoor hand-in.
+    [4735] = { inst = { "UBRS" } }, -- Egg Collection takes place in the Upper Blackrock Spire Rookery.
+    [4907] = { inst = {} }, -- Tinkee Steamboil is an outdoor Burning Steppes hand-in, not an UBRS quest row.
+    [7761] = {
+        start = {
+            kind = "item", id = 18987, name = "Blackhand's Command",
+            text = "Starts from Blackhand's Command, dropped by Scarshield Quartermaster in Burning Steppes at 35.0, 27.9 — just outside Upper Blackrock Spire's entrance; kill him to get the letter.",
+            map = 1428, x = 35.0, y = 27.9,
+        },
+    }, -- Blackhand's Command drops from the Quartermaster just outside the UBRS entrance.
+    [5103] = {
+        inst = { "LBRS" },
+        profession = { line = 164, rank = 275 },
+        start = { kind = "object", id = 176090, name = "Human Remains", zone = "inside Lower Blackrock Spire — small side room beside a lava pit on the lowest level, reached through the hidden opening in Hordemar City" },
+    }, -- Hot Fiery Death: the Blacksmithing-gated LBRS quest; it leads to the Winterspring follow-up.
+    [5124] = { inst = {} }, -- Fiery Plate Gauntlets is the Winterspring follow-up, not an LBRS quest row.
+    [9319] = {
+        side = "BOTH",
+        inst = {}, -- Midsummer quest: it visits dungeon bonfires but is not dungeon content.
+        next = { 9386 },
+        start = CopyFlamekeeperSpot(),
+        finish = CopyFlamekeeperSpot(),
+    },
+    [9386] = {
+        side = "BOTH",
+        inst = {}, -- Midsummer follow-up: keep it out of every dungeon list.
+        pre = { 9319 },
+        start = CopyFlamekeeperSpot(),
+        finish = CopyFlamekeeperSpot(),
+    },
+    -- Forever quest data build 1.60.1.71139 marks both Dark Places steps faction-neutral;
+    -- Flamekeeper map pins use Org 42.6,34.2 / SW 49.4,71.9.
+
     -- Internal quest-giver locations checked against current Forever guides.
     [4867] = { start = { kind = "npc", id = 10799, name = "Warosh", zone = "inside Lower Blackrock Spire — near the entrance to Hordemar City" } }, -- Urok Doomhowl
     -- Shards of the Felvine is the Dire Maul: East endpoint of the Moonglade chain.
@@ -379,7 +434,11 @@ local newInstanceQuestFixes = {
         start = { kind = "npc", id = 13697, name = "Cavindra", zone = "Desolace", map = 1443, x = 31.9, y = 63.8 },
         itemSourcesInInstance = true,
     }, -- Legends of Maraudon; the two parts drop inside the instance
-    [98830] = { side = "BOTH" }, -- The Broken Glaive
+    [98830] = {
+        side = "BOTH",
+        startText = "Prince Tortheldrin's corpse, inside the Athenaeum in Dire Maul: West; loot Tortheldrin's Broken Glaive from the corpse",
+        finishText = "Shen'dralar Ancient, inside Dire Maul: West — upper corridor leading toward Illyanna Ravenoak",
+    }, -- The Broken Glaive: loot its quest item from the Prince in the Athenaeum, then return it to the upper corridor
 
     -- Ruins of Lordaeron: restore faction-specific copies and the verified
     -- five-step Unending Torment chain.
@@ -472,7 +531,12 @@ local newInstanceQuestFixes = {
 
     -- Blackmaw Hold: verified Azshara chain; any one of the three opening
     -- quests unlocks Return to Rageroar, then the chain proceeds to the dungeon.
-    [86777] = { side = "BOTH", next = { 86797 } }, -- Master Feardred
+    [86777] = {
+        side = "BOTH",
+        next = { 86797 },
+        start = { kind = "npc", id = 236770, name = "Korsa", zone = "Azshara", map = 1447, x = 63.0, y = 21.4 },
+        finish = { kind = "npc", id = 236770, name = "Korsa", zone = "Azshara", map = 1447, x = 63.0, y = 21.4 },
+    }, -- Master Feardred
     [86792] = { side = "BOTH", next = { 86797 } }, -- Thinning Their Forces
     [86796] = { side = "BOTH", next = { 86797 } }, -- Later, Satyr
     [86797] = { side = "BOTH", preAny = { { 86777, 86792, 86796 } }, next = { 86798 } }, -- Return to Rageroar
@@ -482,14 +546,23 @@ local newInstanceQuestFixes = {
     [92065] = { side = "BOTH", pre = { 86814 } }, -- Blackmaw Reclamation
     [92066] = { side = "BOTH" }, -- The Twin Bears
     [92069] = { side = "BOTH" }, -- Claws That Rend, Tusks that Gore
-    [92070] = { side = "BOTH" }, -- A Lost Memento
+    [92070] = { side = "BOTH", startInside = true }, -- A Lost Memento starts from an item dropped inside Blackmaw Hold
     [92345] = { side = "A", next = { 92344 } }, -- Beneath Nordrassil
     [92344] = { side = "A", pre = { 92345 } }, -- Get to the Roots of It
-    [92346] = { side = "H", next = { 92343 } }, -- Beneath Nordrassil
+    [92346] = {
+        side = "H",
+        next = { 92343 },
+        start = { kind = "npc", id = 8587, name = "Jediga", zone = "Azshara", map = 1447, x = 22.6, y = 51.4 },
+        finish = { kind = "npc", id = 5770, name = "Nara Wildmane", zone = "Thunder Bluff", map = 1456, x = 75.7, y = 31.6 },
+    }, -- Beneath Nordrassil
     [92343] = { side = "H", pre = { 92346 } }, -- Get to the Roots of It
     [97173] = { side = "A" }, -- Blackmaw Magic
     [97198] = { side = "H" }, -- Blackmaw Magic
-    [97327] = { side = "BOTH" }, -- Blackmaw Pouches
+    [97327] = {
+        side = "BOTH",
+        start = { kind = "npc", id = 235903, map = 1447, x = 42.0, y = 38.9 },
+        finish = { kind = "npc", id = 235903, map = 1447, x = 42.0, y = 38.9 },
+    }, -- Blackmaw Pouches
 
     -- Shaper's Terrace faction-specific quest list.
     [95924] = { side = "A" }, -- Panic at the Digsite
@@ -528,14 +601,42 @@ local function AddQuestLinks(q, field, links)
     end
 end
 
+-- Generated instance maps have historically assigned the Blackrock Spire egg
+-- chain to both wings. Keep its dungeon rows under Upper Blackrock Spire only.
+if LJ.Data.InstanceQuests then
+    local lbrs = LJ.Data.InstanceQuests.LBRS
+    if lbrs then
+        local remove = { [4734] = true, [4735] = true, [4907] = true, [5124] = true }
+        for i = #lbrs, 1, -1 do
+            if remove[lbrs[i]] then table.remove(lbrs, i) end
+        end
+        local hasHotFieryDeath = false
+        for _, id in ipairs(lbrs) do
+            if id == 5103 then hasHotFieryDeath = true break end
+        end
+        if not hasHotFieryDeath then lbrs[#lbrs + 1] = 5103 end
+    end
+    local ubrs = LJ.Data.InstanceQuests.UBRS
+    if ubrs then
+        for i = #ubrs, 1, -1 do
+            if ubrs[i] == 4907 or ubrs[i] == 5124 then table.remove(ubrs, i) end
+        end
+    end
+end
+
 for id, fix in pairs(newInstanceQuestFixes) do
     local q = LJ.Data.Quests and LJ.Data.Quests[id]
     if q then
         if fix.side then q.side = fix.side end
+        if fix.inst then q.inst = fix.inst end
+        if fix.profession then q.profession = fix.profession end
+        if fix.instanceRow ~= nil then q.instanceRow = fix.instanceRow end
         if fix.classes then q.classes = fix.classes end
         if fix.races then q.races = fix.races end
         if fix.start then q.start = fix.start end
         if fix.finish then q.finish = fix.finish end
+        if fix.startText then q.startText = fix.startText end
+        if fix.finishText then q.finishText = fix.finishText end
         if fix.startInside ~= nil then q.startInside = fix.startInside end
         if fix.finishInside ~= nil then q.finishInside = fix.finishInside end
         if fix.itemSourcesInInstance then

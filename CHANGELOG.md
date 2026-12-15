@@ -1,3 +1,10 @@
+## 1.2.0.53 — 2026-12-15
+
+- Show active earlier dungeon-quest chain steps alongside their dungeon endpoint, and keep profession-gated quests out of the Journal for characters who cannot take them.
+- Correct dungeon and wing assignments for Egg Freezing, Egg Collection, Hot Fiery Death, Fiery Plate Gauntlets, Unfinished Gordok Business, and related quests; connect the full prerequisite chain leading to Egg Freezing.
+- Remove Midsummer festival bonfire quests from dungeon lists and show the correct faction's Flamekeeper pickup location.
+- Add or correct quest map pins and directions for Blackhand's Command, the Dire Maul: West Broken Glaive, Blackrock Spire quests, and Blackmaw Hold quests.
+
 ## 1.2.0.52 — 2026-12-14
 
 - Keep Dungeon Info behind quest and purchase dialogs, matching the normal tracker window layering.

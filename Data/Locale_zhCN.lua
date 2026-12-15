@@ -14113,6 +14113,9 @@ LJ.Locales.zhCN = function()
             ["Tsunaman, Sun Rock Retreat, Stonetalon Mountains"] = "苏纳曼，烈日石居，石爪山脉",
             ["Varimathras, Royal Quarter, Undercity"] = "瓦里玛萨斯，皇家区，幽暗城",
             ["Wilder Thistlenettle, Dwarven District (Stormwind)"] = "维尔德·蓟草，矮人区（暴风城）",
+            -- LANGUAGE REVIEW REQUIRED: Forever-specific quest location wording for quest 98830.
+            ["Prince Tortheldrin's corpse, inside the Athenaeum in Dire Maul: West; loot Tortheldrin's Broken Glaive from the corpse"] = "托塞德林王子的尸体，位于厄运之槌西区的雅典娜馆内；从尸体上拾取托塞德林的断裂战刃",
+            ["Shen'dralar Ancient, inside Dire Maul: West — upper corridor leading toward Illyanna Ravenoak"] = "辛德拉古代人，位于厄运之槌西区通往伊莉安娜·鸦橡的上层走廊",
         },
         bisSrc = {
             ["Abyssal Council (Silithus)"] = "Abyssal Council（希利苏斯）",
@@ -14421,7 +14424,7 @@ LJ.Locales.zhCN = function()
             [18423] = "起始物品：奥妮克希亚的头颅，掉落自：奥妮克希亚",
             [18513] = "起始物品：黯淡的精灵剑",
             [18703] = "起始物品：远古石叶",
-            [18987] = "起始物品：黑手的命令，掉落自：裂盾军需官",
+            [18987] = "起始物品：黑手的命令，掉落自燃烧平原坐标 35.0, 27.9、黑石塔上层入口外的裂盾军需官；击杀他即可获得信件。", -- language-review
             [21514] = "起始物品：后勤任务简报 XI",
             [251522] = "起始物品：染血的信",
             [268540] = "起始物品：血污徽章",
@@ -14709,6 +14712,7 @@ LJ.Locales.zhCN = function()
             ["inside Lower Blackrock Spire — patrols near the beginning"] = "inside Lower Blackrock Spire — patrols near the beginning", -- language-review
             ["inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk"] = "inside Lower Blackrock Spire — trench after the second wooden bridge, before the hall with Omokk", -- language-review
             ["inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand"] = "inside Upper Blackrock Spire — small ledge in the room after Warchief Rend Blackhand", -- language-review
+            ["inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner"] = "inside Upper Blackrock Spire — appears at The Beast's chamber after a 300-Skinning character skins The Beast with Pip's Skinner", -- language-review
             ["inside Stratholme: Service Gate — circle in Baron Rivendare's chamber"] = "inside Stratholme: Service Gate — circle in Baron Rivendare's chamber", -- language-review
             ["inside Stratholme: Service Gate — chapel near the Undead-side entrance"] = "inside Stratholme: Service Gate — chapel near the Undead-side entrance", -- language-review
             ["inside Alcaz Prison — at the end, after the final boss"] = "inside Alcaz Prison — at the end, after the final boss", -- language-review
@@ -14745,6 +14749,7 @@ LJ.Locales.zhCN = function()
             ["Westfall"] = "西部荒野",
             ["Wetlands"] = "湿地",
             ["inside Lower Blackrock Spire — near the entrance to Hordemar City"] = "下层黑石塔内——靠近霍德玛尔城入口", -- language-review
+            ["inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left"] = "inside Lower Blackrock Spire — above the first large room in Hordemar City; climb the rubble slope on the left", -- language-review
             ["inside Alcaz Prison — in the room behind Katerina the Cleaner"] = "阿尔卡兹监狱内——在清洁工卡特琳娜身后的房间", -- language-review
         },
         zoneId = {
