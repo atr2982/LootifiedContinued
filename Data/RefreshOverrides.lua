@@ -529,40 +529,142 @@ local newInstanceQuestFixes = {
     [95196] = { side = "A", pre = { 95194 }, next = { 95198 } }, -- Watch Yer Back
     [95198] = { side = "A", pre = { 95196 }, next = { 95262, 96381 } }, -- The Return of the King?
 
-    -- Blackmaw Hold: verified Azshara chain; any one of the three opening
-    -- quests unlocks Return to Rageroar, then the chain proceeds to the dungeon.
+    -- Blackmaw Hold: verified Forever quest chain and giver locations.
+    [86746] = {
+        side = "BOTH",
+        next = { 86752 },
+        start = { kind = "npc", id = 235903, name = "Ekkal", zone = "Azshara", map = 1447, x = 42.0, y = 38.9 },
+        finish = { kind = "npc", id = 235903, name = "Ekkal", zone = "Azshara", map = 1447, x = 42.0, y = 38.9 },
+    }, -- The Legashi Threat
+    [86752] = {
+        side = "BOTH",
+        pre = { 86746 },
+        next = { 86791 },
+        start = { kind = "npc", id = 235903, name = "Ekkal", zone = "Azshara", map = 1447, x = 42.0, y = 38.9 },
+        finish = { kind = "npc", id = 236573, name = "Gatekeeper Rageroar", zone = "Azshara", map = 1447, x = 42.3, y = 20.1 },
+    }, -- Report to Rageroar
+    [86791] = {
+        side = "BOTH",
+        pre = { 86752 },
+        next = { 86777, 86792, 86796 },
+        start = { kind = "npc", id = 236573, name = "Gatekeeper Rageroar", zone = "Azshara", map = 1447, x = 42.3, y = 20.1 },
+        finish = { kind = "npc", id = 236770, name = "Korsa", zone = "Azshara", map = 1447, x = 63.0, y = 21.4 },
+    }, -- Missing Blackmaw Scouts
     [86777] = {
         side = "BOTH",
+        pre = { 86791 },
         next = { 86797 },
         start = { kind = "npc", id = 236770, name = "Korsa", zone = "Azshara", map = 1447, x = 63.0, y = 21.4 },
         finish = { kind = "npc", id = 236770, name = "Korsa", zone = "Azshara", map = 1447, x = 63.0, y = 21.4 },
     }, -- Master Feardred
-    [86792] = { side = "BOTH", next = { 86797 } }, -- Thinning Their Forces
-    [86796] = { side = "BOTH", next = { 86797 } }, -- Later, Satyr
-    [86797] = { side = "BOTH", preAny = { { 86777, 86792, 86796 } }, next = { 86798 } }, -- Return to Rageroar
-    [86798] = { side = "BOTH", pre = { 86797 }, next = { 87346 } }, -- Timbermaw Reinforcements
-    [87346] = { side = "BOTH", pre = { 86798 }, next = { 86814 } }, -- Chieftain Bloodmaw
-    [86814] = { side = "BOTH", pre = { 87346 }, next = { 92065 } }, -- Blackmaw Counter-Offensive
-    [92065] = { side = "BOTH", pre = { 86814 } }, -- Blackmaw Reclamation
-    [92066] = { side = "BOTH" }, -- The Twin Bears
-    [92069] = { side = "BOTH" }, -- Claws That Rend, Tusks that Gore
-    [92070] = { side = "BOTH", startInside = true }, -- A Lost Memento starts from an item dropped inside Blackmaw Hold
-    [92345] = { side = "A", next = { 92344 } }, -- Beneath Nordrassil
-    [92344] = { side = "A", pre = { 92345 } }, -- Get to the Roots of It
+    [86792] = {
+        side = "BOTH", pre = { 86791 }, next = { 86797 },
+        start = { kind = "npc", id = 236770, name = "Korsa", zone = "Azshara", map = 1447, x = 63.0, y = 21.4 },
+        finish = { kind = "npc", id = 236770, name = "Korsa", zone = "Azshara", map = 1447, x = 63.0, y = 21.4 },
+    }, -- Thinning Their Forces
+    [86796] = {
+        side = "BOTH", pre = { 86791 }, next = { 86797 },
+        start = { kind = "npc", name = "Graal", zone = "Azshara", map = 1447, x = 66.6, y = 14.6 },
+        finish = { kind = "npc", id = 236770, name = "Korsa", zone = "Azshara", map = 1447, x = 63.0, y = 21.4 },
+    }, -- Later, Satyr (Graal gives it; Korsa takes it)
+    [86797] = {
+        side = "BOTH", preAny = { { 86777, 86792, 86796 } }, next = { 86798 },
+        start = { kind = "npc", id = 236770, name = "Korsa", zone = "Azshara", map = 1447, x = 63.0, y = 21.4 },
+        finish = { kind = "npc", id = 236573, name = "Gatekeeper Rageroar", zone = "Azshara", map = 1447, x = 42.3, y = 20.1 },
+    }, -- Return to Rageroar
+    [86798] = {
+        side = "BOTH", pre = { 86797 }, next = { 87346 },
+        start = { kind = "npc", id = 236573, name = "Gatekeeper Rageroar", zone = "Azshara", map = 1447, x = 42.3, y = 20.1 },
+        finish = { kind = "npc", id = 11555, name = "Gorn One Eye", zone = "Felwood", map = 1448, x = 65.2, y = 2.6 },
+    }, -- Timbermaw Reinforcements
+    [87346] = {
+        side = "BOTH", pre = { 86798 }, next = { 86814 },
+        start = { kind = "npc", id = 11555, name = "Gorn One Eye", zone = "Felwood", map = 1448, x = 65.2, y = 2.6 },
+        finish = { kind = "npc", id = 11555, name = "Gorn One Eye", zone = "Felwood", map = 1448, x = 65.2, y = 2.6 },
+    }, -- Chieftain Bloodmaw
+    [86814] = {
+        side = "BOTH", pre = { 87346 }, next = { 92065 },
+        start = { kind = "npc", id = 11555, name = "Gorn One Eye", zone = "Felwood", map = 1448, x = 65.2, y = 2.6 },
+        finish = { kind = "npc", id = 236573, name = "Gatekeeper Rageroar", zone = "Azshara", map = 1447, x = 42.3, y = 20.1 },
+    }, -- Blackmaw Counter-Offensive
+    [92065] = {
+        side = "BOTH", pre = { 86814 },
+        start = { kind = "npc", id = 236573, name = "Gatekeeper Rageroar", zone = "Azshara", map = 1447, x = 42.3, y = 20.1 },
+        finish = { kind = "npc", id = 236573, name = "Gatekeeper Rageroar", zone = "Azshara", map = 1447, x = 42.3, y = 20.1 },
+    }, -- Blackmaw Reclamation
+    [92066] = {
+        side = "BOTH",
+        start = { kind = "npc", id = 249853, name = "Lorekeeper Nok", zone = "Azshara", map = 1447, x = 42.0, y = 38.8 },
+        finish = { kind = "npc", id = 249853, name = "Lorekeeper Nok", zone = "Azshara", map = 1447, x = 42.0, y = 38.8 },
+    }, -- The Twin Bears
+    [92067] = {
+        side = "BOTH", startInside = true, finishInside = true,
+        start = { kind = "npc", id = 249717, name = "Flesh-Eating Lasher", zone = "inside Blackmaw Hold — north of Elder Shaman Bloodmane's chamber, on the path before the ramp down to Blackmaw Behemoth" },
+        finish = { kind = "npc", id = 249717, name = "Flesh-Eating Lasher", zone = "inside Blackmaw Hold — north of Elder Shaman Bloodmane's chamber, on the path before the ramp down to Blackmaw Behemoth" },
+    }, -- Feeding Time!
+    [92069] = {
+        side = "BOTH",
+        start = { kind = "npc", id = 8405, name = "Ogtinc", zone = "Azshara", map = 1447, x = 42.4, y = 42.6 },
+        finish = { kind = "npc", id = 8405, name = "Ogtinc", zone = "Azshara", map = 1447, x = 42.4, y = 42.6 },
+    }, -- Claws That Rend, Tusks that Gore
+    [92070] = {
+        side = "BOTH", startInside = true,
+        start = { kind = "item", id = 249698, text = "Feathered Charm Necklace, dropped by satyr and imp enemies inside Blackmaw Hold", zone = "inside Blackmaw Hold" },
+        finish = { kind = "npc", id = 249855, name = "Unele", zone = "Azshara", map = 1447, x = 43.2, y = 18.1 },
+    }, -- A Lost Memento; the item has no fixed giver position
+    [97327] = {
+        side = "BOTH", next = { 96246 },
+        start = { kind = "npc", id = 235903, name = "Ekkal", zone = "Azshara", map = 1447, x = 42.0, y = 38.9 },
+        finish = { kind = "npc", id = 235903, name = "Ekkal", zone = "Azshara", map = 1447, x = 42.0, y = 38.9 },
+    }, -- Blackmaw Pouches (first completion)
+    [96246] = {
+        side = "BOTH", pre = { 97327 },
+        start = { kind = "npc", id = 235903, name = "Ekkal", zone = "Azshara", map = 1447, x = 42.0, y = 38.9 },
+        finish = { kind = "npc", id = 235903, name = "Ekkal", zone = "Azshara", map = 1447, x = 42.0, y = 38.9 },
+    }, -- Blackmaw Pouches (repeatable follow-up)
+    [92345] = {
+        side = "A", next = { 92344 },
+        start = { kind = "npc", name = "Commander Truesong", zone = "Azshara", map = 1447, x = 11.8, y = 78.2 },
+        finish = { kind = "npc", name = "Mathrengyl Bearwalker", zone = "Darnassus", map = 1457, x = 35.4, y = 8.4 },
+    }, -- Beneath Nordrassil
+    [92344] = {
+        side = "A", pre = { 92345 },
+        start = { kind = "npc", name = "Mathrengyl Bearwalker", zone = "Darnassus", map = 1457, x = 35.4, y = 8.4 },
+        finish = { kind = "npc", name = "Mathrengyl Bearwalker", zone = "Darnassus", map = 1457, x = 35.4, y = 8.4 },
+    }, -- Get to the Roots of It
     [92346] = {
         side = "H",
         next = { 92343 },
         start = { kind = "npc", id = 8587, name = "Jediga", zone = "Azshara", map = 1447, x = 22.6, y = 51.4 },
         finish = { kind = "npc", id = 5770, name = "Nara Wildmane", zone = "Thunder Bluff", map = 1456, x = 75.7, y = 31.6 },
     }, -- Beneath Nordrassil
-    [92343] = { side = "H", pre = { 92346 } }, -- Get to the Roots of It
-    [97173] = { side = "A" }, -- Blackmaw Magic
-    [97198] = { side = "H" }, -- Blackmaw Magic
-    [97327] = {
-        side = "BOTH",
-        start = { kind = "npc", id = 235903, map = 1447, x = 42.0, y = 38.9 },
-        finish = { kind = "npc", id = 235903, map = 1447, x = 42.0, y = 38.9 },
-    }, -- Blackmaw Pouches
+    [92343] = {
+        side = "H", pre = { 92346 },
+        start = { kind = "npc", id = 5770, name = "Nara Wildmane", zone = "Thunder Bluff", map = 1456, x = 75.7, y = 31.6 },
+        finish = { kind = "npc", id = 5770, name = "Nara Wildmane", zone = "Thunder Bluff", map = 1456, x = 75.7, y = 31.6 },
+    }, -- Get to the Roots of It
+    [97173] = {
+        side = "A",
+        start = { kind = "npc", id = 31439, name = "Archmage Timear", zone = "Alterac Mountains", map = 1416, x = 15.6, y = 73.6 },
+        finish = { kind = "npc", id = 31439, name = "Archmage Timear", zone = "Alterac Mountains", map = 1416, x = 15.6, y = 73.6 },
+    }, -- Blackmaw Magic (Alliance)
+    [97198] = {
+        side = "H",
+        start = { kind = "npc", id = 259118, name = "Muln Earthfury", zone = "Mulgore", map = 1412, x = 33.4, y = 22.6 },
+        finish = { kind = "npc", id = 259118, name = "Muln Earthfury", zone = "Mulgore", map = 1412, x = 33.4, y = 22.6 },
+    }, -- Blackmaw Magic (Horde)
+
+    -- Undead Paladin quest chain ending at a Blackmaw Hold boss drop.
+    [93030] = {
+        side = "H", classes = { "PALADIN" }, next = { 99187 },
+        start = { kind = "npc", id = 276110, name = "Knight of Mourning", zone = "Tirisfal Glades", map = 1420, x = 17.6, y = 67.6 },
+        finish = { kind = "npc", id = 276110, name = "Knight of Mourning", zone = "Tirisfal Glades", map = 1420, x = 17.6, y = 67.6 },
+    }, -- The Knight of Mourning
+    [99187] = {
+        side = "H", classes = { "PALADIN" }, pre = { 93030 },
+        start = { kind = "npc", id = 276110, name = "Knight of Mourning", zone = "Tirisfal Glades", map = 1420, x = 17.6, y = 67.6 },
+        finish = { kind = "npc", id = 276110, name = "Knight of Mourning", zone = "Tirisfal Glades", map = 1420, x = 17.6, y = 67.6 },
+    }, -- The Reliquary of Tyr
 
     -- Shaper's Terrace faction-specific quest list.
     [95924] = { side = "A" }, -- Panic at the Digsite

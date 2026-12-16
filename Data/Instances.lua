@@ -624,6 +624,7 @@ LJ.Data.Instances = {
         status = "live",
         desc = "A great furbolg city in northern Azshara fighting its own corruption. Its tunnels reach deep toward the Barrow Deeps.",
         art = { loading = "LoadScreenKalimdor" },
+        entrance = { map = 1447, x = 38.7, y = 33.2, zone = "Azshara" },
         instanceIDs = {  },
         slash = { "blackmaw" },
         bosses = {

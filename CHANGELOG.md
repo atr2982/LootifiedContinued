@@ -1,3 +1,13 @@
+## 1.2.0.54 — 2026-12-16
+
+- Complete the Blackmaw Reclamation prerequisite chain and add pickup and turn-in locations for its steps.
+- Correct Blackmaw Hold quest locations, including both factions' Get to the Roots of It and Blackmaw Magic quests, and the Horde Paladin's The Reliquary of Tyr chain.
+- Add Feeding Time! and the repeatable Blackmaw Pouches follow-up to the dungeon Journal.
+- Show the Flesh-Eating Lasher's room directions and an Entrance button for quests that start or end inside Blackmaw Hold.
+- Show where the Feathered Charm Necklace drops for A Lost Memento and add Unele's turn-in map marker.
+- Add the Blackmaw Hold Entrance button to the dungeon header, pointing to Azshara 38.7, 33.2.
+- Add Blackmaw quest and location entries to all enabled language packs. New translations still need language review.
+
 ## 1.2.0.53 — 2026-12-15
 
 - Show active earlier dungeon-quest chain steps alongside their dungeon endpoint, and keep profession-gated quests out of the Journal for characters who cannot take them.

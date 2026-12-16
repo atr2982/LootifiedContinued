@@ -10,6 +10,33 @@ LJ.Locales = LJ.Locales or {}
 LJ.Locales.koKR = function()
     return {
         questName = {
+            -- LANGUAGE REVIEW REQUIRED: Blackmaw quest titles remain English pending native-speaker verification.
+            [86746] = "The Legashi Threat",
+            [86752] = "Report to Rageroar",
+            [86791] = "Missing Blackmaw Scouts",
+            [86777] = "Master Feardred",
+            [86792] = "Thinning Their Forces",
+            [86796] = "Later, Satyr",
+            [86797] = "Return to Rageroar",
+            [86798] = "Timbermaw Reinforcements",
+            [87346] = "Chieftain Bloodmaw",
+            [86814] = "Blackmaw Counter-Offensive",
+            [92065] = "Blackmaw Reclamation",
+            [92066] = "The Twin Bears",
+            [92069] = "Claws That Rend, Tusks that Gore",
+            [92070] = "A Lost Memento",
+            [92343] = "Get to the Roots of It",
+            [92344] = "Get to the Roots of It",
+            [92345] = "Beneath Nordrassil",
+            [92346] = "Beneath Nordrassil",
+            [97173] = "Blackmaw Magic",
+            [97198] = "Blackmaw Magic",
+            [97327] = "Blackmaw Pouches",
+            [93030] = "The Knight of Mourning",
+            [99187] = "The Reliquary of Tyr",
+            -- LANGUAGE REVIEW REQUIRED: Blackmaw quest names and location wording below remain English pending native-speaker verification.
+            [92067] = "Feeding Time!",
+            [96246] = "Blackmaw Pouches",
             [65] = "데피아즈단",
             [132] = "데피아즈단",
             [135] = "데피아즈단",
@@ -1028,6 +1055,17 @@ LJ.Locales.koKR = function()
             ["Zorbin Fandazzle"] = "조브린 팬대즐",
         },
         npc = {
+            -- LANGUAGE REVIEW REQUIRED: newly mapped Blackmaw quest giver names remain English pending native-speaker verification.
+            [235903] = "Ekkal",
+            [236573] = "Gatekeeper Rageroar",
+            [236770] = "Korsa",
+            [249717] = "Flesh-Eating Lasher",
+            [249853] = "Lorekeeper Nok",
+            [249855] = "Unele",
+            [31439] = "Archmage Timear",
+            [259118] = "Muln Earthfury",
+            [276110] = "Knight of Mourning",
+            [11555] = "Gorn One Eye",
             [3] = "굶주린 시체",
             [36] = "허수아비골렘",
             [99] = "교활한 도적 몰게니",
@@ -13866,6 +13904,10 @@ LJ.Locales.koKR = function()
         object = {
         },
         name = {
+            -- LANGUAGE REVIEW REQUIRED: Blackmaw giver names without client IDs remain English pending native-speaker verification.
+            ["Commander Truesong"] = "Commander Truesong",
+            ["Graal"] = "Graal",
+            ["Mathrengyl Bearwalker"] = "Mathrengyl Bearwalker",
             ["Agathelos the Raging"] = "흉포한 아가테로스",
             ["Aggem Thorncurse"] = "저주의가시 아겜",
             ["Aku'mai"] = "아쿠마이",
@@ -14693,6 +14735,8 @@ LJ.Locales.koKR = function()
             ["Zul'Farrak (rare random drop)"] = "줄파락 (희귀 무작위 드롭)",
         },
         startText = {
+            -- LANGUAGE REVIEW REQUIRED: Blackmaw quest names and location wording below remain English pending native-speaker verification.
+            [249698] = "Dropped by satyr and imp enemies inside Blackmaw Hold",
             [2874] = "시작 아이템: 부치지 않은 편지, 드롭: 에드윈 밴클리프",
             [5791] = "시작 아이템: 헨리그 론브로우의 일지",
             [6776] = "시작 아이템: 용맹의 고서",
@@ -14977,6 +15021,8 @@ LJ.Locales.koKR = function()
             ["Undercity"] = "언더시티",
         },
         zone = {
+            -- LANGUAGE REVIEW REQUIRED: Blackmaw quest names and location wording below remain English pending native-speaker verification.
+            ["inside Blackmaw Hold — north of Elder Shaman Bloodmane's chamber, on the path before the ramp down to Blackmaw Behemoth"] = "inside Blackmaw Hold — north of Elder Shaman Bloodmane's chamber, on the path before the ramp down to Blackmaw Behemoth",
             ["inside Maraudon — center of Princess Theradras's arena; appears after she is killed"] = "inside Maraudon — center of Princess Theradras's arena; appears after she is killed", -- language-review
             ["inside Lower Blackrock Spire — lowest level, through a hidden opening in Hordemar City"] = "inside Lower Blackrock Spire — lowest level, through a hidden opening in Hordemar City", -- language-review
             ["inside Ragefire Chasm — small cave beside the lava in the oval room before the uphill turn toward the next boss"] = "inside Ragefire Chasm — small cave beside the lava in the oval room before the uphill turn toward the next boss", -- language-review

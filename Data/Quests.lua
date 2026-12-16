@@ -13011,6 +13011,9 @@ LJ.Data.Quests = {
     [96772] = { min = 46, side = "A", src = "forever", startText = "Archmage Lan'dalock, Dalaran, Alterac Mountains", finishText = "Archmage Lan'dalock, Dalaran, Alterac Mountains" },
 
     [92065] = { min = 47, side = "B", src = "forever", startText = "Gatekeeper Rageroar, Ursolan, Azshara", finishText = "Gatekeeper Rageroar, Ursolan, Azshara" },
+    -- LANGUAGE REVIEW REQUIRED in all enabled non-English locales: newly mapped
+    -- Blackmaw quest names and giver/location strings await native-speaker verification.
+    [92067] = { name = "Feeding Time!", level = 55, min = 45, side = "BOTH", src = "forever", startInside = true, finishInside = true },
     [92066] = {
         min = 47,
         side = "B",
@@ -13028,7 +13031,7 @@ LJ.Data.Quests = {
         start = { kind = "npc", id = 8405, name = "Ogtinc", zone = "Azshara", map = 1447, x = 42.4, y = 42.7 },
         finish = { kind = "npc", id = 8405, name = "Ogtinc", zone = "Azshara", map = 1447, x = 42.4, y = 42.7 },
     },
-    [92070] = { min = 47, side = "B", src = "forever", startText = "Feathered Charm Necklace, dropped by satyr and imp enemies throughout Blackmaw Hold", finishText = "Unele, Azshara" },
+    [92070] = { min = 47, side = "B", src = "forever", startText = "Feathered Charm Necklace, dropped by satyr and imp enemies inside Blackmaw Hold", finishText = "Unele, Azshara" },
     [92343] = { min = 45, side = "H", src = "forever", startText = "Nara Wildmane, Elder Rise, Thunder Bluff", finishText = "Nara Wildmane, Elder Rise, Thunder Bluff" },
     [92344] = { min = 45, side = "A", src = "forever", startText = "Mathrengyl Bearwalker, Cenarion Enclave, Darnassus", finishText = "Mathrengyl Bearwalker, Cenarion Enclave, Darnassus" },
     [97173] = { min = 52, side = "A", src = "forever", startText = "Archmage Timear, Dalaran, Alterac Mountains", finishText = "Archmage Timear, Dalaran, Alterac Mountains" },
@@ -13040,6 +13043,7 @@ LJ.Data.Quests = {
         finish = { kind = "npc", name = "Muln Earthfury", zone = "Mulgore", map = 1412, x = 33.42, y = 22.59 },
     },
     [97327] = { min = 55, side = "B", src = "forever", startText = "Ekkal, Ruins of Eldarath, Azshara", finishText = "Ekkal, Ruins of Eldarath, Azshara" },
+    [96246] = { name = "Blackmaw Pouches", level = 60, min = 55, side = "BOTH", src = "forever", pre = { 97327 } },
 
     [95924] = { min = 55, side = "A", src = "forever", startText = "Curator Thorius, Hall of Explorers, Ironforge", finishText = "Curator Thorius, Hall of Explorers, Ironforge" },
     [95925] = { min = 55, side = "A", src = "forever", startText = "Curator Thorius, Hall of Explorers, Ironforge", finishText = "Curator Thorius, Hall of Explorers, Ironforge" },
@@ -13211,7 +13215,7 @@ LJ.Data.InstanceQuests = {
     DROWNED = { 95748, 95770, 95773, 95775, 95776, 96774, 95789, 95791, 95786, 95787, 95788, 97130 },
     KROLDOK = { 94968, 94972, 94974, 94975, 94981, 94982, 94984, 94998, 96771 },
     ALCAZ = { 95262, 95263, 95264, 95309, 95454, 95483, 96332, 96334, 96335, 96337, 96369, 96381, 96772 },
-    BLACKMAW = { 86777, 86792, 86796, 86797, 86798, 87346, 86814, 92065, 92066, 92069, 92070, 92343, 92344, 97173, 97198, 97327, 99187 },
+    BLACKMAW = { 86777, 86792, 86796, 86797, 86798, 87346, 86814, 92065, 92066, 92067, 92069, 92070, 97327, 96246, 92343, 92344, 97173, 97198, 99187 },
     SHAPER = { 95924, 95925, 95926, 95928, 95790, 97049 },
 }
 
