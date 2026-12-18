@@ -1,4 +1,4 @@
--- Lootified - For you in the classic and the modern look. On top the next step: the dungeon with the most upgrades for
+-- Lootified - For you in the classic and the modern look. On top the next step: the recommended dungeon for
 -- the character (the journal's featured card). Below it on the left the character: portrait, level and experience (the
 -- rested part after it) and its Best in Slot set as icons to collect; on the right the next three upgrades, one per
 -- slot (the item, where it drops, the damage it adds) with the Best in Slot sim in their title (its progress, what it
@@ -177,6 +177,7 @@ function Page:RefreshCharacter(picks)
     self.setTitle:SetShown(bis)
     self.setCount:SetShown(bis)
     picks = picks or (bis and spec and LJ.BiS.GetPicks(spec) or {})
+    self.characterPicks = picks
     local owned = 0
     for i, p in ipairs(picks) do
         local icon = self:SetIcon(i)
@@ -323,7 +324,7 @@ function Page:Render(instances, upcoming)
     self.zone = map and Items.GetWorldZone(map)
     local open = function(d) UI:Open("instance", d.inst.key) end
     for _, e in ipairs(instances) do e.onClick = open end
-    -- the next step: the most upgrades (the list's first)
+    -- the next step: the recommended dungeon for the character's level
     local hero = self.hero
     hero:Reset(UI:ContentWidth())
     if instances[1] then hero:Add("feature", instances[1]) end
@@ -350,7 +351,7 @@ end
 -- the experience bar follows kills and quests while the page is open
 LJ:On("PLAYER_XP_UPDATE", function()
     if Page.root and Page.root:IsVisible() and Page.face then
-        Page:RefreshCharacter()
+        Page:RefreshCharacter(Page.characterPicks)
     end
 end)
 

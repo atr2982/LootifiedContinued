@@ -576,7 +576,9 @@ local function RewardEntries(q)
     local function Add(id)
         if seen[id] then return end
         seen[id] = true
-        entries[#entries + 1] = { kind = "item", h = Kit.M().item, data = { id = id, upgrade = LJ.BiS.Upgrade(id),
+        local upgrade = LJ.BiS.JournalUpgrade(id)
+        entries[#entries + 1] = { kind = "item", h = Kit.M().item, data = { id = id, upgrade = upgrade,
+            upgradeText = upgrade and (LJ.BiS.FormatJournalUpgrade(id) or L("Upgrade")) or nil,
             col = 1, cols = 1 } }
     end
     for _, id in ipairs(choice) do Add(id) end

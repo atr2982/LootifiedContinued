@@ -965,6 +965,7 @@ local function RefreshFor(message)
     UI:RefreshCurrent()
 end
 LJ:Listen("ITEMS_UPDATED", RefreshFor)
+LJ:Listen("SCORING_DISPLAY_CHANGED", RefreshFor)
 LJ:Listen("PLANS_CHANGED", RefreshFor)
 LJ:Listen("SPEC_CHANGED", RefreshFor)
 -- the classic title bar names the character, its level and spec

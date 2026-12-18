@@ -75,7 +75,8 @@ end
 
 local function LevelText(inst)
     if inst.kind == "raid" then return F("%d players", inst.size or 40) end
-    return F("Level %s", Kit.RangeText(inst.minLevel, inst.maxLevel))
+    local low, high = Lists.LevelRange(inst)
+    return F("Level %s", Kit.RangeText(low, high))
 end
 
 local function OpenCard(f)
@@ -146,6 +147,7 @@ Kit.KINDS.tile = {
     end,
     fill = function(f, d, w)
         local inst = d.inst
+        local upgrades = inst.status ~= "announced" and Lists.CountFor(inst) or 0
         local fallback = Theme.SetDungeonPicture(f.pic, inst, (w - 2) / (CARD_HEIGHT - 2))
         if fallback then
             local a = Theme.InstanceAccent(inst)
@@ -159,13 +161,14 @@ Kit.KINDS.tile = {
         local right = f.quests
         f.quests:SetShown((d.quests or 0) > 0)
         if (d.quests or 0) > 0 then f.quests:Set(tostring(d.quests), "art", "scroll") else right = nil end
-        f.ups:SetShown((d.upgrades or 0) > 0)
-        if (d.upgrades or 0) > 0 then
-            f.ups:Set(tostring(d.upgrades), "artOk", "upgrade")
+        f.ups:SetShown(upgrades > 0)
+        if upgrades > 0 then
+            f.ups:Set(tostring(upgrades), "artOk", "upgrade")
             f.ups:ClearAllPoints()
             if right then f.ups:SetPoint("RIGHT", right, "LEFT", -5, 0) else f.ups:SetPoint("BOTTOMRIGHT", -9, 8) end
         end
-        local c = Theme.RangeColor(inst.minLevel, inst.maxLevel)
+        local low, high = Lists.LevelRange(inst)
+        local c = Theme.RangeColor(low, high)
         f.fit:SetVertexColor(c[1], c[2], c[3], 1)
         f.fit:SetShown(inst.kind ~= "raid")
         f.hovered = f:IsMouseOver()
@@ -233,6 +236,7 @@ Kit.KINDS.feature = {
     end,
     fill = function(f, d, w)
         local inst = d.inst
+        local upgrades = inst.status ~= "announced" and Lists.CountFor(inst) or 0
         Theme.SetInstanceArt(f.pic, inst, (w - 2) / (FEATURE_HEIGHT - 2))
         f.pic:SetVertexColor(1, 1, 1, 1)
         f.left:SetWidth(math.floor(w * 0.62))
@@ -242,7 +246,7 @@ Kit.KINDS.feature = {
         if #inst.bosses > 0 then parts[#parts + 1] = Util.Plural(#inst.bosses, "boss", "bosses") end
         f.meta:SetText(table.concat(parts, "  ·  "))
         local defs = {}
-        if (d.upgrades or 0) > 0 then defs[#defs + 1] = { Util.Plural(d.upgrades, "upgrade", "upgrades"), "artOk", "upgrade" } end
+        if upgrades > 0 then defs[#defs + 1] = { Util.Plural(upgrades, "upgrade", "upgrades"), "artOk", "upgrade" } end
         if (d.quests or 0) > 0 then defs[#defs + 1] = { Util.Plural(d.quests, "quest", "quests"), "art", "scroll" } end
         local x = 0
         for i, chip in ipairs(f.chips) do
@@ -255,7 +259,8 @@ Kit.KINDS.feature = {
                 x = x + chip:GetWidth() + 8
             end
         end
-        local c = Theme.RangeColor(inst.minLevel, inst.maxLevel)
+        local low, high = Lists.LevelRange(inst)
+        local c = Theme.RangeColor(low, high)
         f.fit:SetVertexColor(c[1], c[2], c[3], 1)
         f.fit:SetShown(inst.kind ~= "raid")
         f.hovered = f:IsMouseOver()
@@ -545,7 +550,7 @@ function Page:ShowHome(kind)
     self:RefreshHome()
 end
 
--- The cards: the instance with the most upgrades for the character on top, the others for the level below it, then
+-- The cards: the best suggested level on top, the others for the level below it, then
 -- the next ones coming up ("My level only") or all the others by level (Classic and new Forever ones together).
 function Page:RefreshHome()
     local kind = self.kind or "dungeon"
@@ -561,7 +566,6 @@ function Page:RefreshHome()
         local row = { inst = inst }
         if inst.status ~= "announced" then
             row.quests = Lists.CardQuestCount(inst)
-            row.upgrades = Lists.CountFor(inst)
         end
         rows[#rows + 1] = row
     end
@@ -578,7 +582,7 @@ function Page:RenderHome(kind, nearOnly, level, rows)
         if Lists.IsNear(inst) and inst.status ~= "announced" then
             near[#near + 1] = d
         elseif nearOnly then
-            if inst.minLevel > level and inst.status ~= "announced" then coming[#coming + 1] = d end
+            if select(1, Lists.LevelRange(inst)) > level and inst.status ~= "announced" then coming[#coming + 1] = d end
         else
             others[#others + 1] = d
         end
@@ -604,7 +608,8 @@ function Page:RenderHome(kind, nearOnly, level, rows)
     if feature then sheet:Add("feature", feature) end
     Section(L("For your level"), F("Level %d", level), near)
     local function ByLevel(a, b)
-        if a.inst.minLevel ~= b.inst.minLevel then return a.inst.minLevel < b.inst.minLevel end
+        local amin, bmin = Lists.LevelRange(a.inst), Lists.LevelRange(b.inst)
+        if amin ~= bmin then return amin < bmin end
         return a.inst.name < b.inst.name
     end
     if nearOnly then
@@ -720,14 +725,6 @@ function Page:Groups()
     return Lists.BuildGroups(self.inst)
 end
 
--- The upgrades for the character among a group's items (the items of its Best in Slot list).
-local function CountUpgrades(g)
-    local n = 0
-    for _, e in ipairs(g.entries) do
-        if BiS.JournalUpgrade(e.id) then n = n + 1 end
-    end
-    return n
-end
 
 function Page:RefreshLeft()
     local inst = self.inst
@@ -750,7 +747,7 @@ function Page:RefreshLeft()
     self.groupY = {}
     for _, g in ipairs(groups) do
         local d = { group = g.index, selected = self.group == g.index, onClick = pick,
-            upgrades = CountUpgrades(g) }
+            upgrades = Lists.CountForGroup(self.inst, g.index) }
         if g.kind == "boss" then
             d.boss, d.text = g.boss, g.boss.name
         elseif g.kind == "trash" then
@@ -837,14 +834,9 @@ function Page:RefreshLoot()
     local spec = Player:GetActiveSpec()
     local cells, upgrades = {}, 0
     for _, e in ipairs(g.entries) do
-        local d = Kit.ItemData(e.id, spec)
-        d.upgrade = BiS.JournalUpgrade(e.id)
-        d.upgradeText = d.upgrade and BiS.FormatJournalUpgrade(e.id) or nil
-        -- Kit.ItemData initially adds a tooltip fallback for the regular BiS
-        -- target list. Journal rows use the broader dungeon-upgrade result above,
-        -- so rebuild that fallback from the same Journal score.
-        d.extraTooltip = nil
-        local upgradeTooltip = Lists.UpgradeTooltip(d.upgrade, e.id)
+        local d = { id = e.id, unusable = BiS.Unusable(Items.Get(e.id), spec), upgrade = BiS.JournalUpgrade(e.id) }
+        d.upgradeText = d.upgrade and (BiS.FormatJournalUpgrade(e.id) or L("Upgrade")) or nil
+        local upgradeTooltip = Lists.UpgradeTooltip(d.upgrade, e.id, true)
         if upgradeTooltip then d.extraTooltip = { upgradeTooltip } end
         if Lists.PassesClass(Items.Get(e.id), db.spec, d.upgrade) then
             if g.kind ~= "quests" and d.upgrade then upgrades = upgrades + 1 end

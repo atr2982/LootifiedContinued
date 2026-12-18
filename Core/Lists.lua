@@ -82,24 +82,43 @@ function Lists.BuildGroups(inst)
     return groups
 end
 
--- The upgrades of an instance for the character, counted once per boss/trash drop row just like the badges in the
--- instance sidebar. Quest rewards are shown only on the Quests tab.
-function Lists.CountFor(inst)
-    if not LJ.Modules.On("bis") then return 0 end
-    local upgrades = 0
-    for _, g in ipairs(Lists.BuildGroups(inst)) do
-        for _, e in ipairs(g.entries) do
-            if BiS.JournalUpgrade(e.id) then upgrades = upgrades + 1 end
+-- Count on demand and reuse the same results for the card and its boss groups.
+local counts = {}
+local function CountGroups(inst)
+    if counts[inst] then return counts[inst] end
+    local result = { total = 0, groups = {} }
+    if LJ.Modules.On("bis") and Player:GetActiveSpec() then
+        for _, group in ipairs(Lists.BuildGroups(inst)) do
+            local n = 0
+            for _, entry in ipairs(group.entries) do
+                if BiS.JournalUpgrade(entry.id) then n = n + 1 end
+            end
+            result.groups[group.index] = n
+            result.total = result.total + n
         end
     end
-    return upgrades
+    counts[inst] = result
+    return result
 end
+function Lists.CountFor(inst) return CountGroups(inst).total end
+function Lists.CountForGroup(inst, index) return CountGroups(inst).groups[index] or 0 end
+
+for _, message in ipairs({ "DB_READY", "SIM_BIS_CHANGED", "EQUIPMENT_CHANGED", "SPEC_CHANGED", "PLAYER_CHANGED",
+    "MODULES_CHANGED", "LIST_CHANGED", "BAGS_CHANGED", "ITEMS_UPDATED", "ITEM_DATA_UPDATED", "ITEM_STATS_CHANGED", "CONTENT_AVAILABILITY_CHANGED", "SCORING_CONTEXT_CHANGED",
+    "WINDOW_CLOSED" }) do
+    LJ:Listen(message, function() counts = {} end)
+end
+
+LJ:On("BAG_UPDATE_DELAYED", function() counts = {} end)
 
 -- The "Upgrade for you" line an item row adds to its tooltip, or nil: only while the upgrade line of the item tooltip is
 -- off in the options (it says the same).
-function Lists.UpgradeTooltip(upgrade, itemID)
+function Lists.UpgradeTooltip(upgrade, itemID, journal)
     if upgrade and not LJ.db.tooltipUpgrade then
-        return { F("Upgrade for you: %s", BiS.FormatUpgrade(itemID)), 0.34, 0.89, 0.54 }
+        local text
+        if journal then text = BiS.FormatJournalUpgrade(itemID) or L("Upgrade")
+        else text = BiS.FormatUpgrade(itemID) end
+        if text then return { F("Upgrade for you: %s", text), 0.34, 0.89, 0.54 } end
     end
 end
 
@@ -108,6 +127,44 @@ end
 ---------------------------------------------------------------------------
 -- "My level": instances whose level range touches 2 levels below to 3 levels above the character's level.
 Lists.NEAR_BELOW, Lists.NEAR_ABOVE, Lists.MAX_LEVEL = 2, 3, 60
+
+-- Activity IDs and suggested ranges from the Forever 1.60.1.71542
+-- client dungeon browser. IDs distinguish wings sharing the same map.
+-- Use the current client's suggestions when available.
+local activityLevels = {
+    RFC = { 798, 13, 18 }, HOT = { 1984, 13, 20 }, ROL = { 1982, 15, 22 },
+    DM = { 799, 17, 26 }, WC = { 796, 15, 24 }, SFK = { 800, 20, 30 },
+    BFD = { 801, 24, 32 }, EXC = { 1981, 26, 33 }, DAL = { 1983, 28, 35 },
+    GNOMER = { 803, 29, 38 }, RFK = { 804, 29, 38 }, SMGY = { 805, 30, 38 },
+    SMLIB = { 829, 33, 41 }, SMARM = { 827, 36, 44 }, SMCATH = { 828, 38, 46 },
+    DROWNED = { 1985, 35, 42 }, RFD = { 806, 37, 46 }, KROLDOK = { 1986, 40, 47 },
+    ULDA = { 807, 41, 51 }, ZF = { 808, 44, 54 }, MARA = { 809, 46, 55 },
+    ALCAZ = { 1980, 48, 55 }, ST = { 810, 50, 60 }, BRD = { 811, 52, 60 },
+    DME = { 813, 54, 60 }, LBRS = { 812, 55, 60 }, BLACKMAW = { 1979, 55, 60 },
+    DMW = { 814, 56, 60 }, DMN = { 815, 56, 60 }, SCHOLO = { 797, 58, 60 },
+    STRATLIVE = { 816, 58, 60 }, STRATUD = { 1603, 58, 60 },
+    SHAPER = { 1978, 58, 60 }, UBRS = { 837, 59, 60 },
+}
+local activityRanges, nextActivityRead = {}, 0
+function Lists.LevelRange(inst)
+    local entry = activityLevels[inst.key]
+    if not entry then return inst.minLevel, inst.maxLevel end
+    if not activityRanges[entry[1]] and GetTime() >= nextActivityRead and C_LFGList and C_LFGList.GetActivityInfoTable then
+        nextActivityRead = GetTime() + 5
+        -- Read the known activity IDs directly. The available group list can
+        -- omit activities outside the current character's range.
+        for _, activity in pairs(activityLevels) do
+            local read, info = pcall(C_LFGList.GetActivityInfoTable, activity[1])
+            if read and type(info) == "table" and type(info.minLevelSuggestion) == "number"
+                and type(info.maxLevelSuggestion) == "number"
+                and info.minLevelSuggestion > 0 and info.maxLevelSuggestion >= info.minLevelSuggestion then
+                activityRanges[activity[1]] = { info.minLevelSuggestion, info.maxLevelSuggestion }
+            end
+        end
+    end
+    local range = activityRanges[entry[1]]
+    return range and range[1] or entry[2], range and range[2] or entry[3]
+end
 function Lists.NearRange()
     local level = Player.level or 1
     return level - Lists.NEAR_BELOW, level + Lists.NEAR_ABOVE
@@ -115,7 +172,8 @@ end
 
 function Lists.IsNear(inst)
     local low, high = Lists.NearRange()
-    return inst.minLevel <= high and inst.maxLevel >= low
+    local minLevel, maxLevel = Lists.LevelRange(inst)
+    return minLevel <= high and maxLevel >= low
 end
 
 -- Show only quests this character can take that are not already complete. This keeps card badges useful as a
@@ -125,16 +183,24 @@ function Lists.CardQuestCount(inst)
     return math.max(0, total - completed)
 end
 
--- The better of two instance cards ({ inst, upgrades, quests }), the same on every page ("Best for you right now",
--- the order for the level): currently level-appropriate instances first, then more upgrades, more quests, the lower
--- level range, and name. Upcoming instances remain visible in the near-level list but cannot outrank one available now.
+-- Recommend by the browser's suggested levels. Loot and quest counts are
+-- informational and never change the recommendation.
 function Lists.Better(a, b)
     local level = Player.level or 1
-    local aAvailable, bAvailable = a.inst.minLevel <= level, b.inst.minLevel <= level
-    if aAvailable ~= bAvailable then return aAvailable end
-    if a.upgrades ~= b.upgrades then return a.upgrades > b.upgrades end
-    if a.quests ~= b.quests then return a.quests > b.quests end
-    if a.inst.minLevel ~= b.inst.minLevel then return a.inst.minLevel < b.inst.minLevel end
+    local amin, amax = Lists.LevelRange(a.inst)
+    local bmin, bmax = Lists.LevelRange(b.inst)
+    local function Band(lo, hi)
+        if level >= lo and level <= hi then return 0 end
+        if level < lo then return 1 end
+        return 2
+    end
+    local ab, bb = Band(amin, amax), Band(bmin, bmax)
+    if ab ~= bb then return ab < bb end
+    if a.inst.kind ~= b.inst.kind then return a.inst.kind == "dungeon" end
+    local ad = ab == 2 and level - amax or math.abs(level - amin)
+    local bd = bb == 2 and level - bmax or math.abs(level - bmin)
+    if ad ~= bd then return ad < bd end
+    if amin ~= bmin then return amin > bmin end
     return a.inst.name < b.inst.name
 end
 
@@ -145,9 +211,10 @@ function Lists.InstancesFor(level)
     for _, kind in ipairs({ "dungeon", "raid" }) do
         for _, inst in ipairs(LJ.instancesByKind[kind] or {}) do
             if inst.status ~= "announced" then
-                if inst.minLevel <= level + 3 and inst.maxLevel >= level - 2 then
+                local minLevel, maxLevel = Lists.LevelRange(inst)
+                if minLevel <= level + 3 and maxLevel >= level - 2 then
                     near[#near + 1] = inst
-                elseif inst.minLevel > level + 3 then
+                elseif minLevel > level + 3 then
                     later[#later + 1] = inst
                 end
             end
@@ -157,7 +224,8 @@ function Lists.InstancesFor(level)
     local chosen = near
     if upcoming then
         table.sort(later, function(a, b)
-            if a.minLevel ~= b.minLevel then return a.minLevel < b.minLevel end
+            local amin, bmin = Lists.LevelRange(a), Lists.LevelRange(b)
+            if amin ~= bmin then return amin < bmin end
             return a.name < b.name
         end)
         chosen = {}
@@ -165,9 +233,11 @@ function Lists.InstancesFor(level)
     end
     local list = {}
     for _, inst in ipairs(chosen) do
-        list[#list + 1] = { inst = inst, upgrades = Lists.CountFor(inst), quests = Lists.CardQuestCount(inst) }
+        list[#list + 1] = { inst = inst, quests = Lists.CardQuestCount(inst) }
     end
     if not upcoming then table.sort(list, Lists.Better) end
+    -- For You displays the featured dungeon and three more cards.
+    for i = 1, math.min(#list, 4) do list[i].upgrades = Lists.CountFor(list[i].inst) end
     return list, upcoming
 end
 

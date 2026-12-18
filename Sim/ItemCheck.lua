@@ -23,7 +23,8 @@ LJ.ItemCheck = ItemCheck
 -- Loot-roll frames and item tooltips can ask for the same verdict several
 -- times. Keep the equipped baseline and completed item verdicts while the
 -- character's scoring state is unchanged; a new drop only needs its own score.
-local shareCache, shareCacheCount = {}, 0
+local shareCache, shareIndex, shareCacheCount = {}, {}, 0
+local InvalidateItemComparison
 local wornTotalCache = {}
 local comparisonGeneration = 0
 local SHARE_CACHE_LIMIT = 2048
@@ -35,7 +36,7 @@ end
 
 local function ClearComparisonCaches()
     comparisonGeneration = comparisonGeneration + 1
-    shareCache, shareCacheCount, wornTotalCache = {}, 0, {}
+    shareCache, shareIndex, shareCacheCount, wornTotalCache = {}, {}, 0, {}
 end
 
 -- The item of a link: its ID, the key of its numbers (the ID; with a random suffix "ID:suffix") and whether it has a
@@ -117,7 +118,7 @@ end
 -- Score a complete loadout with the same PawnForever hit-cap rule as an item
 -- comparison. Individual item scores are assembled by Scoring.Score, then
 -- their linear hit terms are replaced by the capped total hit value.
-local function ScoreLoadout(spec, itemForSlot, linkForSlot)
+local function ScoreLoadout(spec, itemForSlot, linkForSlot, memo)
     local total, totalHit, dualWielding = 0, 0, false
     local mainID = itemForSlot("MAINHAND")
     local twoHand = mainID and LJ.BiS.IsTwoHand(mainID)
@@ -125,31 +126,46 @@ local function ScoreLoadout(spec, itemForSlot, linkForSlot)
         local itemID = itemForSlot(sheetSlot)
         if itemID and not (sheetSlot == "OFFHAND" and twoHand) then
             local link = linkForSlot and linkForSlot(sheetSlot)
-            local stats = link and Scoring.GetStatsForLink(link)
-            if not (stats and next(stats)) then stats = Scoring.GetStats(itemID) end
-            if not stats then return nil end
-            local _, _, _, equipLoc, _, classID = C_Item.GetItemInfoInstant(itemID)
-            local dataSlot
-            if sheetSlot == "MAINHAND" then
-                dataSlot = LJ.BiS.IsTwoHand(itemID) and "TWOHAND" or "MAINHAND"
-            elseif sheetSlot == "OFFHAND" then
-                dataSlot = "OFFHAND"
-            elseif sheetSlot == "RANGED" then
-                dataSlot = LJ.BiS.ResolveDataSlot(spec, sheetSlot) or Scoring.EQUIPLOC_SLOTS[equipLoc]
-            else
-                dataSlot = LJ.BiS.ResolveDataSlot(spec, sheetSlot) or sheetSlot
+            local slotMemo = memo and memo[sheetSlot]
+            local entry = slotMemo and slotMemo[itemID]
+            if entry and entry.link ~= link then entry = nil end
+            if not entry then
+                local stats = link and Scoring.GetStatsForLink(link)
+                if not (stats and next(stats)) then stats = Scoring.GetStats(itemID) end
+                if not stats then return nil end
+                local _, _, _, equipLoc, _, classID = C_Item.GetItemInfoInstant(itemID)
+                local dataSlot
+                if sheetSlot == "MAINHAND" then
+                    dataSlot = LJ.BiS.IsTwoHand(itemID) and "TWOHAND" or "MAINHAND"
+                elseif sheetSlot == "OFFHAND" then
+                    dataSlot = "OFFHAND"
+                elseif sheetSlot == "RANGED" then
+                    dataSlot = LJ.BiS.ResolveDataSlot(spec, sheetSlot) or Scoring.EQUIPLOC_SLOTS[equipLoc]
+                else
+                    dataSlot = LJ.BiS.ResolveDataSlot(spec, sheetSlot) or sheetSlot
+                end
+                local score = Scoring.Score(itemID, spec, dataSlot, true, stats)
+                if score == nil then return nil end
+                entry = { link = link, score = score, hit = Scoring.HitStatPercent(stats, spec), weapon = classID == 2 }
+                if memo then
+                    slotMemo = slotMemo or {}
+                    memo[sheetSlot] = slotMemo
+                    slotMemo[itemID] = entry
+                end
             end
-            local score = Scoring.Score(itemID, spec, dataSlot, true, stats)
-            if score == nil then return nil end
-            total = total + score
-            totalHit = totalHit + Scoring.HitStatPercent(stats, spec)
-            if sheetSlot == "OFFHAND" and classID == 2 then dualWielding = true end
+            total = total + entry.score
+            totalHit = totalHit + entry.hit
+            if sheetSlot == "OFFHAND" and entry.weapon then dualWielding = true end
         end
     end
 
-    local equippedSlots = {}
-    for slotID = 1, 18 do equippedSlots[#equippedSlots + 1] = slotID end
-    local baseHit = Scoring.HitContext(spec, equippedSlots, dualWielding)
+    local baseHit = memo and memo.baseHit
+    if baseHit == nil then
+        local equippedSlots = {}
+        for slotID = 1, 18 do equippedSlots[#equippedSlots + 1] = slotID end
+        baseHit = Scoring.HitContext(spec, equippedSlots, dualWielding)
+        if memo then memo.baseHit = baseHit end
+    end
     if baseHit == nil then return nil end
     local hitWeight = LJ.UpgradeScoring.Weights(spec).Hit or 0
     local beyond = dualWielding and 0.4 or 0
@@ -179,8 +195,11 @@ ItemCheck.WornTotal = WornTotal
 -- most above it) and what it adds to the whole gear in percent (WornTotal; nil when nothing worn scores); nil while
 -- the stats of the item or of what is worn there are not known yet.
 local function Estimate(spec, id, link, facts, comparisonOptions)
-    local stats = Scoring.GetStatsForLink(link)
-    local _, _, hasSuffix = Parse(link)
+    local stats
+    if link then stats = Scoring.GetStatsForLink(link)
+    else stats = Scoring.GetCatalogStats(id) or Scoring.GetStats(id) end
+    local hasSuffix
+    if link then local _, _, suffix = Parse(link); hasSuffix = suffix end
     if (not stats or not next(stats)) and not hasSuffix then
         if Items.IsShipped(id) then
             stats = Scoring.GetStats(id)
@@ -236,15 +255,14 @@ end
 
 -- An item by the stat weights of a spec (Percent: the tooltips and the boxes):
 -- { better, pct, replaces } as Estimate gives them; nil while its stats or those of what is worn there are not known.
-function ItemCheck.Share(spec, link, comparisonOptions)
-    if not spec or type(link) ~= "string" or LJ.Util.IsSecret(link) then return nil end
+local function ShareItem(spec, link, id, comparisonOptions)
+    if not spec then return nil end
     local state = ComparisonState(spec)
     local byLink = shareCache[state]
-    local cacheLink = comparisonOptions and comparisonOptions.equippedOnly and ("roll:" .. link) or link
+    local cacheLink = link and (comparisonOptions and comparisonOptions.equippedOnly and ("roll:" .. link) or link) or id
     local cached = byLink and byLink[cacheLink]
     if cached ~= nil then return cached end
-    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(link)
-    local id = Parse(link)
+    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(link or id)
     local facts = { id = id, equipLoc = equipLoc, classID = classID, subclassID = subclassID }
     if not Player:CanClassUse(facts, spec.class) then return nil end
     local better, replaces, pct, points, score, current, slot, replacesLink = Estimate(spec, id, link, facts, comparisonOptions)
@@ -254,11 +272,27 @@ function ItemCheck.Share(spec, link, comparisonOptions)
     byLink = byLink or {}
     shareCache[state] = byLink
     byLink[cacheLink] = result
+    local index = shareIndex[id] or {}
+    shareIndex[id] = index
+    index[#index + 1] = { state = state, key = cacheLink }
     shareCacheCount = shareCacheCount + 1
     if shareCacheCount > SHARE_CACHE_LIMIT then
-        shareCache, shareCacheCount = {}, 0
+        shareCache, shareIndex, shareCacheCount = {}, {}, 0
     end
     return result
+end
+
+function ItemCheck.Share(spec, link, comparisonOptions)
+    if type(link) ~= "string" or LJ.Util.IsSecret(link) then return nil end
+    local id = Parse(link)
+    return ShareItem(spec, link, id, comparisonOptions)
+end
+
+-- Dungeon and quest catalog entries have no random suffix. Compare their
+-- current item stats directly without constructing a tooltip link per row.
+function ItemCheck.ShareItem(spec, id)
+    if type(id) ~= "number" then return nil end
+    return ShareItem(spec, nil, id)
 end
 
 -- Warm the small equipped baseline before loot popups can arrive. If a scoring
@@ -268,15 +302,15 @@ local function ContextChanged()
 end
 
 for _, message in ipairs({ "EQUIPMENT_CHANGED", "PLAYER_CHANGED", "SPEC_CHANGED",
-    "CONTENT_AVAILABILITY_CHANGED" }) do
+    "CONTENT_AVAILABILITY_CHANGED", "SCORING_CONTEXT_CHANGED", "BAGS_CHANGED" }) do
     LJ:Listen(message, ContextChanged)
 end
-for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED",
+for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED",
     "TRAIT_CONFIG_LIST_UPDATED" }) do
     LJ:On(event, ContextChanged)
 end
 LJ:On("PLAYER_ENTERING_WORLD", ContextChanged)
-LJ:Listen("ITEM_DATA_UPDATED", function(_, itemID)
+local function ItemChanged(_, itemID)
     if not itemID then return end
     InvalidateItemComparison(itemID)
     for slotID = 1, 18 do
@@ -285,7 +319,9 @@ LJ:Listen("ITEM_DATA_UPDATED", function(_, itemID)
             break
         end
     end
-end)
+end
+LJ:Listen("ITEM_DATA_UPDATED", ItemChanged)
+LJ:Listen("ITEM_STATS_CHANGED", ItemChanged)
 
 -- An item in a sheet slot by a spec's stat weights against what is worn in that slot (a two-hander in the main hand:
 -- against both hands): its gain relative to the replaced item, matching item tooltips; use whole-gear share only when
@@ -388,16 +424,17 @@ function ItemCheck.Get(link, comparisonOptions)
         replaces = slots[1] and GetInventoryItemID("player", SimBiS.INV_SLOT[slots[1]]) }
 end
 
-local function InvalidateItemComparison(itemID)
-    local wanted = tostring(itemID)
-    for _, byLink in pairs(shareCache) do
-        for link in pairs(byLink) do
-            if link:match("item:(%d+)") == wanted then
-                byLink[link] = nil
-                shareCacheCount = math.max(0, shareCacheCount - 1)
-            end
+InvalidateItemComparison = function(itemID)
+    local entries = shareIndex[itemID]
+    if not entries then return end
+    for _, entry in ipairs(entries) do
+        local byLink = shareCache[entry.state]
+        if byLink and byLink[entry.key] then
+            byLink[entry.key] = nil
+            shareCacheCount = shareCacheCount - 1
         end
     end
+    shareIndex[itemID] = nil
 end
 
 ---------------------------------------------------------------------------

@@ -28,19 +28,14 @@ local ACTION_GAP = 10    -- between a step's action button and the buttons below
 ---------------------------------------------------------------------------
 -- What the steps show
 ---------------------------------------------------------------------------
--- The dungeon of the journal steps: of those around the character's level (as "My level" in the list), the one with
--- the most upgrades; else the first dungeon with known bosses.
+-- The dungeon of the journal steps follows the same level ordering as For You.
 local function PickInstance()
-    local level = Player.level or 1
-    local best, bestCount, first
+    local best, first
     for _, inst in ipairs(LJ.instancesByKind.dungeon or {}) do
         if #inst.bosses > 0 then
             first = first or inst
-            if inst.minLevel <= level + 3 and inst.maxLevel >= level - 2 then
-                local count = LJ.Lists.CountFor(inst)
-                if not best or count > bestCount then
-                    best, bestCount = inst, count
-                end
+            if LJ.Lists.IsNear(inst) and (not best or LJ.Lists.Better({ inst = inst }, { inst = best })) then
+                best = inst
             end
         end
     end

@@ -1,3 +1,13 @@
+## 1.2.0.55 — 2026-12-18
+
+- Recommend dungeons in For You and the Journal by the Forever dungeon browser's suggested levels. Upgrade and quest counts no longer determine the recommendation.
+- Show the browser's suggested level ranges on dungeon cards and tooltips, and use the same level ordering in the tour.
+- Reduce scoring work when opening the Journal and Best in Slot. Remove the frame-by-frame scoring batches and reuse equipped comparisons and dungeon upgrade counts.
+- Use direct gear comparisons for Journal quest rewards and keep their upgrade tooltips and percentages consistent with the Journal.
+- Keep scores current when changing equipment, specs, talents, levels, bags, or relevant combat stats. Refresh the display when those scoring inputs change.
+- Avoid recalculating gear scores when only the XP bar changes.
+- Use collected item stats for bulk rankings and refresh affected results when an individual item's live stats differ.
+
 ## 1.2.0.54 — 2026-12-16
 
 - Complete the Blackmaw Reclamation prerequisite chain and add pickup and turn-in locations for its steps.

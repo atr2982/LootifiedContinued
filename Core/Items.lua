@@ -86,9 +86,9 @@ local function HasAvailableQuestSource(itemID)
     return false
 end
 
--- True when at least one verified way to obtain an item is currently open. This is checked by all active BiS paths;
--- the database can still retain future/reference records for browsing.
-function Items.IsAvailableNow(itemID)
+-- Availability is shared by every list and changes when the calendar opens a source.
+local availableNow = {}
+local function ComputeAvailableNow(itemID)
     if UNRELEASED_ITEMS[itemID] then return false end
     local requiredRaid = REQUIRED_RAID[itemID]
     if requiredRaid then return Items.IsInstanceAvailable(requiredRaid) end
@@ -117,12 +117,23 @@ function Items.IsAvailableNow(itemID)
     end
     return not hasLockedSource
 end
+function Items.IsAvailableNow(itemID)
+    local value = availableNow[itemID]
+    if value == nil then
+        value = ComputeAvailableNow(itemID)
+        availableNow[itemID] = value
+    end
+    return value
+end
 
 local availabilityFrame = CreateFrame("Frame")
 local lastAvailabilityKey
 function Items.RefreshAvailability()
     local key = Items.AvailabilityKey()
-    if lastAvailabilityKey and key ~= lastAvailabilityKey then LJ:Fire("CONTENT_AVAILABILITY_CHANGED") end
+    if key ~= lastAvailabilityKey then
+        availableNow = {}
+        if lastAvailabilityKey then LJ:Fire("CONTENT_AVAILABILITY_CHANGED") end
+    end
     lastAvailabilityKey = key
 end
 availabilityFrame:RegisterEvent("PLAYER_LOGIN")
@@ -1417,8 +1428,14 @@ Items.ARMOR_SLOTS = { INVTYPE_HEAD = true, INVTYPE_SHOULDER = true, INVTYPE_CHES
     INVTYPE_WRIST = true, INVTYPE_HAND = true, INVTYPE_WAIST = true, INVTYPE_LEGS = true, INVTYPE_FEET = true }
 
 -- The list's armor kind of an item ("cloth" ... "plate"); nil outside the armor slots and their four kinds.
-local function ArmorChoice(itemID)
-    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+local function ArmorChoice(itemID, facts)
+    local equipLoc, classID, subclassID
+    if facts then
+        equipLoc, classID, subclassID = facts.equipLoc, facts.classID, facts.subclassID
+    else
+        local _, _, _, loc, _, class, sub = C_Item.GetItemInfoInstant(itemID)
+        equipLoc, classID, subclassID = loc, class, sub
+    end
     return classID == 4 and Items.ARMOR_SLOTS[equipLoc] and Items.LIST_ARMOR[subclassID] or nil
 end
 
@@ -1476,9 +1493,9 @@ end
 -- Does the list take the item for a class at a level: its armor kind is picked (the armor slots) and one of its
 -- sources is (a drop: at least the list's drop chance). Kept per class and level until the list changes.
 local inList = {}
-function Items.InList(itemID, class, level, ignoreSources)
+function Items.InList(itemID, class, level, ignoreSources, facts)
     if not Items.IsAvailableNow(itemID) then return false end
-    local key = class .. level .. ":" .. Items.AvailabilityKey() .. (ignoreSources and ":fallback" or "")
+    local key = class .. ":" .. level .. (ignoreSources and ":fallback" or "")
     local known = inList[key]
     if not known then
         known = {}
@@ -1487,7 +1504,7 @@ function Items.InList(itemID, class, level, ignoreSources)
     local yes = known[itemID]
     if yes == nil then
         local list = LJ.cdb.list
-        local armor = ArmorChoice(itemID)
+        local armor = ArmorChoice(itemID, facts)
         if armor and not list[armor] then
             yes = false
         elseif ignoreSources then
@@ -1504,6 +1521,7 @@ function Items.InList(itemID, class, level, ignoreSources)
                 or (list.crafted and LJ.Data.Crafted[itemID] ~= nil)
                 or (list.world and random)
         end
+        yes = yes or false
         known[itemID] = yes
     end
     return yes
@@ -1533,8 +1551,9 @@ function Items.ResetList()
 end
 
 LJ:Listen("LIST_CHANGED", function() inList = {} end)
+LJ:Listen("CONTENT_AVAILABILITY_CHANGED", function() inList, availableNow = {}, {} end)
 -- (the character's saved list replaces the defaults)
-LJ:Listen("DB_READY", function() inList = {} end)
+LJ:Listen("DB_READY", function() inList, availableNow = {}, {} end)
 
 -- True when the stats of an item are known without asking the server: read this session, saved in an earlier
 -- one, or shipped with the addon (checked without reading them).

@@ -107,6 +107,7 @@ local EQUIP_PATTERNS = {
 
 local statCache = {}
 local liveStats = {}   -- [itemID] = true when statCache holds stats read from the client this session
+local InvalidateRankingsForItem
 
 -- The client item-stat API can flatten a target-only Equip bonus into an
 -- ordinary stat (for example, Seal of the Dawn's Undead-only Attack Power).
@@ -175,10 +176,6 @@ local function ParseTooltipData(data, stats)
     end
 end
 
-local function ParseTooltip(itemID, stats)
-    ParseTooltipData(C_TooltipInfo.GetItemByID(itemID), stats)
-end
-
 local function ParseWeaponTooltip(data, stats)
     if not (data and data.lines) then return end
     for _, line in ipairs(data.lines) do
@@ -201,6 +198,15 @@ end
 -- the game (bags, bank, vendors, auction house, other players). Not written to the item cache.
 -- nil while the client has no data for the item yet.
 local linkStats, linkStatsCount = {}, 0
+local function InvalidateItemLinks(itemID)
+    local prefix = "item:" .. itemID .. ":"
+    for link in pairs(linkStats) do
+        if link:find(prefix, 1, true) or link:match("item:(%d+)$") == tostring(itemID) then
+            linkStats[link] = nil
+            linkStatsCount = math.max(0, linkStatsCount - 1)
+        end
+    end
+end
 function Scoring.GetStatsForLink(link)
     if type(link) ~= "string" or LJ.Util.IsSecret(link) then return nil end
     local cached = linkStats[link]
@@ -227,8 +233,9 @@ function Scoring.GetStatsForLink(link)
             stats[stat] = (stats[stat] or 0) + value
         end
     end
-    ParseTooltipData(C_TooltipInfo.GetHyperlink(link), stats)
-    ParseWeaponTooltip(C_TooltipInfo.GetHyperlink(link), stats)
+    local tooltip = C_TooltipInfo.GetHyperlink(link)
+    ParseTooltipData(tooltip, stats)
+    ParseWeaponTooltip(tooltip, stats)
     if linkStatsCount > 400 then linkStats, linkStatsCount = {}, 0 end
     linkStats[link] = stats
     linkStatsCount = linkStatsCount + 1
@@ -238,6 +245,18 @@ end
 -- Stats read or looked up earlier in this session (nil when there are none yet).
 function Scoring.GetCachedStats(itemID)
     return statCache[itemID]
+end
+
+-- Catalog rows can be compared from the collected data without asking the
+-- client to build a tooltip for every drop. Individual item views still use
+-- GetStats to check the live record when it is available.
+function Scoring.GetCatalogStats(itemID)
+    local stats = statCache[itemID]
+    if not stats then
+        stats = Items.GetKnownStats(itemID, {})
+        if stats then statCache[itemID] = stats end
+    end
+    return stats
 end
 
 -- The stats the client itself gives for an item it has the data of: its stat table and the "Equip:" lines of its
@@ -255,8 +274,9 @@ function Scoring.ClientStats(itemID)
             end
         end
     end
-    ParseTooltip(itemID, stats)
-    ParseWeaponTooltip(C_TooltipInfo.GetItemByID(itemID), stats)
+    local tooltip = C_TooltipInfo.GetItemByID(itemID)
+    ParseTooltipData(tooltip, stats)
+    ParseWeaponTooltip(tooltip, stats)
     return stats
 end
 
@@ -268,14 +288,33 @@ function Scoring.GetStats(itemID)
     if Items.IsShipped(itemID) then
         -- The shipped snapshot is a fallback, not a live override. Forever can change an existing item's stats
         -- without changing its ID; once the client has that item cached, prefer its current stats and Equip lines.
-        if not liveStats[itemID] then
+        if not liveStats[itemID] and C_Item.IsItemDataCachedByID(itemID) then
             local rec = Items.GetLive(itemID)
             if rec and rec.live then
                 local current = Scoring.ClientStats(itemID)
                 if next(current) ~= nil then
+                    -- Rankings use the collected snapshot until an item is
+                    -- inspected. Rebuild affected rankings if the live data differs.
+                    local snapshot = Items.GetShippedStats(itemID)
+                    local changed = not snapshot
+                    if snapshot then
+                        for key, value in pairs(current) do
+                            if snapshot[key] ~= value then changed = true; break end
+                        end
+                        if not changed then
+                            for key, value in pairs(snapshot) do
+                                if current[key] ~= value then changed = true; break end
+                            end
+                        end
+                    end
                     statCache[itemID] = current
                     liveStats[itemID] = true
                     Items.SaveStats(itemID, current)
+                    if changed and InvalidateRankingsForItem then
+                        InvalidateItemLinks(itemID)
+                        InvalidateRankingsForItem(itemID)
+                        LJ:Fire("ITEM_STATS_CHANGED", itemID)
+                    end
                     return current
                 end
             end
@@ -363,15 +402,27 @@ function Scoring.HitCap(spec)
     return Player.level >= 60 and 8 or 6
 end
 
+-- A comparison pass repeatedly uses the same equipped links and hit baseline.
+-- Keep them until the character or item data changes.
+local equippedStats, playerHitTotals, replacements, weaponContexts, bagPartners = {}, {}, {}, {}, {}
+local function ClearComparisonBaselines()
+    equippedStats, playerHitTotals, replacements, weaponContexts, bagPartners = {}, {}, {}, {}, {}
+end
+
 local function EquippedStats(slotID)
     local itemID = Player:GetEquippedItemID(slotID)
     if not itemID then return nil end
     local link = Player:GetEquippedLink(slotID)
+    local cached = equippedStats[slotID]
+    if cached and cached.id == itemID and cached.link == link then return cached.stats end
     local stats = link and Scoring.GetStatsForLink(link)
-    return stats and next(stats) and stats or Scoring.GetStats(itemID)
+    stats = stats and next(stats) and stats or Scoring.GetStats(itemID)
+    if stats then equippedStats[slotID] = { id = itemID, link = link, stats = stats } end
+    return stats
 end
 
 local function PlayerHitTotal(kind)
+    if playerHitTotals[kind] ~= nil then return playerHitTotals[kind] end
     local rating, modifier
     if type(GetCombatRatingBonus) == "function" then
         local ok, value = pcall(GetCombatRatingBonus, kind.rating)
@@ -381,7 +432,11 @@ local function PlayerHitTotal(kind)
         local ok, value = pcall(_G[kind.modifier])
         if ok then modifier = PlainNumber(value) end
     end
-    if rating ~= nil or modifier ~= nil then return (rating or 0) + (modifier or 0) end
+    if rating ~= nil or modifier ~= nil then
+        local total = (rating or 0) + (modifier or 0)
+        playerHitTotals[kind] = total
+        return total
+    end
 
     -- Same fallback as PawnForever: sum the parsed hit from the currently
     -- equipped items when the client does not expose readable hit APIs.
@@ -390,6 +445,7 @@ local function PlayerHitTotal(kind)
         local id = Player:GetEquippedItemID(slotID)
         if id then total = total + ItemHitPct(EquippedStats(slotID), kind) end
     end
+    playerHitTotals[kind] = total
     return total
 end
 
@@ -542,24 +598,26 @@ function Scoring.Score(itemID, spec, slotKey, atCurrentLevel, stats, hitBase, du
     -- that type (or the candidate weapon itself). Preserve the type from the
     -- client's stat keys instead of flattening every weapon skill together.
     score = score + (s.WeaponSkill or 0) * W(w, "WeaponSkill")
-    local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
-    if W(w, "WeaponSkill") ~= 0 and classID == 2 then
-        local wielded = {}
-        for _, equipSlot in ipairs({ 16, 17, 18 }) do
-            local equippedID = GetInventoryItemID("player", equipSlot)
-            if equippedID then
-                local equippedClass, equippedSubclass = select(6, C_Item.GetItemInfoInstant(equippedID))
-                if equippedClass == 2 and equippedSubclass ~= nil then wielded[equippedSubclass] = true end
+    if W(w, "WeaponSkill") ~= 0 then
+        local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+        if classID == 2 then
+            local wielded = {}
+            for _, equipSlot in ipairs({ 16, 17, 18 }) do
+                local equippedID = GetInventoryItemID("player", equipSlot)
+                if equippedID then
+                    local equippedClass, equippedSubclass = select(6, C_Item.GetItemInfoInstant(equippedID))
+                    if equippedClass == 2 and equippedSubclass ~= nil then wielded[equippedSubclass] = true end
+                end
             end
-        end
-        if subclassID ~= nil then wielded[subclassID] = true end
-        for key, subclasses in pairs(WEAPON_SKILL_SUBCLASSES) do
-            local value = s[key] or 0
-            if value ~= 0 then
-                for _, weaponSubclass in ipairs(subclasses) do
-                    if wielded[weaponSubclass] then
-                        score = score + value * W(w, "WeaponSkill")
-                        break
+            if subclassID ~= nil then wielded[subclassID] = true end
+            for key, subclasses in pairs(WEAPON_SKILL_SUBCLASSES) do
+                local value = s[key] or 0
+                if value ~= 0 then
+                    for _, weaponSubclass in ipairs(subclasses) do
+                        if wielded[weaponSubclass] then
+                            score = score + value * W(w, "WeaponSkill")
+                            break
+                        end
                     end
                 end
             end
@@ -805,19 +863,35 @@ function Scoring.GetAllItemIDs()
     return list
 end
 
--- The all-item catalog also contains consumables and quest objects. Cache just records the current Forever client
--- identifies as equippable for the Best in Slot fallback scan.
-local catalogGearIDs
+-- ForeverDB inventoryTypeId follows the documented Enum.InventoryType values.
+-- Narrow the fallback scan with those values; Rank checks the live type before
+-- scoring. Unknown types and records use the client directly.
+local inventoryLoc = {
+    [0] = "", [1] = "INVTYPE_HEAD", [2] = "INVTYPE_NECK", [3] = "INVTYPE_SHOULDER", [4] = "",
+    [5] = "INVTYPE_CHEST", [6] = "INVTYPE_WAIST", [7] = "INVTYPE_LEGS", [8] = "INVTYPE_FEET",
+    [9] = "INVTYPE_WRIST", [10] = "INVTYPE_HAND", [11] = "INVTYPE_FINGER", [12] = "INVTYPE_TRINKET",
+    [13] = "INVTYPE_WEAPON", [14] = "INVTYPE_SHIELD", [15] = "INVTYPE_RANGED", [16] = "INVTYPE_CLOAK",
+    [17] = "INVTYPE_2HWEAPON", [18] = "", [19] = "", [20] = "INVTYPE_ROBE", [21] = "INVTYPE_WEAPONMAINHAND",
+    [22] = "INVTYPE_WEAPONOFFHAND", [23] = "INVTYPE_HOLDABLE", [24] = "", [25] = "INVTYPE_THROWN",
+    [26] = "INVTYPE_RANGEDRIGHT", [27] = "", [28] = "INVTYPE_RELIC",
+}
+local catalogGearIDs, catalogLocs
 function Scoring.GetCatalogGearIDs()
     if catalogGearIDs then return catalogGearIDs end
-    local list = {}
+    local list, locations = {}, {}
+    local records = LJ.Data.ForeverDB and LJ.Data.ForeverDB.items or {}
     for _, id in ipairs(Scoring.GetAllItemIDs()) do
-        if not IsUnconfirmedForeverItem(id) then
+        local record = records[id]
+        local loc = record and inventoryLoc[record.inventoryTypeId]
+        if loc == nil then
             local itemID, _, _, equipLoc = C_Item.GetItemInfoInstant(id)
-            if itemID and equipLoc and equipLoc ~= "" then list[#list + 1] = id end
+            loc = itemID and equipLoc or ""
+        end
+        if loc ~= "" and not IsUnconfirmedForeverItem(id) then
+            list[#list + 1], locations[id] = id, loc
         end
     end
-    catalogGearIDs = list
+    catalogGearIDs, catalogLocs = list, locations
     return list
 end
 
@@ -835,21 +909,22 @@ function Scoring.InvalidateCache()
     rankingCache, rankingCount = {}, 0
 end
 
--- A newly loaded item can replace its shipped fallback stats with the live
--- Forever record. Invalidate only rankings that considered that item.
-function Scoring.InvalidateItem(itemID)
-    if not itemID then return end
-    statCache[itemID], liveStats[itemID] = nil, nil
-    local linkPrefix = "item:" .. itemID .. ":"
-    for link in pairs(linkStats) do
-        if link:find(linkPrefix, 1, true) then linkStats[link] = nil end
-    end
+InvalidateRankingsForItem = function(itemID)
     for key, ranking in pairs(rankingCache) do
         if ranking.itemIDs and ranking.itemIDs[itemID] then
             rankingCache[key] = nil
             rankingCount = math.max(0, rankingCount - 1)
         end
     end
+end
+
+-- A newly loaded item can replace its shipped fallback stats with the live
+-- Forever record. Invalidate only rankings that considered that item.
+function Scoring.InvalidateItem(itemID)
+    if not itemID then return end
+    statCache[itemID], liveStats[itemID] = nil, nil
+    InvalidateItemLinks(itemID)
+    InvalidateRankingsForItem(itemID)
 end
 
 -- Ranks every known item for a spec, grouped by slot: the items its list takes (Items.InList: the sources the player
@@ -878,15 +953,29 @@ function Scoring.RankAll(spec, opts)
     local function Rank(id, world, sourceFallback, fallbackSlots)
         -- an item without server data (the shipped list, or this game version's answers) is not in the game
         if Items.IsKnownMissing(id) then return end
+        if fallbackSlots and catalogLocs and catalogLocs[id] then
+            facts.equipLoc = catalogLocs[id]
+            local possible = false
+            for _, slot in ipairs(Scoring.GetItemSlots(facts, class, level)) do
+                if fallbackSlots[slot] then possible = true; break end
+            end
+            if not possible then return end
+        end
         local itemID, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(id)
         if not itemID or not equipLoc or equipLoc == "" then return end   -- not in this client, or not gear
         facts.id, facts.equipLoc, facts.classID, facts.subclassID = id, equipLoc, classID, subclassID
+        local slots = Scoring.GetItemSlots(facts, class, level)
+        local hasSlot = false
+        for _, slot in ipairs(slots) do
+            if not fallbackSlots or fallbackSlots[slot] then hasSlot = true; break end
+        end
+        if not hasSlot then return end
         if not Player:CanClassUse(facts, class, level) then return end
         if Items.IsOtherFaction(id) then return end
         -- the character's own list: not with a profession it lacks (Scoring.MissingSkill)
         if own and Scoring.MissingSkill(id) then return end
         -- only what the list takes (a quest of the other faction or another class gives none)
-        if not Items.InList(id, class, level, sourceFallback) then return end
+        if not Items.InList(id, class, level, sourceFallback, facts) then return end
         rankedItems[id] = true
         -- Fallback is explicitly the best available catalog candidate when enabled sources have no item for a slot.
         -- The Forever item catalog proves the item exists; missing source/stat coverage must not make the slot blank.
@@ -905,18 +994,20 @@ function Scoring.RankAll(spec, opts)
         if world and not Items.HasKnownStats(id) and not sourceFallback then return end
         if maxLevel and Items.UseLevelFrom(id, minLevel, itemLevel) > maxLevel then return end
         -- stats read this session, then saved or shipped ones; unknown stats come from the client or the server
-        -- The ID cache can contain an older shipped snapshot. The scorer used
-        -- by links and tooltips prefers the current Forever client record, so
-        -- ranking must ask the same source first as soon as it is available.
+        -- Use the collected catalog for the bulk pass. Live stats already
+        -- read for individual items take precedence and invalidate old ranks.
         local stats
-        if not stats and sourceFallback then
+        if Items.IsShipped(id) then
+            -- The collected data covers the catalog without opening a tooltip
+            -- for every candidate. Prefer live data already read for this item.
+            stats = liveStats[id] and statCache[id] or Items.GetKnownStats(id, scratchStats)
+        elseif sourceFallback then
             -- For fallback catalog scans, use client stats only when already
             -- known; never trigger item requests for thousands of unrelated gear.
             if Items.HasKnownStats(id) then stats = Scoring.GetStats(id) end
             stats = stats or Items.GetKnownStats(id, scratchStats)
         else
-            -- Match tooltip scoring: prefer the scorer's live Forever item data,
-            -- then use the shipped snapshot only when the client has none.
+            -- Items without a collected record still use the normal client reader.
             stats = Scoring.GetStats(id) or Scoring.GetCachedStats(id) or Items.GetKnownStats(id, scratchStats)
         end
         if not stats and sourceFallback then
@@ -929,7 +1020,7 @@ function Scoring.RankAll(spec, opts)
             if not Items.IsShipped(id) then waiting[#waiting + 1] = id end
             return
         end
-        for _, slot in ipairs(Scoring.GetItemSlots(facts, class, level)) do
+        for _, slot in ipairs(slots) do
             if not fallbackSlots or fallbackSlots[slot] then
                 local hitContext = rankHitContexts[slot]
                 if not hitContext then
@@ -1054,7 +1145,7 @@ end
 
 -- Score the exact equipped slot PawnForever would replace, including each
 -- ring/trinket independently and the two hands together for a two-hand slot.
-function Scoring.GetReplacementScore(spec, slot)
+local function ReplacementScore(spec, slot)
     local dualID = Player:GetEquippedItemID(17)
     local dualClass = dualID and select(6, C_Item.GetItemInfoInstant(dualID))
     local dualWielding = dualClass == 2
@@ -1080,6 +1171,21 @@ function Scoring.GetReplacementScore(spec, slot)
     return best or 0, bestID, bestLink, bestHit, dualWielding
 end
 
+function Scoring.GetReplacementScore(spec, slot)
+    if not spec then return nil end
+    local bySlot = replacements[spec]
+    local result = bySlot and bySlot[slot]
+    if result then return result[1], result[2], result[3], result[4], result[5] end
+    local score, id, link, hit, dual = ReplacementScore(spec, slot)
+    -- Missing item data must be retried when the client supplies it.
+    if score ~= nil and hit ~= nil then
+        bySlot = bySlot or {}
+        replacements[spec] = bySlot
+        bySlot[slot] = { score, id, link, hit, dual }
+    end
+    return score, id, link, hit, dual
+end
+
 function Scoring.GetRankHitContext(spec, slot)
     local dualID = Player:GetEquippedItemID(17)
     local dualClass = dualID and select(6, C_Item.GetItemInfoInstant(dualID))
@@ -1095,20 +1201,28 @@ end
 -- the different off-hand weights and a usable bag partner when replacing a
 -- two-hander. The result is still built only from Scoring.Score.
 function Scoring.CompareWeapon(itemID, spec, candidateStats, equipLoc, allowBagPartner)
-    local mainID, offID = Player:GetEquippedItemID(16), Player:GetEquippedItemID(17)
-    local mainLoc = mainID and select(4, C_Item.GetItemInfoInstant(mainID))
-    local mainStats = mainID and EquippedStats(16)
-    local offStats = offID and EquippedStats(17)
-    if (mainID and not mainStats) or (offID and not offStats) then return nil end
-
-    local offClass = offID and select(6, C_Item.GetItemInfoInstant(offID))
-    local offIsWeapon = offClass == 2
-    local canDual = Player:CanDualWield(spec.class)
-    local hitBase = Scoring.HitContext(spec, { 16, 17 }, offIsWeapon)
-    if hitBase == nil then return nil end
-    local currentMain = mainID and Scoring.Score(mainID, spec, mainLoc == "INVTYPE_2HWEAPON" and "TWOHAND" or "MAINHAND",
-        true, mainStats, hitBase, offIsWeapon) or 0
-    local currentOff = offID and offIsWeapon and Scoring.Score(offID, spec, "OFFHAND", true, offStats, hitBase, offIsWeapon) or 0
+    local context = weaponContexts[spec]
+    if not context then
+        local mainID, offID = Player:GetEquippedItemID(16), Player:GetEquippedItemID(17)
+        local mainLoc = mainID and select(4, C_Item.GetItemInfoInstant(mainID))
+        local mainStats = mainID and EquippedStats(16)
+        local offStats = offID and EquippedStats(17)
+        if (mainID and not mainStats) or (offID and not offStats) then return nil end
+        local offClass = offID and select(6, C_Item.GetItemInfoInstant(offID))
+        local offIsWeapon = offClass == 2
+        local hitBase = Scoring.HitContext(spec, { 16, 17 }, offIsWeapon)
+        if hitBase == nil then return nil end
+        local currentMain = mainID and Scoring.Score(mainID, spec, mainLoc == "INVTYPE_2HWEAPON" and "TWOHAND" or "MAINHAND",
+            true, mainStats, hitBase, offIsWeapon) or 0
+        local currentOff = offID and offIsWeapon and Scoring.Score(offID, spec, "OFFHAND", true, offStats, hitBase, offIsWeapon) or 0
+        context = { mainID = mainID, offID = offID, mainLoc = mainLoc, mainStats = mainStats,
+            offIsWeapon = offIsWeapon, canDual = Player:CanDualWield(spec.class), hitBase = hitBase,
+            currentMain = currentMain, currentOff = currentOff }
+        weaponContexts[spec] = context
+    end
+    local mainID, offID, mainLoc, mainStats = context.mainID, context.offID, context.mainLoc, context.mainStats
+    local offIsWeapon, canDual, hitBase = context.offIsWeapon, context.canDual, context.hitBase
+    local currentMain, currentOff = context.currentMain, context.currentOff
     local current = currentMain + currentOff
     local mainTwoHand = mainLoc == "INVTYPE_2HWEAPON"
 
@@ -1117,13 +1231,18 @@ function Scoring.CompareWeapon(itemID, spec, candidateStats, equipLoc, allowBagP
     end
     local function BestBagPartner(hand)
         if not C_Container or not C_Container.GetContainerNumSlots or not C_Container.GetContainerItemInfo then return nil end
-        local best
+        local partners = bagPartners[context]
+        if not partners then partners = {}; bagPartners[context] = partners end
+        local pair = partners[hand]
+        if pair then return pair[1] and pair[1].id ~= itemID and pair[1] or pair[2] end
+        local choices, seen = {}, {}
         for bag = 0, NUM_BAG_SLOTS or 4 do
             for bagSlot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
                 local containerItem = C_Container.GetContainerItemInfo(bag, bagSlot)
                 local link = containerItem and containerItem.hyperlink
-                local partnerID = link and tonumber(link:match("item:(%d+)"))
-                if partnerID and partnerID ~= itemID and partnerID ~= mainID and partnerID ~= offID then
+                local partnerID = type(link) == "string" and not LJ.Util.IsSecret(link) and tonumber(link:match("item:(%d+)"))
+                if partnerID and partnerID ~= mainID and partnerID ~= offID and not seen[link] then
+                    seen[link] = true
                     local _, _, _, loc, _, classID, subclassID = C_Item.GetItemInfoInstant(link)
                     local facts = { id = partnerID, equipLoc = loc, classID = classID, subclassID = subclassID }
                     local isMainPartner = classID == 2 and (loc == "INVTYPE_WEAPON" or loc == "INVTYPE_WEAPONMAINHAND")
@@ -1136,15 +1255,23 @@ function Scoring.CompareWeapon(itemID, spec, candidateStats, equipLoc, allowBagP
                             or hand == "OFFHAND" and (isOffWeapon or isOffArmor)
                         if allowed and partnerStats then
                             local score = Scoring.Score(partnerID, spec, partnerHand, true, partnerStats, hitBase, offIsWeapon)
-                            if score and score > 0 and (not best or score > best.score) then
-                                best = { id = partnerID, score = score }
+                            if score and score > 0 then
+                                local best = choices[1]
+                                if best and best.id == partnerID then
+                                    if score > best.score then best.score = score end
+                                elseif not best or score > best.score then
+                                    choices[2], choices[1] = best, { id = partnerID, score = score }
+                                elseif not choices[2] or score > choices[2].score then
+                                    choices[2] = { id = partnerID, score = score }
+                                end
                             end
                         end
                     end
                 end
             end
         end
-        return best
+        partners[hand] = choices
+        return choices[1] and choices[1].id ~= itemID and choices[1] or choices[2]
     end
 
     local candidate, shown, chosenSlot
@@ -1197,7 +1324,20 @@ end
 -- stats looked up for the items the window showed (the item records go at the same time, Items.lua)
 LJ:Listen("WINDOW_CLOSED", function() statCache, liveStats = {}, {} end)
 
+for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP",
+    "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED", "TRAIT_CONFIG_LIST_UPDATED", "PLAYER_ENTERING_WORLD" }) do
+    LJ:On(event, ClearComparisonBaselines)
+end
+LJ:Listen("SCORING_CONTEXT_CHANGED", ClearComparisonBaselines)
+LJ:Listen("ITEM_DATA_UPDATED", ClearComparisonBaselines)
+LJ:Listen("ITEM_STATS_CHANGED", ClearComparisonBaselines)
+LJ:Listen("ITEMS_UPDATED", ClearComparisonBaselines)
+LJ:Listen("PLAYER_CHANGED", ClearComparisonBaselines)
+LJ:Listen("SPEC_CHANGED", ClearComparisonBaselines)
+LJ:Listen("WINDOW_CLOSED", ClearComparisonBaselines)
+
 LJ:Listen("SPEC_CHANGED", Scoring.InvalidateCache)
 LJ:Listen("PLAYER_CHANGED", Scoring.InvalidateCache)
 LJ:Listen("EQUIPMENT_CHANGED", Scoring.InvalidateCache)
 LJ:Listen("CONTENT_AVAILABILITY_CHANGED", Scoring.InvalidateCache)
+LJ:Listen("SCORING_CONTEXT_CHANGED", Scoring.InvalidateCache)

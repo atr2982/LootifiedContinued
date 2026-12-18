@@ -47,7 +47,13 @@ function Integration.Scale(spec)
     return FindScale(spec)
 end
 
-local talentCache
+local talentCache, weightCache, talentKey = nil, {}, nil
+local scoringContext, hasTankWeights
+local function ClearWeights()
+    weightCache = {}
+    scoringContext, hasTankWeights = nil, nil
+    LJ:Fire("SCORING_CONTEXT_CHANGED")
+end
 local function ReadTalents()
     local traits, class = C_Traits, C_ClassTalents
     if not (traits and class and class.GetActiveConfigID and traits.GetConfigInfo) then return nil end
@@ -87,6 +93,37 @@ local function PlainNumber(value)
     if LJ.Util and LJ.Util.IsSecret and LJ.Util.IsSecret(value) then return nil end
     return type(value) == "number" and value or tonumber(value)
 end
+-- Aura events also fire for buffs that cannot affect a score. Compare only
+-- the inputs used by the weights and hit cap before discarding rankings.
+local function ReadContext()
+    local values = {}
+    local function Read(fn, ...)
+        if type(fn) ~= "function" then return nil end
+        local ok, value = pcall(fn, ...)
+        return ok and PlainNumber(value) or nil
+    end
+    for i, rating in ipairs({ 6, 7, 8 }) do values[i] = Read(GetCombatRatingBonus, rating) end
+    values[4] = Read(GetHitModifier)
+    values[5] = Read(GetRangedHitModifier)
+    values[6] = Read(GetSpellHitModifier)
+    if hasTankWeights then
+        values[7] = Read(UnitHealthMax, "player")
+        local ok, armor = pcall(function() return select(2, UnitArmor("player")) end)
+        values[8] = ok and PlainNumber(armor) or nil
+    end
+    return values
+end
+local function CheckContext()
+    if not scoringContext then return end
+    local current = ReadContext()
+    for i = 1, 8 do
+        if current[i] ~= scoringContext[i] then
+            ClearWeights()
+            LJ:FireDebounced("SCORING_DISPLAY_CHANGED", 0.3)
+            return
+        end
+    end
+end
 local function ArmorConstant(level)
     return level < 60 and (400 + 85 * level) or 5882.5
 end
@@ -111,8 +148,12 @@ local function RawWeights(scale, spec)
 end
 
 function Integration.Weights(spec)
+    if not spec then return nil end
+    if weightCache[spec] then return weightCache[spec] end
     local scale = FindScale(spec)
     if not scale then return nil end
+    hasTankWeights = hasTankWeights or scale.tank or false
+    scoringContext = ReadContext()
     talentCache = talentCache or ReadTalentsSafely() or {}
     local raw = RawWeights(scale, spec)
     local level = math.min(math.max(PlainNumber(UnitLevel("player")) or 1, 1), 60)
@@ -157,23 +198,32 @@ function Integration.Weights(spec)
         local target = WEIGHT_KEYS[key]
         if target then mapped[target] = value end
     end
+    weightCache[spec] = mapped
     return mapped
 end
 
 function Integration.CacheKey(spec)
-    talentCache = ReadTalentsSafely() or talentCache or {}
-    local keys = {}
-    for key, value in pairs(talentCache) do keys[#keys + 1] = key .. "=" .. value end
-    table.sort(keys)
+    talentCache = talentCache or ReadTalentsSafely() or {}
+    if not talentKey then
+        local keys = {}
+        for key, value in pairs(talentCache) do keys[#keys + 1] = key .. "=" .. value end
+        table.sort(keys)
+        talentKey = table.concat(keys, ",")
+    end
     return table.concat({ spec and spec.class or "", spec and spec.key or "", UnitLevel("player") or 1,
-        table.concat(keys, ",") }, ":")
+        talentKey }, ":")
 end
 
 -- This returns Lootified's own stat-weight verdict. Its item and character data
 -- come from Lootified's Forever-aware stat reader, never PawnForever's runtime API.
 function Integration.Check(link, spec, comparisonOptions)
     if not (LJ.ItemCheck and LJ.ItemCheck.Share) then return nil end
-    local share = LJ.ItemCheck.Share(spec, link, comparisonOptions)
+    local share
+    if type(link) == "number" then
+        share = LJ.ItemCheck.ShareItem(spec, link)
+    else
+        share = LJ.ItemCheck.Share(spec, link, comparisonOptions)
+    end
     if not share then return nil end
     local points = share.points
     local empty = share.empty == true
@@ -196,7 +246,27 @@ function Integration.Active()
     return FindScale(LJ.Player and LJ.Player:GetActiveSpec()) ~= nil
 end
 
-LJ:Listen("PLAYER_TALENT_UPDATE", function() talentCache = nil end)
-LJ:Listen("TRAIT_CONFIG_UPDATED", function() talentCache = nil end)
-LJ:Listen("TRAIT_CONFIG_LIST_UPDATED", function() talentCache = nil end)
-LJ:Listen("PLAYER_ENTERING_WORLD", function() talentCache = nil end)
+local function TalentsChanged()
+    talentCache, talentKey = nil, nil
+    ClearWeights()
+end
+for _, event in ipairs({ "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED", "TRAIT_CONFIG_LIST_UPDATED",
+    "PLAYER_ENTERING_WORLD" }) do
+    LJ:On(event, TalentsChanged)
+end
+for _, event in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "SPELLS_CHANGED" }) do
+    LJ:On(event, ClearWeights)
+end
+-- Player changes can refresh the UI synchronously, before the original
+-- game event reaches the handlers above (notably PLAYER_LEVEL_UP).
+LJ:Listen("PLAYER_CHANGED", ClearWeights)
+LJ:Listen("SPEC_CHANGED", TalentsChanged)
+for _, event in ipairs({ "PLAYER_SPECIALIZATION_CHANGED", "ACTIVE_PLAYER_SPECIALIZATION_CHANGED" }) do
+    LJ:On(event, function(_, unit)
+        if event == "ACTIVE_PLAYER_SPECIALIZATION_CHANGED" or unit == "player" then TalentsChanged() end
+    end)
+end
+LJ:On("COMBAT_RATING_UPDATE", CheckContext)
+for _, event in ipairs({ "UNIT_STATS", "UNIT_MAXHEALTH", "UNIT_AURA", "UNIT_RESISTANCES" }) do
+    LJ:On(event, function(_, unit) if unit == "player" then CheckContext() end end)
+end

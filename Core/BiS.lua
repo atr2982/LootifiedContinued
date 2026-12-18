@@ -152,7 +152,7 @@ local function ChooseWeaponSetup(spec, ranking)
     local twoHand = SheetList(spec, ranking, "TWOHAND")
     local mainHand = SheetList(spec, ranking, "MAINHAND")
     local offHand = SheetList(spec, ranking, "OFFHAND")
-    local limit, other = 12, {}
+    local limit, other, scoreMemo = 12, {}, {}
     for _, slot in ipairs(BiS.SLOTS) do
         if slot ~= "MAINHAND" and slot ~= "OFFHAND" then
             other[slot] = BiS.ResolveSlot(spec, slot, ranking)
@@ -165,7 +165,7 @@ local function ChooseWeaponSetup(spec, ranking)
             if slot == "MAINHAND" then return mainID end
             if slot == "OFFHAND" then return offID end
             return other[slot]
-        end)
+        end, nil, scoreMemo)
     end
 
     local bestTwo, bestPair, fallbackTwo, fallbackPair
@@ -483,19 +483,19 @@ function BiS.JournalUpgrade(itemID)
     local cached = journalUpgradeCache[itemID]
     if cached ~= nil then return cached ~= false and cached or nil end
     local spec = Player:GetActiveSpec()
-    if not spec or not LJ.Modules.On("bis") or Items.IsOwned(itemID) or Items.IsOtherFaction(itemID)
-        or not Items.InList(itemID, spec.class, BiS.MAX_LEVEL) then
+    if not spec or not LJ.Modules.On("bis") or Items.IsOwned(itemID) or Items.IsOtherFaction(itemID) then
         journalUpgradeCache[itemID] = false
         return nil
     end
     local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
     if not equipLoc or equipLoc == "" then return nil end
     local facts = { id = itemID, equipLoc = equipLoc, classID = classID, subclassID = subclassID }
-    if not Player:CanClassUse(facts, spec.class, BiS.MAX_LEVEL) or Scoring.MissingSkill(itemID) then
+    if not Player:CanClassUse(facts, spec.class, BiS.MAX_LEVEL) or Scoring.MissingSkill(itemID)
+        or not Items.InList(itemID, spec.class, BiS.MAX_LEVEL, nil, facts) then
         journalUpgradeCache[itemID] = false
         return nil
     end
-    local verdict = LJ.UpgradeScoring.Check(Items.GetLink(itemID), spec)
+    local verdict = LJ.UpgradeScoring.Check(itemID, spec)
     if not verdict then return nil end
     local result = verdict.upgrade and { pct = verdict.gain, better = true, points = verdict.points } or nil
     journalUpgradeCache[itemID] = result or false
@@ -527,7 +527,7 @@ local function WorldUpgradeResult(itemID)
         return nil
     end
 
-    local verdict = LJ.UpgradeScoring.Check(Items.GetLink(itemID), spec)
+    local verdict = LJ.UpgradeScoring.Check(itemID, spec)
     if not verdict then return nil end
     if not verdict.upgrade then
         worldUpgradeCache[itemID] = false
@@ -672,11 +672,23 @@ local function Forget()
 end
 for _, message in ipairs({ "DB_READY", "SIM_BIS_CHANGED", "EQUIPMENT_CHANGED", "SPEC_CHANGED", "PLAYER_CHANGED",
     "MODULES_CHANGED", "LIST_CHANGED", "BAGS_CHANGED", "ITEMS_UPDATED", "CONTENT_AVAILABILITY_CHANGED",
-    "WINDOW_CLOSED" }) do
+    "SCORING_CONTEXT_CHANGED", "WINDOW_CLOSED" }) do
     LJ:Listen(message, Forget)
 end
+-- Clear ownership-dependent results as soon as bags change. UI refresh remains debounced.
+LJ:On("BAG_UPDATE_DELAYED", Forget)
 LJ:Listen("ITEMS_UPDATED", function()
     wipe(potentialCache)
     wipe(potentialDeltaCache)
     if wornUnknown then targets = nil end
+end)
+local function ItemChanged(_, itemID)
+    if itemID then journalUpgradeCache[itemID], worldUpgradeCache[itemID] = nil, nil end
+end
+LJ:Listen("ITEM_DATA_UPDATED", ItemChanged)
+LJ:Listen("ITEM_STATS_CHANGED", function(message, itemID)
+    ItemChanged(message, itemID)
+    targets = nil
+    wipe(potentialCache)
+    wipe(potentialDeltaCache)
 end)
