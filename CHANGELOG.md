@@ -1,3 +1,11 @@
+## 1.2.0.57 — 2026-12-19
+
+- Fill the raid Journal with boss loot for Hyjal Summit, Barrow Deeps and Onyxia's Lair, including shared drops and newly revealed item names.
+- Add raid quests, tier-token exchanges and faction-specific Onyxia attunement links. Show raid entrances and the steps and locations for raid quests.
+- Give each raid boss its own portrait and selectable 3D model. Fix repeated Hyjal Summit models and add individual models for Blackmaw Hold and Shaper's Terrace.
+- Move Open World to the Database tabs and Tier Sets to the main navigation. Update the Tour to show their new locations.
+- Add locale coverage for the new raid data and labels. New translations remain marked for language review.
+
 ## 1.2.0.56 — 2026-12-19
 
 - Mark Blood and Thunder as the Horde start of Onyxia attunement and Warlord's Command as its first dungeon step. Show the prerequisite and Goretooth's map location.

@@ -430,6 +430,21 @@ function Page:CreateDungeon(root)
     Widgets.SetTooltip(self.entranceButton, "Dungeon entrance", "Shows the entrance on the world map.", "ANCHOR_BOTTOM")
     self.entranceButton:SetScript("OnClick", function()
         local inst = self.inst
+        if inst.entrances and #inst.entrances > 1 then
+            Widgets.ShowContextMenu(self.entranceButton, function(menu)
+                menu:CreateTitle(L("Entrance"))
+                for _, spot in ipairs(inst.entrances) do
+                    local e = spot
+                    menu:CreateButton(L(e.zone), function()
+                        LJ.MapPin.Show({ map = e.map, x = e.x, y = e.y, title = inst.name, detail = L("Entrance") })
+                    end)
+                end
+                if inst.key == "BARROW" then
+                    menu:CreateButton(L("Blackmaw Hold"), function() UI:Open("instance", "BLACKMAW") end)
+                end
+            end)
+            return
+        end
         local entrance = inst.entrance
         if entrance then
             LJ.MapPin.Show({ map = entrance.map, x = entrance.x, y = entrance.y, title = inst.name, detail = L("Dungeon entrance") })
@@ -500,12 +515,13 @@ end
 -- The model of a boss beside its loot; none for trash and quest rewards or without a model in the game's data (its
 -- place stays: the loot keeps its width).
 function Page:SetBossModel(boss)
-    local display = boss and boss.display
+    local display = LJ.RaidPortraits and LJ.RaidPortraits.Get(boss) or (boss and boss.display)
     local model = self.model
     model:SetShown(display ~= nil)
     if not display or model.display == display then return end
     -- a little turned toward its loot
     model.display, model.rotation = display, -0.4
+    model:ClearModel()
     model:SetDisplayInfo(display)
     model:SetFacing(model.rotation)
 end
@@ -979,6 +995,14 @@ end
 -- Map buttons show "Marked" for the spot on the map: redraw the quest when the mark changes.
 LJ:Listen("MAP_TARGET_CHANGED", function()
     if Page.root and Page.root:IsVisible() and Page.mode == "instance" and Page.tab == "quests" then Page:RefreshQuestDetail() end
+end)
+
+LJ:Listen("RAID_PORTRAITS_UPDATED", function(_, key)
+    if Page.root and Page.root:IsVisible() and Page.mode == "instance" and Page.inst and Page.inst.key == key
+        and Page.tab == "loot" then
+        Page:RefreshLeft()
+        Page:SetBossModel(Page.inst.bosses[Page.group])
+    end
 end)
 
 LJ:Listen("DUNGEON_INFO_VISIBILITY_CHANGED", function(_, key)

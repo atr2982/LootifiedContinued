@@ -36,6 +36,7 @@ local ATTUNEMENT_TEXT = {
     BWL = { tag = "BWL attunement", detail = "Blackwing Lair attunement" },
     ONY_START = { tag = "Onyxia attunement start", detail = "Onyxia attunement start" },
     ONY_DUNGEON = { tag = "Onyxia attunement", detail = "First dungeon step of Onyxia attunement" },
+    ONY_FINAL = { tag = "Onyxia attunement", detail = "Onyxia attunement" },
 }
 
 PQ.FILTERS = {
@@ -224,6 +225,7 @@ end
 
 local function SameSpot(a, b)
     return a and b and a.id and a.id == b.id and a.kind == b.kind
+        and a.zone == b.zone
         and (a.map == b.map) and math.abs((a.x or 0) - (b.x or 0)) < 1 and math.abs((a.y or 0) - (b.y or 0)) < 1
 end
 

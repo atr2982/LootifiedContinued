@@ -558,4 +558,4 @@ LJ:Listen("MAP_TARGET_CHANGED", function()
     if Page.root and Page.root:IsVisible() then Page:Refresh() end
 end)
 
-UI:RegisterPage("world", Page, { "modern", "classic" })
+UI:RegisterPage("world", Page, { "modern", "classic", "database" })

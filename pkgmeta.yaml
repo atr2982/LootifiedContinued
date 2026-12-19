@@ -10,5 +10,6 @@ ignore:
   - pkgmeta.yaml
   - THIRD_PARTY_NOTICES.md
   - STAT_PRIORITY_SOURCES.md
+  - RAID_DATA_SOURCES.md
 
 manual-changelog: CHANGELOG.md

@@ -207,7 +207,7 @@ local DB_SETS = {
     target = function() return UI.pages.sets and UI.pages.sets.filterPanel end,
     interactive = true,
 }
-local DATABASE_STEPS = { DB_WELCOME, DB_SEARCH, DB_FILTERS, DB_TABLE, DB_DETAIL, DB_TABS, DB_SETS }
+local DATABASE_STEPS = { DB_WELCOME, DB_SEARCH, DB_FILTERS, DB_TABLE, DB_DETAIL, DB_TABS, WORLD }
 
 -- The settings window, one category per step (every look ends with them). settings: the category the step shows.
 local function SettingsWindow() return UI.Settings:Frame() end
@@ -242,7 +242,7 @@ local function BuildSteps()
         if On("journal") then
             Add(PANE_JOURNAL)
         end
-        if On("world") then Add(WORLD) end
+        Add(DB_SETS)
         if On("bis") then
             Add(BIS)
             Add(GEAR_PLANNER)

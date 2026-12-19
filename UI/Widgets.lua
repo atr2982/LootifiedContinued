@@ -2388,7 +2388,7 @@ function Widgets.CreateEmblem(parent, size)
     end
     function f:SetBoss(boss)
         self:SetRare(boss and boss.rare)
-        self:SetCreature(boss and boss.display, Theme.BossEmblem(boss))
+        self:SetCreature(LJ.RaidPortraits and LJ.RaidPortraits.Get(boss) or (boss and boss.display), Theme.BossEmblem(boss))
     end
     return f
 end

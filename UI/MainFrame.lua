@@ -354,9 +354,12 @@ local function NavDefs()
         return defs
     end
     -- every module has its tab; the tabs of modules that are off are hidden (UI:ApplyModules)
-    for i, m in ipairs(LJ.Modules.LIST) do
-        defs[i] = { key = m.key, text = Theme.Case(L(m.name)), glyph = Theme.IsClassic() and m.glyph or nil }
+    for _, m in ipairs(LJ.Modules.LIST) do
+        if m.key ~= "world" then
+            defs[#defs + 1] = { key = m.key, text = Theme.Case(L(m.name)), glyph = Theme.IsClassic() and m.glyph or nil }
+        end
     end
+    defs[#defs + 1] = { key = "sets", text = Theme.Case(L("Tier Sets")), glyph = Theme.IsClassic() and "package" or nil }
     -- Keep the database discoverable without requiring a trip through Settings.
     defs[#defs + 1] = { key = "database", text = Theme.Case(L("Database")), glyph = Theme.IsClassic() and "grid" or nil }
     return defs
@@ -800,7 +803,9 @@ local PAGE_MODULE = { foryou = "foryou", home = "journal", instance = "journal",
 -- The tabs of the modules that are off are hidden (the database look has its own tabs).
 function UI:ApplyModules()
     if Theme.IsDatabase() then return end
-    for _, m in ipairs(LJ.Modules.LIST) do self.frame.nav:ShowTab(m.key, LJ.Modules.On(m.key)) end
+    for _, m in ipairs(LJ.Modules.LIST) do
+        if m.key ~= "world" then self.frame.nav:ShowTab(m.key, LJ.Modules.On(m.key)) end
+    end
 end
 
 -- A module switched on or off: the tabs follow; the page of a module that went off gives way to the start page, a page
@@ -823,6 +828,8 @@ end)
 -- | search(text)
 function UI:Open(page, arg1, arg2)
     if self.LayoutPicker:AskFirst(function() self:Open(page, arg1, arg2) end) then return end
+    if page == "start" and not Theme.IsDatabase() then page = LJ.Modules.Start() end
+    if page == "world" and not Theme.IsDatabase() then self:ApplySkin("database") end
     local frame = self:CreateMainFrame()
     if Theme.IsDatabase() then
         -- the database look has its own pages: every address of the other looks leads to one of them

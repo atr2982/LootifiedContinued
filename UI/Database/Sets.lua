@@ -505,6 +505,7 @@ end
 
 local page = DB.Page({
     key = "sets", scope = "Tier Sets", placeholder = "Search items, slots, sources",
+    looks = { "modern", "classic" },
     filterWidth = 150,
     sorts = SORTS,
     filters = {

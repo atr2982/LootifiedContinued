@@ -264,7 +264,7 @@ local function FillDetail(page, rec)
     })
 end
 
-DB.Page({
+local page = DB.Page({
     key = "mobs", scope = "Mobs", placeholder = "Search mobs, bosses, places",
     toggle = { key = "upgrades", label = "With upgrades for me", tooltip = "Only mobs that drop an upgrade for your character.",
         module = "bis" },
@@ -285,3 +285,7 @@ DB.Page({
         return state.upgrades and "No mob drops an upgrade for you with these filters." or "Nothing matches the search and the filters."
     end,
 })
+
+LJ:Listen("RAID_PORTRAITS_UPDATED", function()
+    if page.root and page.root:IsVisible() then page:Refresh() end
+end)

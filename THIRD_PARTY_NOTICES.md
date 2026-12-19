@@ -1,5 +1,13 @@
 # Third-party notices
 
+## Forever raid and boss data
+
+Raid loot and quest facts are documented in RAID_DATA_SOURCES.md. Creature
+display IDs were cross-checked against the Forever data in
+https://github.com/HoliestWoW/AtlasLootClassic at commit
+4046c925050fb15d8d3ec3a4b9adc902f0e739ad (GPL-2.0). Additional NPC display
+IDs were checked against the Forever pages at https://wowhelm.com/.
+
 Lootified contains data, fonts and icons from the following projects.
 
 ## CMaNGOS classic-db

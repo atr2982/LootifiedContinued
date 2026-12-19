@@ -23,7 +23,7 @@ DB.TABS = {
     { key = "mobs", text = "Mobs", glyph = "skull" },
     { key = "places", text = "Places", glyph = "castle" },
     { key = "quests", text = "Quests", glyph = "scroll" },
-    { key = "sets", text = "Tier Sets", glyph = "package" },
+    { key = "world", text = "Open World", glyph = "globe" },
 }
 
 -- The page area below the top bar: the search bar, then the filters, the table and the details side by side.
@@ -92,7 +92,7 @@ end
 -- Routes: the addresses of the other looks (links of tooltips, the world map, the minimap, slash commands) and the
 -- links between the pages lead to a page and a record
 ---------------------------------------------------------------------------
-local PAGES = { items = true, mobs = true, quests = true, places = true, sets = true }
+local PAGES = { items = true, mobs = true, quests = true, places = true, world = true }
 
 -- Returns the page key and its Show arguments (record ID, search text).
 function DB.Route(page, arg1, arg2)
@@ -103,10 +103,6 @@ function DB.Route(page, arg1, arg2)
     if page == "instance" then
         if type(arg2) == "number" and arg2 > 0 then return "mobs", DB.BossID(arg1, arg2) end
         return "places", arg1 and DB.InstanceID(arg1)
-    end
-    if page == "world" then
-        if arg2 then return "mobs", DB.WorldMobID(arg2) end
-        return "places", arg1 and DB.ZoneID(arg1)
     end
     if page == "home" or page == "journal" then return "places" end
     return "items"    -- For you and Best in Slot
@@ -1037,7 +1033,7 @@ function DB.Page(def)
         self.search:ClearFocus()
     end
 
-    UI:RegisterPage(def.key, page, { "database" })
+    UI:RegisterPage(def.key, page, def.looks or { "database" })
     return page
 end
 
@@ -1045,7 +1041,7 @@ end
 LJ:Listen("WINDOW_CLOSED", function()
     for _, t in ipairs(DB.TABS) do
         local page = UI.pageSets.database[t.key]
-        page.records, page.byID = nil, nil
+        if page then page.records, page.byID = nil, nil end
     end
 end)
 
@@ -1054,7 +1050,7 @@ end)
 LJ:Listen("MAP_TARGET_CHANGED", function()
     for _, t in ipairs(DB.TABS) do
         local page = UI.pageSets.database[t.key]
-        if page.root and page.root:IsVisible() then page:RefreshDetail() end
+        if page and page.root and page.root:IsVisible() and page.RefreshDetail then page:RefreshDetail() end
     end
 end)
 
@@ -1063,6 +1059,6 @@ end)
 LJ:Listen("ITEMS_UPDATED", function()
     for _, t in ipairs(DB.TABS) do
         local page = UI.pageSets.database[t.key]
-        if page.root and page.root:IsVisible() then page:Refresh() end
+        if page and page.root and page.root:IsVisible() and page.Refresh then page:Refresh() end
     end
 end)
