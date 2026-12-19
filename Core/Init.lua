@@ -129,11 +129,12 @@ local eventHandlers = {}
 function LJ:On(event, handler)
     local list = eventHandlers[event]
     if not list then
-        eventFrame:RegisterEvent(event)
+        if eventFrame:RegisterEvent(event) == false then return false end
         list = {}
         eventHandlers[event] = list
     end
     list[#list + 1] = handler
+    return true
 end
 
 eventFrame:SetScript("OnEvent", function(_, event, ...)

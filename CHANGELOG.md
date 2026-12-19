@@ -1,3 +1,10 @@
+## 1.2.0.58 — 2026-12-19
+
+- Keep Dungeon Info open through combat and loading screens. Close it after a confirmed dungeon exit.
+- Track defeated bosses using available encounter, kill, loot and visible-unit signals. Show a checkmark beside defeated bosses.
+- Identify shared dungeon wings more reliably, including Blackrock Spire and Dire Maul, and support dungeon groups reported as raids.
+- Reduce health-event traffic and keep tracking active when optional events are unavailable.
+
 ## 1.2.0.57 — 2026-12-19
 
 - Fill the raid Journal with boss loot for Hyjal Summit, Barrow Deeps and Onyxia's Lair, including shared drops and newly revealed item names.

@@ -174,6 +174,24 @@ local function Apply(L)
             boss.englishName = boss.englishName or boss.name
             local name = (boss.npc and L.npc[boss.npc]) or L.name[boss.name]
             if name then boss.name = name end
+            -- Multi-unit encounters may expose only a readable name in combat.
+            -- Keep both forms for matching the client's localized unit names.
+            if boss.npcNames then
+                boss.englishNPCNames = {}
+                for i, npcName in ipairs(boss.npcNames) do
+                    boss.englishNPCNames[i] = npcName
+                    boss.npcNames[i] = (boss.npcIDs and L.npc[boss.npcIDs[i]]) or L.name[npcName] or npcName
+                end
+            end
+            if boss.encounterNames then
+                for i, encounterName in ipairs(boss.encounterNames) do
+                    local translated = L.name[encounterName]
+                    if translated and translated ~= encounterName then
+                        boss.localizedEncounterNames = boss.localizedEncounterNames or {}
+                        boss.localizedEncounterNames[#boss.localizedEncounterNames + 1] = translated
+                    end
+                end
+            end
         end
         -- where trash items drop (mob names)
         for i, source in ipairs(inst.trashSource or {}) do
