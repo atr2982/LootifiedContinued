@@ -1,3 +1,10 @@
+## 1.2.0.56 — 2026-12-19
+
+- Mark Blood and Thunder as the Horde start of Onyxia attunement and Warlord's Command as its first dungeon step. Show the prerequisite and Goretooth's map location.
+- Mark Blackhand's Command as Blackwing Lair attunement and keep it in Upper Blackrock Spire. Show availability as unconfirmed until the quest and Quartermaster spawn are verified.
+- Show the Quartermaster's location outside Upper Blackrock Spire and explain how to obtain the letter.
+- Update quest labels, availability filters, and attunement translations across all enabled languages. New translations still need language review.
+
 ## 1.2.0.55 — 2026-12-18
 
 - Recommend dungeons in For You and the Journal by the Forever dungeon browser's suggested levels. Upgrade and quest counts no longer determine the recommendation.

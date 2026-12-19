@@ -10,6 +10,8 @@ LJ.Locales = LJ.Locales or {}
 LJ.Locales.ptBR = function()
     return {
         questName = {
+            -- LANGUAGE REVIEW: verify the new quest and attunement wording with a native speaker.
+            [98325] = "Sangue e trovão",
             -- LANGUAGE REVIEW REQUIRED: Blackmaw quest titles remain English pending native-speaker verification.
             [86746] = "The Legashi Threat",
             [86752] = "Report to Rageroar",
@@ -249,6 +251,7 @@ LJ.Locales.ptBR = function()
             [98824] = "Prisma pré-histórico",
         },
         questObj = {
+            [98325] = "Fale com o Senhor da Guerra Trincador para servir à Força Expedicionária de Karrath.",
             [65] = "Miguel Mantoforte quer que você converse com Wiley, em Vila Plácida.",
             [132] = "Leve o Bilhete do Wiley para Miguel Mantoforte no Cerro Oeste.",
             [135] = "Leve o Bilhete do Wiley para Mathias Shaw em Ventobravo.",
@@ -14655,6 +14658,16 @@ LJ.Locales.ptBR = function()
             [2652] = "Shen'dralas",
         },
         ui = {
+              -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
+              ["Onyxia attunement start"] = "Início do acesso à Onyxia",
+              ["Onyxia attunement"] = "Acesso à Onyxia",
+              ["First dungeon step of Onyxia attunement"] = "Primeira etapa em masmorra para acessar Onyxia",
+              -- LANGUAGE REVIEW: BWL attunement wording needs native-speaker verification.
+              ["BWL attunement"] = "Acesso ao Covil Asa Negra",
+              ["Blackwing Lair attunement"] = "Acesso ao Covil Asa Negra",
+              ["Availability unconfirmed"] = "Disponibilidade não confirmada",
+              ["Unconfirmed"] = "Não confirmado",
+              ["Blackwing Lair has no announced opening date. The Quartermaster's spawn and quest availability are unconfirmed."] = "A data de abertura do Covil Asa Negra não foi anunciada. O surgimento do intendente e a disponibilidade da missão não foram confirmados.",
             ["Reset run"] = "Reiniciar a sessão",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "Planejador de equipamento",

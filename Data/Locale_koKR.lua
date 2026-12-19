@@ -10,6 +10,8 @@ LJ.Locales = LJ.Locales or {}
 LJ.Locales.koKR = function()
     return {
         questName = {
+            -- LANGUAGE REVIEW: verify the new quest and attunement wording with a native speaker.
+            [98325] = "피와 번개",
             -- LANGUAGE REVIEW REQUIRED: Blackmaw quest titles remain English pending native-speaker verification.
             [86746] = "The Legashi Threat",
             [86752] = "Report to Rageroar",
@@ -250,6 +252,7 @@ LJ.Locales.koKR = function()
             [98824] = "태고의 분광경",
         },
         questObj = {
+            [98325] = "카르가스 원정대에서 복무하려면 장군 고어투스와 대화해야 합니다.",
             [65] = "그라이언 스타우트맨틀이 레이크샤이어의 와일리와 대화하라고 부탁했습니다.",
             [132] = "서부 몰락지대에 있는 그라이언 스타우트맨틀에게 와일리의 쪽지를 전달해야 합니다.",
             [135] = "스톰윈드에 있는 마티아스 쇼에게 와일리의 쪽지를 가져가야 합니다.",
@@ -15152,6 +15155,16 @@ LJ.Locales.koKR = function()
             [2652] = "셴드랄라스",
         },
         ui = {
+              -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
+              ["Onyxia attunement start"] = "오닉시아 입장 퀘스트 시작",
+              ["Onyxia attunement"] = "오닉시아 입장 퀘스트",
+              ["First dungeon step of Onyxia attunement"] = "오닉시아 입장 퀘스트의 첫 던전 단계",
+              -- LANGUAGE REVIEW: BWL attunement wording needs native-speaker verification.
+              ["BWL attunement"] = "BWL 입장 퀘스트",
+              ["Blackwing Lair attunement"] = "검은날개 둥지 입장 퀘스트",
+              ["Availability unconfirmed"] = "이용 가능 여부 미확인",
+              ["Unconfirmed"] = "미확인",
+              ["Blackwing Lair has no announced opening date. The Quartermaster's spawn and quest availability are unconfirmed."] = "검은날개 둥지의 개방 날짜는 발표되지 않았습니다. 병참장교의 등장과 퀘스트 이용 가능 여부는 확인되지 않았습니다.",
             ["Reset run"] = "진행 기록 초기화",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "장비 계획기",

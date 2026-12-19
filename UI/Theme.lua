@@ -652,6 +652,7 @@ Theme.QUEST_STATUS = {
     AVAILABLE = { pill = "gold", label = "AVAILABLE", long = "Available", color = C.gold, key = "gold", symbol = "!" },
     LOCKED = { pill = "red", label = "LOCKED", long = "Earlier quests missing", color = C.red, key = "red", glyph = "lock" },
     LOW_LEVEL = { pill = "gray", label = "LEVEL %d", long = "Available from level %d", color = C.gray, key = "gray", symbol = "!" },
+    UNCONFIRMED = { pill = "gray", label = "Unconfirmed", long = "Availability unconfirmed", color = C.gray, key = "gray", glyph = "lock" },
     COMPLETED = { pill = "gray", label = "DONE", long = "Completed", color = C.text4, key = "text4", glyph = "check" },
     OTHER = { pill = "gray", label = "OTHER", long = "Not for your character", color = C.text5, key = "text5", glyph = "xCircle" },
 }

@@ -10,6 +10,8 @@ LJ.Locales = LJ.Locales or {}
 LJ.Locales.esMX = function()
     return {
         questName = {
+            -- LANGUAGE REVIEW: verify the new quest and attunement wording with a native speaker.
+            [98325] = "Sangre y truenos",
             -- LANGUAGE REVIEW REQUIRED: Blackmaw quest titles remain English pending native-speaker verification.
             [86746] = "The Legashi Threat",
             [86752] = "Report to Rageroar",
@@ -248,6 +250,7 @@ LJ.Locales.esMX = function()
             [98824] = "Prisma prehistórico",
         },
         questObj = {
+            [98325] = "Habla con el señor de la guerra Dientegore para servir a la Fuerza Expedicionaria de Kargath.",
             [65] = "Gryan Mantorrecio quiere que hables con Wiley en Villa del Lago.",
             [132] = "Lleva la Nota de Wiley a Gryan Mantorrecio en los Páramos de Poniente.",
             [135] = "Lleva la Nota de Wiley a Mathias Shaw de Ventormenta.",
@@ -14487,6 +14490,16 @@ LJ.Locales.esMX = function()
             [2652] = "Shen'dralas",
         },
         ui = {
+              -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
+              ["Onyxia attunement start"] = "Inicio del acceso a Onyxia",
+              ["Onyxia attunement"] = "Acceso a Onyxia",
+              ["First dungeon step of Onyxia attunement"] = "Primer paso en una mazmorra para acceder a Onyxia",
+              -- LANGUAGE REVIEW: BWL attunement wording needs native-speaker verification.
+              ["BWL attunement"] = "Acceso a BWL",
+              ["Blackwing Lair attunement"] = "Acceso a la Guarida de Alanegra",
+              ["Availability unconfirmed"] = "Disponibilidad sin confirmar",
+              ["Unconfirmed"] = "Sin confirmar",
+              ["Blackwing Lair has no announced opening date. The Quartermaster's spawn and quest availability are unconfirmed."] = "No se ha anunciado una fecha de apertura para la Guarida de Alanegra. La aparición del intendente y la disponibilidad de la misión no están confirmadas.",
             ["Reset run"] = "Reiniciar recorrido",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "Planificador de equipo",

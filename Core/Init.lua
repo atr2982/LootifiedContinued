@@ -311,7 +311,7 @@ LJ.DATABASE_DEFAULTS = {
         where = { dungeon = true, raid = true, world = true } },
     quests = { sort = "status", level = { 1, 60 }, reward = "ANY",
         status = { READY = true, ACTIVE = true, AVAILABLE = true, LOCKED = true, LOW_LEVEL = true, COMPLETED = true,
-            OTHER = true },
+            UNCONFIRMED = true, OTHER = true },
         where = { dungeon = true, raid = true, world = true } },
     places = { sort = "level", near = false, level = { 1, 60 },
         kinds = { dungeon = true, raid = true, zone = true } },

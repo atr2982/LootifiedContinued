@@ -10,6 +10,8 @@ LJ.Locales = LJ.Locales or {}
 LJ.Locales.ruRU = function()
     return {
         questName = {
+            -- LANGUAGE REVIEW: verify the new quest and attunement wording with a native speaker.
+            [98325] = "Кровь и гром",
             -- LANGUAGE REVIEW REQUIRED: Blackmaw quest titles remain English pending native-speaker verification.
             [86746] = "The Legashi Threat",
             [86752] = "Report to Rageroar",
@@ -268,6 +270,7 @@ LJ.Locales.ruRU = function()
             [98824] = "Доисторическая призма",
         },
         questObj = {
+            [98325] = "Поговорите с полководцем Клинозубом, чтобы оказать содействие Каргатскому экспедиционному корпусу.",
             [65] = "Поговорите с Вилли в Приозерье по просьбе Гриана Камнегрива.",
             [132] = "Отнесите записку Вилли Гриану Камнегриву в Западный Край.",
             [135] = "Отнесите записку Вилли Матиасу Шоу в Штормград.",
@@ -15197,6 +15200,16 @@ LJ.Locales.ruRU = function()
             [2652] = "Шен'дралас",
         },
         ui = {
+              -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
+              ["Onyxia attunement start"] = "Начало доступа к Ониксии",
+              ["Onyxia attunement"] = "Доступ к Ониксии",
+              ["First dungeon step of Onyxia attunement"] = "Первый этап в подземелье для доступа к Ониксии",
+              -- LANGUAGE REVIEW: BWL attunement wording needs native-speaker verification.
+              ["BWL attunement"] = "Доступ в Логово Крыла Тьмы",
+              ["Blackwing Lair attunement"] = "Доступ в Логово Крыла Тьмы",
+              ["Availability unconfirmed"] = "Доступность не подтверждена",
+              ["Unconfirmed"] = "Не подтверждено",
+              ["Blackwing Lair has no announced opening date. The Quartermaster's spawn and quest availability are unconfirmed."] = "Дата открытия Логова Крыла Тьмы не объявлена. Появление интенданта и доступность задания не подтверждены.",
             ["Reset run"] = "Сбросить забег",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "Планировщик экипировки",

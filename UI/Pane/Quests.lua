@@ -20,7 +20,7 @@ local C = Theme.COLORS
 
 local GROUP_TEXT = {
     READY = "Ready to turn in", ACTIVE = "In your quest log", AVAILABLE = "Available", LOCKED = "Earlier quests missing",
-    LOW_LEVEL = "Level too low", COMPLETED = "Completed", OTHER = "Not for your character",
+    LOW_LEVEL = "Level too low", UNCONFIRMED = "Availability unconfirmed", COMPLETED = "Completed", OTHER = "Not for your character",
     OTHER_CLASS = "Not for your class", OTHER_FACTION = "Not for your faction", OTHER_RACE = "Not for your character",
 }
 -- The quests one line each.
@@ -31,6 +31,12 @@ local REWARD_SHARE = 0.5      -- the rewards' part of the width beside the chain
 
 -- Where a quest's data comes from (the facts line of its details).
 local SOURCE_TEXT = { forever = "Checked in Forever", new = "New in Forever", classic = "Classic data" }
+
+local ATTUNEMENT_TEXT = {
+    BWL = { tag = "BWL attunement", detail = "Blackwing Lair attunement" },
+    ONY_START = { tag = "Onyxia attunement start", detail = "Onyxia attunement start" },
+    ONY_DUNGEON = { tag = "Onyxia attunement", detail = "First dungeon step of Onyxia attunement" },
+}
 
 PQ.FILTERS = {
     { key = "MINE", text = "My faction" },
@@ -48,7 +54,7 @@ end
 
 -- The glyph of a quest status: "!" and "?" of the game, a lock, a check.
 local STATUS_GLYPH = { READY = "question", ACTIVE = "exclamation", AVAILABLE = "exclamation", LOCKED = "lock",
-    LOW_LEVEL = "exclamation", COMPLETED = "check", OTHER = "xCircle" }
+    LOW_LEVEL = "exclamation", UNCONFIRMED = "lock", COMPLETED = "check", OTHER = "xCircle" }
 function PQ.StatusGlyph(status)
     local s = Theme.QUEST_STATUS[status] or Theme.QUEST_STATUS.AVAILABLE
     return STATUS_GLYPH[status] or "exclamation", s.color
@@ -184,9 +190,11 @@ function PQ.FillList(sheet, inst, selected, onSelect)
             local q = list[k]
             local glyph, color = PQ.StatusGlyph(s)
             local key = Quests.IsAccessQuest(inst.key, q.id)
+            local attunement = ATTUNEMENT_TEXT[q.attunement]
+            local tag = attunement and Util.Upper(L(attunement.tag)) or (key and Util.Upper(L("Key")) or nil)
             rowY[q.id] = sheet.cursor
             sheet:Add("row", { text = q.name, right = q.level and tostring(q.level), rightColor = q.level and Theme.LevelColor(q.level),
-                tag = key and Util.Upper(L("Key")) or nil, tagKind = "gold", glyph = glyph, glyphColor = color,
+                tag = tag, tagKind = "gold", glyph = glyph, glyphColor = color,
                 selected = q.id == selected, dim = s == Quests.COMPLETED or s == Quests.OTHER, questID = q.id,
                 onClick = function() onSelect(q.id) end, onEnter = CutTextEnter }, ROW_HEIGHT)
         end
@@ -644,6 +652,8 @@ function PQ.FillDetail(sheet, qid, inst, onStep)
     if q.level then facts[#facts + 1] = F("Level %s", q.level) end
     if q.side == "A" or q.side == "H" then facts[#facts + 1] = SideShort(q.side) end
     if q.group then facts[#facts + 1] = F("Group %s", q.group) end
+    local attunement = ATTUNEMENT_TEXT[q.attunement]
+    if attunement then facts[#facts + 1] = L(attunement.detail) end
     local classes = ClassNames(q)
     if classes and status ~= Quests.OTHER then facts[#facts + 1] = F("%s only", classes) end
     if q.min and status ~= Quests.LOW_LEVEL then facts[#facts + 1] = F("Needs level %s", q.min) end
@@ -718,6 +728,11 @@ function PQ.FillDetail(sheet, qid, inst, onStep)
             local finishRow = WhereData("TURN IN", "seal", q.finish, q.finishText, q.finishInside, q, "Turn in", inst)
             if finishRow then sheet:Add("where", finishRow) end
         end
+    end
+
+    if q.attunement == "BWL" and status == Quests.UNCONFIRMED then
+        sheet:Add("section", { text = L("Note") }, SECTION_HEIGHT)
+        sheet:Add("text", { text = L("Blackwing Lair has no announced opening date. The Quartermaster's spawn and quest availability are unconfirmed."), font = "bodySmall", color = C.text3, spacing = 3 })
     end
 
     if q.note and q.note ~= "" then

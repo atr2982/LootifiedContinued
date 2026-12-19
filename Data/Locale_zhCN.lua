@@ -10,6 +10,8 @@ LJ.Locales = LJ.Locales or {}
 LJ.Locales.zhCN = function()
     return {
         questName = {
+            -- LANGUAGE REVIEW: verify the new quest and attunement wording with a native speaker.
+            [98325] = "鲜血与雷鸣",
             -- LANGUAGE REVIEW REQUIRED: Blackmaw quest titles remain English pending native-speaker verification.
             [86746] = "The Legashi Threat",
             [86752] = "Report to Rageroar",
@@ -250,6 +252,7 @@ LJ.Locales.zhCN = function()
             [98824] = "史前棱镜",
         },
         questObj = {
+            [98325] = "与军官高图斯交谈，为卡加斯远征军效力。",
             [65] = "格里安·斯托曼要求你去和湖畔镇的威利谈一谈。",
             [132] = "将威利的便笺交给西部荒野的格里安·斯托曼。",
             [135] = "将威利的便笺交给暴风城的马迪亚斯·肖尔。",
@@ -14856,6 +14859,16 @@ LJ.Locales.zhCN = function()
             [2652] = "辛德拉",
         },
         ui = {
+              -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
+              ["Onyxia attunement start"] = "奥妮克希亚开门任务起始",
+              ["Onyxia attunement"] = "奥妮克希亚开门任务",
+              ["First dungeon step of Onyxia attunement"] = "奥妮克希亚开门任务的第一个地下城阶段",
+              -- LANGUAGE REVIEW: BWL attunement wording needs native-speaker verification.
+              ["BWL attunement"] = "黑翼之巢开门任务",
+              ["Blackwing Lair attunement"] = "黑翼之巢开门任务",
+              ["Availability unconfirmed"] = "开放情况未确认",
+              ["Unconfirmed"] = "未确认",
+              ["Blackwing Lair has no announced opening date. The Quartermaster's spawn and quest availability are unconfirmed."] = "黑翼之巢尚未公布开放日期。军需官是否出现以及任务是否可接尚未确认。",
             ["Reset run"] = "重置本次副本记录",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "装备规划器",

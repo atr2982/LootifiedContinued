@@ -11,6 +11,8 @@ LJ.Locales = LJ.Locales or {}
 LJ.Locales.deDE = function()
     return {
         questName = {
+            -- LANGUAGE REVIEW: verify the new quest and attunement wording with a native speaker.
+            [98325] = "Blut und Donner",
             -- LANGUAGE REVIEW REQUIRED: Blackmaw quest titles remain English pending native-speaker verification.
             [86746] = "The Legashi Threat",
             [86752] = "Report to Rageroar",
@@ -704,6 +706,7 @@ LJ.Locales.deDE = function()
             [98824] = "Prähistorisches Prisma",
         },
         questObj = {
+            [98325] = "Sprecht mit Kriegsherrn Goretooth, um dem Expeditionskorps von Kargath zu dienen.",
             [17] = "Bringt zwölf magenta Funguskappen nach Thelsamar zu Ghak Healtouch.",
             [65] = "Gryan Stoutmantle möchte, dass Ihr in Seenhain mit Wiley sprecht.",
             [105] = "Bringt den Splitter von Arajs Phylakterium zu Hochexekutor Derrington ins Bollwerk in den westlichen Pestländern.",
@@ -16694,6 +16697,16 @@ LJ.Locales.deDE = function()
             [2652] = "Shen'dralas",
         },
         ui = {
+              -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
+              ["Onyxia attunement start"] = "Start der Onyxia-Einstimmung",
+              ["Onyxia attunement"] = "Onyxia-Einstimmung",
+              ["First dungeon step of Onyxia attunement"] = "Erster Dungeon-Schritt der Onyxia-Einstimmung",
+              -- LANGUAGE REVIEW: BWL attunement wording needs native-speaker verification.
+              ["BWL attunement"] = "BWL-Einstimmung",
+              ["Blackwing Lair attunement"] = "Einstimmung für den Pechschwingenhort",
+              ["Availability unconfirmed"] = "Verfügbarkeit unbestätigt",
+              ["Unconfirmed"] = "Unbestätigt",
+              ["Blackwing Lair has no announced opening date. The Quartermaster's spawn and quest availability are unconfirmed."] = "Für den Pechschwingenhort wurde kein Eröffnungstermin angekündigt. Das Erscheinen des Quartiermeisters und die Verfügbarkeit der Quest sind unbestätigt.",
             ["Reset run"] = "Lauf zurücksetzen",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "Ausrüstungsplaner",

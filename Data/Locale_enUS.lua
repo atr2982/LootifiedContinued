@@ -10,6 +10,7 @@ LJ.Locales = LJ.Locales or {}
 LJ.Locales.enUS = function()
     return {
         questName = {
+            [98325] = "Blood and Thunder",
             [86746] = "The Legashi Threat",
             [86752] = "Report to Rageroar",
             [86791] = "Missing Blackmaw Scouts",
@@ -37,6 +38,7 @@ LJ.Locales.enUS = function()
             [96246] = "Blackmaw Pouches",
         },
         questObj = {
+            [98325] = "Speak to Warlord Goretooth to serve the Kargath Expeditionary Force.",
             [303] = "Motley Garmason at Dun Modr wants you to kill 15 Dark Iron Dwarves,  5 Dark Iron Tunnelers, 5 Dark Iron Saboteurs and 5 Dark Iron Demolitionists.",
             [959] = "Crane Operator Bigglefuzz in Ratchet wants you to retrieve the bottle of 99-Year-Old Port from Mad Magglish who is hiding in the Wailing Caverns.",
             [1198] = "Seek out Argent Guard Thaelrid in Blackfathom Deeps.",
@@ -150,6 +152,14 @@ LJ.Locales.enUS = function()
         },
         profession = {},
         ui = {
+              ["Onyxia attunement start"] = "Onyxia attunement start",
+              ["Onyxia attunement"] = "Onyxia attunement",
+              ["First dungeon step of Onyxia attunement"] = "First dungeon step of Onyxia attunement",
+              ["BWL attunement"] = "BWL attunement",
+              ["Blackwing Lair attunement"] = "Blackwing Lair attunement",
+              ["Availability unconfirmed"] = "Availability unconfirmed",
+              ["Unconfirmed"] = "Unconfirmed",
+              ["Blackwing Lair has no announced opening date. The Quartermaster's spawn and quest availability are unconfirmed."] = "Blackwing Lair has no announced opening date. The Quartermaster's spawn and quest availability are unconfirmed.",
             ["Dungeon Info"] = "Dungeon Info",
             ["XP earned"] = "XP earned",
             ["Gold earned"] = "Gold earned",

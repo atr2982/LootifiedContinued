@@ -132,13 +132,23 @@ local function CopyFlamekeeperSpot()
     }
 end
 
+-- Blizzard's Forever raid overview identifies Blood and Thunder as the Horde
+-- start of Onyxia attunement. Warlord's Command is the first dungeon step.
+local goretoothInKargath = { kind = "npc", id = 9077, name = "Warlord Goretooth", zone = "Badlands", map = 1418, x = 5.8, y = 47.5 }
+
 local newInstanceQuestFixes = {
+    [98325] = { inst = {}, side = "H", min = 55, attunement = "ONY_START", next = { 4903 },
+        start = goretoothInKargath, finish = goretoothInKargath },
+    [4903] = { instanceRow = true, attunement = "ONY_DUNGEON", pre = { 98325 } },
     [7703] = { inst = { "DMN" } }, -- Unfinished Gordok Business is a Dire Maul: North quest only.
     [7461] = { instanceRow = true }, -- The Madness Within is a playable West-wing quest before its treasure follow-up.
     [4734] = { inst = { "UBRS" }, instanceRow = true, pre = { 4907 } }, -- Egg Freezing is its own UBRS objective and follows Tinkee's outdoor hand-in.
     [4735] = { inst = { "UBRS" } }, -- Egg Collection takes place in the Upper Blackrock Spire Rookery.
     [4907] = { inst = {} }, -- Tinkee Steamboil is an outdoor Burning Steppes hand-in, not an UBRS quest row.
     [7761] = {
+        inst = { "UBRS" },
+        attunement = "BWL",
+        availability = "unconfirmed",
         start = {
             kind = "item", id = 18987, name = "Blackhand's Command",
             text = "Starts from Blackhand's Command, dropped by Scarshield Quartermaster in Burning Steppes at 35.0, 27.9 — just outside Upper Blackrock Spire's entrance; kill him to get the letter.",
@@ -704,11 +714,11 @@ local function AddQuestLinks(q, field, links)
 end
 
 -- Generated instance maps have historically assigned the Blackrock Spire egg
--- chain to both wings. Keep its dungeon rows under Upper Blackrock Spire only.
+-- chain to both wings. Blackhand’s Command also ends in UBRS and has no LBRS objective.
 if LJ.Data.InstanceQuests then
     local lbrs = LJ.Data.InstanceQuests.LBRS
     if lbrs then
-        local remove = { [4734] = true, [4735] = true, [4907] = true, [5124] = true }
+        local remove = { [4734] = true, [4735] = true, [4907] = true, [5124] = true, [7761] = true }
         for i = #lbrs, 1, -1 do
             if remove[lbrs[i]] then table.remove(lbrs, i) end
         end
@@ -723,6 +733,11 @@ if LJ.Data.InstanceQuests then
         for i = #ubrs, 1, -1 do
             if ubrs[i] == 4907 or ubrs[i] == 5124 then table.remove(ubrs, i) end
         end
+        local hasBlackhandsCommand = false
+        for _, id in ipairs(ubrs) do
+            if id == 7761 then hasBlackhandsCommand = true break end
+        end
+        if not hasBlackhandsCommand then ubrs[#ubrs + 1] = 7761 end
     end
 end
 
@@ -730,9 +745,12 @@ for id, fix in pairs(newInstanceQuestFixes) do
     local q = LJ.Data.Quests and LJ.Data.Quests[id]
     if q then
         if fix.side then q.side = fix.side end
+        if fix.min then q.min = fix.min end
         if fix.inst then q.inst = fix.inst end
         if fix.profession then q.profession = fix.profession end
         if fix.instanceRow ~= nil then q.instanceRow = fix.instanceRow end
+        if fix.attunement then q.attunement = fix.attunement end
+        if fix.availability then q.availability = fix.availability end
         if fix.classes then q.classes = fix.classes end
         if fix.races then q.races = fix.races end
         if fix.start then q.start = fix.start end

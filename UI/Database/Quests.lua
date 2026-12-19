@@ -22,12 +22,13 @@ local STATUS = {
     { key = "AVAILABLE", text = "Available" },
     { key = "LOCKED", text = "Locked" },
     { key = "LOW_LEVEL", text = "Level too low" },
+    { key = "UNCONFIRMED", text = "Availability unconfirmed" },
     { key = "COMPLETED", text = "Completed" },
     { key = "OTHER", text = "Not for you" },
 }
 -- the status column: short words in the status's color
 local STATUS_SHORT = { READY = "Turn in", ACTIVE = "In log", AVAILABLE = "Available", LOCKED = "Locked",
-    LOW_LEVEL = "Level %d", COMPLETED = "Completed", OTHER = "Not for you" }
+    LOW_LEVEL = "Level %d", UNCONFIRMED = "Unconfirmed", COMPLETED = "Completed", OTHER = "Not for you" }
 
 local WHERE = {
     { key = "dungeon", text = "Dungeon", glyph = "castle" },

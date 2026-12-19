@@ -10,6 +10,8 @@ LJ.Locales = LJ.Locales or {}
 LJ.Locales.frFR = function()
     return {
         questName = {
+            -- LANGUAGE REVIEW: verify the new quest and attunement wording with a native speaker.
+            [98325] = "Sang et tonnerre",
             -- LANGUAGE REVIEW REQUIRED: Blackmaw quest titles remain English pending native-speaker verification.
             [86746] = "The Legashi Threat",
             [86752] = "Report to Rageroar",
@@ -244,6 +246,7 @@ LJ.Locales.frFR = function()
             [98824] = "Prisme préhistorique",
         },
         questObj = {
+            [98325] = "Parlez au seigneur de guerre Sangredent pour vous mettre au service du corps expéditionnaire de Kargath.",
             [65] = "Gryan Stoutmantle veut que vous parliez à Wiley à Comté-du-Lac.",
             [132] = "Apporter la Note de Wiley à Gryan Stoutmantle, dans la marche de l'Ouest",
             [135] = "Apporter la Note de Wiley à Mathias Shaw à Stormwind.",
@@ -14485,6 +14488,16 @@ LJ.Locales.frFR = function()
             [2652] = "Shen’dralas",
         },
         ui = {
+              -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
+              ["Onyxia attunement start"] = "Début de l’harmonisation d’Onyxia",
+              ["Onyxia attunement"] = "Harmonisation d’Onyxia",
+              ["First dungeon step of Onyxia attunement"] = "Première étape en donjon de l’harmonisation d’Onyxia",
+              -- LANGUAGE REVIEW: BWL attunement wording needs native-speaker verification.
+              ["BWL attunement"] = "Harmonisation BWL",
+              ["Blackwing Lair attunement"] = "Harmonisation du Repaire de l’Aile noire",
+              ["Availability unconfirmed"] = "Disponibilité non confirmée",
+              ["Unconfirmed"] = "Non confirmé",
+              ["Blackwing Lair has no announced opening date. The Quartermaster's spawn and quest availability are unconfirmed."] = "Aucune date d’ouverture du Repaire de l’Aile noire n’a été annoncée. L’apparition du quartier-maître et la disponibilité de la quête restent à confirmer.",
             ["Reset run"] = "Réinitialiser la session",
             -- LANGUAGE REVIEW: Gear Planner UI wording needs a native-speaker review.
             ["Gear Planner"] = "Planificateur d’équipement",

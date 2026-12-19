@@ -55,7 +55,9 @@ function Items.IsInstanceAvailable(instanceKey)
 end
 
 function Items.IsQuestAvailable(questID)
-    return not UNRELEASED_QUESTS[tonumber(questID)]
+    local id = tonumber(questID)
+    local quest = LJ.Data.Quests and LJ.Data.Quests[id]
+    return not UNRELEASED_QUESTS[id] and not (quest and quest.availability == "unconfirmed")
 end
 
 -- A compact state key invalidates cached lists and rankings exactly when a scheduled source opens, not every day.

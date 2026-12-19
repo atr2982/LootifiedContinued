@@ -18,9 +18,10 @@ Quests.AVAILABLE = "AVAILABLE"    -- can be picked up now
 Quests.LOCKED = "LOCKED"          -- prerequisite quests missing
 Quests.LOW_LEVEL = "LOW_LEVEL"    -- character level too low
 Quests.COMPLETED = "COMPLETED"
+Quests.UNCONFIRMED = "UNCONFIRMED"  -- availability has not been verified
 Quests.OTHER = "OTHER"            -- other faction or class
 
-local STATUS_ORDER = { READY = 1, ACTIVE = 2, AVAILABLE = 3, LOCKED = 4, LOW_LEVEL = 5, COMPLETED = 6, OTHER = 7 }
+local STATUS_ORDER = { READY = 1, ACTIVE = 2, AVAILABLE = 3, LOCKED = 4, LOW_LEVEL = 5, UNCONFIRMED = 6, COMPLETED = 7, OTHER = 8 }
 Quests.STATUS_ORDER = STATUS_ORDER
 
 ---------------------------------------------------------------------------
@@ -420,6 +421,7 @@ function Quests.GetStatus(q)
     if not Quests.HasProfession(q) then return Quests.OTHER, "PROFESSION" end
     local missing, groups = Quests.GetMissingPrerequisites(q)
     if #missing + #groups > 0 then return Quests.LOCKED, #missing + #groups end
+    if q.availability == "unconfirmed" then return Quests.UNCONFIRMED end
     return Quests.AVAILABLE
 end
 
