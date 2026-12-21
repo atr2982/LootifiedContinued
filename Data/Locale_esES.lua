@@ -14490,6 +14490,9 @@ LJ.Locales.esES = function()
             [2652] = "Shen'dralas",
         },
         ui = {
+        -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
+        ["Pre-Raid Only"] = "Solo pre-banda",
+        ["Show items with a known non-raid route. Exclude raid and world-boss requirements, including recipes, materials and quests. Unknown routes are hidden."] = "Muestra objetos con una ruta conocida sin bandas. Excluye requisitos de bandas y jefes del mundo, incluidas recetas, materiales y misiones. Oculta rutas desconocidas.",
               -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
               ["Onyxia attunement start"] = "Inicio del acceso a Onyxia",
               ["Onyxia attunement"] = "Acceso a Onyxia",

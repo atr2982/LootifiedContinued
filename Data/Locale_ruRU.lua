@@ -15200,6 +15200,9 @@ LJ.Locales.ruRU = function()
             [2652] = "Шен'дралас",
         },
         ui = {
+        -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
+        ["Pre-Raid Only"] = "Только до рейдов",
+        ["Show items with a known non-raid route. Exclude raid and world-boss requirements, including recipes, materials and quests. Unknown routes are hidden."] = "Показывает предметы с известным способом получения без рейдов. Исключает требования рейдов и мировых боссов, включая рецепты, материалы и задания. Скрывает неизвестные способы.",
               -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
               ["Onyxia attunement start"] = "Начало доступа к Ониксии",
               ["Onyxia attunement"] = "Доступ к Ониксии",

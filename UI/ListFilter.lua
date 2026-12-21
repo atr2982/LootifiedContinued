@@ -47,6 +47,7 @@ function Filter.ListText()
         if list[source] then sources[#sources + 1] = L(Filter.SOURCES[source].text) end
     end
     local text = #sources > 0 and table.concat(sources, " · ") or L("No sources")
+    if list.preRaid then text = text .. " · " .. L("Pre-Raid Only") end
     for _, k in ipairs(worn) do
         if list[Items.LIST_ARMOR[k]] then kinds[#kinds + 1] = L(Filter.ARMOR_NAMES[k]) end
     end
@@ -77,6 +78,7 @@ end
 -- The chips and the drop chance as the list is now.
 local function BoxRefresh(box)
     for _, chip in ipairs(box.chips) do chip:SetActive(LJ.cdb.list[chip.key]) end
+    box.preRaid:SetChecked(LJ.cdb.list.preRaid)
     box.chance:SetValue(LJ.cdb.list.chance)
     ChanceText(box, LJ.cdb.list.chance)
 end
@@ -171,6 +173,11 @@ function Filter.CreateListBox(parent, width, note)
     local infos = {}
     for i, source in ipairs(Items.LIST_SOURCES) do infos[i] = Filter.SOURCES[source] end
     top = AddSection(box, "Sources", Items.LIST_SOURCES, infos, top) + 10
+    local preRaid = Widgets.CreateToggle(box, "Pre-Raid Only", "Show items with a known non-raid route. Exclude raid and world-boss requirements, including recipes, materials and quests. Unknown routes are hidden.")
+    preRaid:SetPoint("TOPLEFT", BOX_PAD, -top)
+    preRaid.onChange = function(_, checked) Items.SetListChoice("preRaid", checked) end
+    box.preRaid = preRaid
+    top = top + 26 + 10
     top = AddChance(box, width, top)
     box:SetHeight(top + BOX_PAD)
     box.Refresh = BoxRefresh

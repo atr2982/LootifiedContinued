@@ -120,7 +120,7 @@ local function SheetList(spec, ranking, dataSlot)
         local correctWeaponType = itemID and (dataSlot == "TWOHAND" and BiS.IsTwoHand(itemID)
             or dataSlot == "MAINHAND" and not BiS.IsTwoHand(itemID)
             or (dataSlot ~= "TWOHAND" and dataSlot ~= "MAINHAND"))
-        if correctWeaponType then
+        if correctWeaponType and (not LJ.cdb.list.preRaid or Items.IsPreRaid(itemID)) then
             local score = Scoring.EquippedScore(slotID, spec, dataSlot, true)
             if score ~= nil then
                 local item = byID[itemID]

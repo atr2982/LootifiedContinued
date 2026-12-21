@@ -14859,6 +14859,9 @@ LJ.Locales.zhCN = function()
             [2652] = "辛德拉",
         },
         ui = {
+        -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
+        ["Pre-Raid Only"] = "仅团本前",
+        ["Show items with a known non-raid route. Exclude raid and world-boss requirements, including recipes, materials and quests. Unknown routes are hidden."] = "显示已知可在团本外获取的物品。排除团本和世界首领相关要求，包括配方、材料和任务。隐藏获取途径未知的物品。",
               -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
               ["Onyxia attunement start"] = "奥妮克希亚开门任务起始",
               ["Onyxia attunement"] = "奥妮克希亚开门任务",

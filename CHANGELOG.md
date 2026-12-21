@@ -1,3 +1,11 @@
+## 1.2.0.59 — 2026-12-20
+
+- Add the optional Pre-Raid Only switch to the Best in Slot filter. It also applies to For You recommendations.
+- Keep dungeon, crafted, quest, rare and world sources available while excluding raid-dependent items, including recipes, materials, reputation and quest requirements.
+- Exclude world-boss drops and raid quest rewards such as Master Dragonslayer's Medallion. Allow items with a separate supported non-raid acquisition path.
+- Hide items whose acquisition paths cannot be established while Pre-Raid Only is on. The switch is off by default.
+- Add the filter and its explanation to all enabled language packs. New translations remain marked for language review.
+
 ## 1.2.0.58 — 2026-12-19
 
 - Keep Dungeon Info open through combat and loading screens. Close it after a confirmed dungeon exit.

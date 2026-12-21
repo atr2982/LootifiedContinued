@@ -1,5 +1,11 @@
 # Third-party notices
 
+## Pre-Raid acquisition data
+
+`Data/PreRaidDependencies.lua` is derived from [ForeverDB](https://github.com/foreverfraddons/forever-db),
+distributed under GPL-3.0. Source and license notices are in `Data/Licenses/ForeverDB`.
+See `PRE_RAID_SOURCES.md` for provenance, limitations and refresh instructions.
+
 ## Forever raid and boss data
 
 Raid loot and quest facts are documented in RAID_DATA_SOURCES.md. Creature

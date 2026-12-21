@@ -1444,7 +1444,8 @@ end
 -- A dungeon drop the list takes: one of at least min % (a boss's or trash drop without a known chance too).
 local function DungeonDrop(itemID, min)
     for _, s in ipairs(Items.sources[itemID] or NO_QUESTS) do
-        if not s.chance or s.chance >= min then return true end
+        if (not LJ.cdb.list.preRaid or (LJ.instanceByKey[s.inst] and LJ.instanceByKey[s.inst].kind ~= "raid"))
+            and (not s.chance or s.chance >= min) then return true end
     end
     return false
 end
@@ -1452,17 +1453,20 @@ end
 -- An open world drop (Data/WorldDrops: "name|quality|requiredLevel|npc:chance;npc:chance|minLevel|maxLevel|mobs"),
 -- read from its string without a table (the ranking checks thousands): the best chance of the mobs that carry it (nil:
 -- none does) and true for a random world drop (any mob of a level range: the last three fields).
-local function WorldDropOf(itemID)
+local function WorldDropOf(itemID, preRaid)
     local text = LJ.Data.WorldDrops and LJ.Data.WorldDrops[itemID]
     if not text then return nil, false end
     local mobs, rest = text:match("^.-|%d+|%d+|([^|]*)(.*)$")
     local best
-    for chance in mobs:gmatch(":([%d.]+)") do
+    for npc, chance in mobs:gmatch("(%d+):([%d.]+)") do
         chance = tonumber(chance)
-        if not best or chance > best then best = chance end
+        if (not preRaid or LJ.PreRaid.WorldSource(itemID, tonumber(npc))) and (not best or chance > best) then best = chance end
     end
-    return best, rest ~= ""
+    return best, rest ~= "" and (not preRaid or LJ.PreRaid.WorldSource(itemID, 0))
 end
+
+-- Acquisition checks live in Core/PreRaid.lua.
+function Items.IsPreRaid(itemID) return LJ.PreRaid.IsItem(itemID) end
 
 -- A quest the character can take by the level gives the item: its faction and class (the player's own class: its race
 -- too), the quest counting by then (Items.QuestFrom); dungeon and open world quests (class quests among them).
@@ -1472,14 +1476,14 @@ local function QuestReward(itemID, class, level)
     local own = class == P.class
     for _, qid in ipairs(Q.rewardOf[itemID] or NO_QUESTS) do
         local q = Q.Get(qid)
-        if q and Items.IsQuestAvailable(qid) and Items.QuestFrom(q.min, q.level) <= level and Q.IsForSide(q, horde and "H" or "A")
+        if q and (not LJ.cdb.list.preRaid or LJ.PreRaid.IsQuest(qid)) and Items.IsQuestAvailable(qid) and Items.QuestFrom(q.min, q.level) <= level and Q.IsForSide(q, horde and "H" or "A")
             and Q.IsForClass(q, class) and (not own or Q.IsForRace(q, P.race)) then
             return true
         end
     end
     for _, qid in ipairs(RewardQuestIDs(itemID) or NO_QUESTS) do
         local races = own and LJ.Data.WorldQuestRaces[qid]
-        if Items.IsQuestAvailable(qid) and WorldQuestFits(qid, horde and 72 or 65, class, level)
+        if (not LJ.cdb.list.preRaid or LJ.PreRaid.IsQuest(qid)) and Items.IsQuestAvailable(qid) and WorldQuestFits(qid, horde and 72 or 65, class, level)
             and (not races or math.floor(races / 2 ^ (P.race - 1)) % 2 == 1) then
             return true
         end
@@ -1496,7 +1500,7 @@ end
 -- sources is (a drop: at least the list's drop chance). Kept per class and level until the list changes.
 local inList = {}
 function Items.InList(itemID, class, level, ignoreSources, facts)
-    if not Items.IsAvailableNow(itemID) then return false end
+    if not Items.IsAvailableNow(itemID) or (LJ.cdb.list.preRaid and not Items.IsPreRaid(itemID)) then return false end
     local key = class .. ":" .. level .. (ignoreSources and ":fallback" or "")
     local known = inList[key]
     if not known then
@@ -1516,11 +1520,12 @@ function Items.InList(itemID, class, level, ignoreSources, facts)
             -- IsObtainable; items with no known quest source remain valid fallbacks.
             yes = not HasQuestRewardSource(itemID) or Items.IsObtainable(itemID, class)
         else
-            local chance, random = WorldDropOf(itemID)
+            local chance, random = WorldDropOf(itemID, list.preRaid)
             yes = (list.quests and QuestReward(itemID, class, level))
                 or (list.dungeons and DungeonDrop(itemID, list.chance))
                 or (list.rare and chance ~= nil and chance >= list.chance)
-                or (list.crafted and LJ.Data.Crafted[itemID] ~= nil)
+                or (list.crafted and LJ.Data.Crafted[itemID] ~= nil
+                    and (not list.preRaid or LJ.PreRaid.IsCraft(itemID)))
                 or (list.world and random)
         end
         yes = yes or false
@@ -1535,7 +1540,7 @@ function Items.ListKey()
     local list, key = LJ.cdb.list, ""
     for _, source in ipairs(Items.LIST_SOURCES) do key = key .. (list[source] and "1" or "0") end
     for _, kind in ipairs(Items.LIST_ARMOR) do key = key .. (list[kind] and "1" or "0") end
-    return key .. ":" .. list.chance
+    return key .. (list.preRaid and "P" or "A") .. ":" .. list.chance
 end
 
 -- A choice of the list changed (a source or an armor kind on or off, the drop chance); everything that shows its items
