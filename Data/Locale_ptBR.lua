@@ -14660,7 +14660,7 @@ LJ.Locales.ptBR = function()
         ui = {
         -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
         ["Pre-Raid Only"] = "Somente pré-raide",
-        ["Show items with a known non-raid route. Exclude raid and world-boss requirements, including recipes, materials and quests. Unknown routes are hidden."] = "Mostra itens com uma rota conhecida fora de raides. Exclui requisitos de raides e chefes mundiais, incluindo receitas, materiais e missões. Oculta rotas desconhecidas.",
+        ["Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible."] = "Exclui requisitos conhecidos de raides e chefes mundiais, incluindo receitas, materiais e missões. Itens de origem desconhecida continuam visíveis.",
               -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
               ["Onyxia attunement start"] = "Início do acesso à Onyxia",
               ["Onyxia attunement"] = "Acesso à Onyxia",

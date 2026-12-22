@@ -17,6 +17,10 @@ local lastXP, lastMoney = nil, nil
 local pendingExit, exitSerial = nil, 0
 local exitRequested = false
 local worldLoading = false
+local wingContextValid = false
+local resumeNeedsCheck = false
+local resumedKills = {}
+local resumeBaseline
 local combatActive = false
 local visibleNameplates = {}
 local dungeonsByMap
@@ -28,29 +32,23 @@ local handleContext
 local identifySharedWing, identifySharedWingByEvidence
 local now
 
-local DIRE_MAUL_WINGS = { "DME", "DMW", "DMN" }
 local DIRE_MAUL_MAP_ID = 429
-local DIRE_MAUL_APPROACH_MAP_ID = 1444
-local DIRE_MAUL_DOOR_RADIUS = 2.0
-local DIRE_MAUL_DOOR_MAX_AGE = 5 * 60
-local DIRE_MAUL_DOORS = {
-    { key = "DME", x = 64.8, y = 30.2 }, -- Eldreth Row gate
-    { key = "DME", x = 67.2, y = 34.9 }, -- East wing inner gate
-    { key = "DME", x = 76.5, y = 35.9 }, -- Lariss Pavilion back door
-    { key = "DMW", x = 60.2, y = 30.4 }, -- Capital Gardens
-    { key = "DMN", x = 62.4, y = 24.8 }, -- Gordok Commons
-}
 local DIRE_MAUL_WING_KEYS = { DME = true, DMW = true, DMN = true }
--- Forever LFGDungeons IDs, checked against client data build 1.60.1.71542.
--- These distinguish wings that share the same GetInstanceInfo map ID.
+-- Queue IDs describe LFG selection and can be stale for a manually entered wing.
 local WING_LFG_KEYS = {
     [229] = { [31] = "LBRS", [43] = "UBRS" },
-    [429] = { [33] = "DME", [35] = "DMW", [37] = "DMN" },
 }
 
 local function settings()
     LJ.cdb.dungeonInfo = type(LJ.cdb.dungeonInfo) == "table" and LJ.cdb.dungeonInfo or {}
-    return LJ.cdb.dungeonInfo
+    local store = LJ.cdb.dungeonInfo
+    -- Earlier versions could save the wrong shared wing or carry progress
+    -- through a reset. Those records cannot be verified after upgrading.
+    if store.runSchema ~= 2 then
+        store.runs, store.run, store.lastDireMaulDoor = {}, nil, nil
+        store.runSchema = 2
+    end
+    return store
 end
 
 local function readable(value)
@@ -104,16 +102,6 @@ end
 
 local function dungeonList()
     return LJ.instancesByKind and LJ.instancesByKind.dungeon or LJ.Data.Instances or {}
-end
-
-local function direMaulWingFromDoor()
-    local saved = settings().lastDireMaulDoor
-    if type(saved) ~= "table" or type(saved.key) ~= "string" or type(saved.at) ~= "number" then return nil end
-    local currentTime = now()
-    if currentTime < saved.at or currentTime - saved.at > DIRE_MAUL_DOOR_MAX_AGE then return nil end
-    for _, key in ipairs(DIRE_MAUL_WINGS) do
-        if saved.key == key then return LJ.instanceByKey and LJ.instanceByKey[key] end
-    end
 end
 
 local function npcIDFromGUID(guid)
@@ -214,123 +202,163 @@ local function wingFromVisibleUnits(candidates)
     return found
 end
 
-local function direMaulWingFromNPC(npcID, wantedName)
-    if not npcID and (not readable(wantedName) or type(wantedName) ~= "string") then return nil end
-    local wanted = norm(wantedName or "")
-    for _, key in ipairs(DIRE_MAUL_WINGS) do
-        local inst = LJ.instanceByKey and LJ.instanceByKey[key]
-        for _, boss in ipairs(inst and inst.bosses or {}) do
-            local matches = npcID and (boss.npc == npcID)
-            if not matches and npcID and boss.npcIDs then
-                for _, id in ipairs(boss.npcIDs) do
-                    if id == npcID then matches = true; break end
-                end
-            end
-            if not matches and wanted ~= "" then
-                matches = wanted == norm(boss.name) or wanted == norm(boss.englishName)
-                if not matches then
-                    for _, alias in ipairs(boss.encounterNames or {}) do
-                        if wanted == norm(alias) then matches = true; break end
-                    end
-                end
-            end
-            if matches then return inst end
-        end
+-- Room names and distinctive creature IDs identify the shared map's wing.
+-- Names are matched against the current client's language where available.
+-- Room labels are game names. Localized names are checked against the Forever
+-- DungeonJournal 3.0.13 room-name data; see AGENTS.md for provenance.
+local direMaulRooms = {}
+for _, room in ipairs({
+    "warpwood quarter",
+    "the hidden reach",
+    "the conservatory",
+    "the shrine of eldretharr",
+    "Wucherborkenviertel",
+    "Barrio Alabeo",
+    "Quartier de Crochebois",
+    "Quartiere di Legnotorto",
+    "굽이나무 지구",
+    "Distrito Lenhatorta",
+    "Квартал Криводревов",
+    "扭木广场",
+    "扭木廣場",
+    "Der Versteckte Zugang",
+    "El Tramo Oculto",
+    "La voie cachée",
+    "Percorso Nascosto",
+    "비밀 장소",
+    "Confins Ocultos",
+    "Потайной проход",
+    "密径",
+    "密徑",
+    "Das Konservatorium",
+    "El Vivero",
+    "Le jardin d'hiver",
+    "Bioparco",
+    "고요의 정원",
+    "O Conservatório",
+    "Зимний сад",
+    "温室",
+    "大溫室",
+    "Der Schrein von Eldretharr",
+    "Santuario de Eldretharr",
+    "Le sanctuaire d'Eldretharr",
+    "Santuario di Eldretharr",
+    "엘드레사르 제단",
+    "Altar de Eldretharr",
+    "Святилище Элдретарра",
+    "艾德雷斯神殿",
+}) do direMaulRooms[norm(room)] = "DME" end
+for _, room in ipairs({
+    "capital gardens",
+    "court of the highborne",
+    "prison of immol'thar",
+    "athenaeum",
+    "the athenaeum",
+    "Hauptstadtgärten",
+    "Jardines de la Capital",
+    "Grands jardins",
+    "Giardini della Capitale",
+    "수도 정원",
+    "Jardins Capitais",
+    "Центральный сад",
+    "中心花园",
+    "中心花園",
+    "Hof der Hochgeborenen",
+    "Corte de los Altonato",
+    "Cour des Bien-nés",
+    "Corte degli Alti Nobili",
+    "명가의 궁정",
+    "A Corte dos Altaneiros",
+    "Двор высокорожденных",
+    "上层精灵庭院",
+    "精靈貴族庭院",
+    "Das Gefängnis von Immol'thar",
+    "Prisión de Immol'thar",
+    "Prison d'Immol'thar",
+    "Prigione di Immol'thar",
+    "이몰타르의 감옥",
+    "Prisão de Immol'thar",
+    "Тюрьма Бессмер'тера",
+    "伊莫塔尔的牢笼",
+    "伊莫塔爾的牢籠",
+    "Das Athenaeum",
+    "El Athenaeum",
+    "Athenaeum",
+    "Ateneo",
+    "도서관",
+    "Ateneu",
+    "Читальня",
+    "图书馆",
+    "圖書館",
+    "L'Athenaeum",
+    "O Ateneu",
+}) do direMaulRooms[norm(room)] = "DMW" end
+for _, room in ipairs({
+    "gordok commons",
+    "the gordok commons",
+    "halls of destruction",
+    "Hallen der Zerstörung",
+    "Salas de la Destrucción",
+    "Halls de la Destruction",
+    "Sale della Distruzione",
+    "파괴의 전당",
+    "Salões da Destruição",
+    "Гибельные залы",
+    "毁灭大厅",
+    "毀滅大廳",
+}) do direMaulRooms[norm(room)] = "DMN" end
+local direMaulCreatures = {
+    DME = { [11461] = true, [11462] = true, [11464] = true, [11465] = true, [13021] = true },
+    DMW = { [11458] = true, [11459] = true, [11469] = true, [11470] = true, [11471] = true,
+        [11472] = true, [11473] = true, [11475] = true, [11480] = true, [11483] = true, [11484] = true },
+    DMN = { [11441] = true, [11444] = true, [11445] = true, [11448] = true, [11450] = true, [13036] = true },
+}
+local function direMaulWingFromRoom()
+    for _, getter in ipairs({ GetSubZoneText or false, GetMinimapZoneText or false, GetAreaText or false }) do
+        local key = norm(safeCall(getter))
+        local wing = direMaulRooms[key]
+        if wing then return LJ.instanceByKey and LJ.instanceByKey[wing] end
     end
 end
-
+local function direMaulWingFromCreature(npcID, name)
+    if npcID then
+        for key, ids in pairs(direMaulCreatures) do
+            if ids[npcID] then return LJ.instanceByKey and LJ.instanceByKey[key] end
+        end
+    end
+    return wingFromEvidence(dungeonsForMap(DIRE_MAUL_MAP_ID), npcID, name)
+end
 local function direMaulWingFromVisibleNPCs()
-    local found
+    local found, conflict
     local function inspect(unit)
-        local guid = safeCall(UnitGUID, unit)
-        local name = safeCall(UnitName, unit)
-        local inst = direMaulWingFromNPC(npcIDFromGUID(guid), name)
-        if inst and found and found.key ~= inst.key then return false end
+        local inst = direMaulWingFromCreature(npcIDFromGUID(safeCall(UnitGUID, unit)), safeCall(UnitName, unit))
+        if inst and found and found ~= inst then conflict = true end
         if inst then found = inst end
-        return true
     end
-    for _, unit in ipairs({ "target", "mouseover", "focus" }) do
-        if not inspect(unit) then return nil end
-    end
-    for unit in pairs(visibleNameplates) do
-        if not inspect(unit) then return nil end
-    end
-    return found
-end
-
-local function sampleDireMaulDoor()
-    local _, instanceType = safeCall(GetInstanceInfo)
-    if dungeonType(instanceType) then return end
-
-    local mapID = safeCall(C_Map and C_Map.GetBestMapForUnit, "player")
-    if not readable(mapID) or mapID ~= DIRE_MAUL_APPROACH_MAP_ID then
-        settings().lastDireMaulDoor = nil
-        return
-    end
-
-    local position = safeCall(C_Map and C_Map.GetPlayerMapPosition, mapID, "player")
-    if not position then return end
-    local x, y = safeCall(position.GetXY, position)
-    if not (readable(x) and readable(y) and type(x) == "number" and type(y) == "number") then
-        settings().lastDireMaulDoor = nil
-        return
-    end
-    x, y = x * 100, y * 100
-
-    local nearest, nearestDistance, secondDistance
-    for _, door in ipairs(DIRE_MAUL_DOORS) do
-        local inst = LJ.instanceByKey and LJ.instanceByKey[door.key]
-        local dx, dy = x - door.x, y - door.y
-        local distance = math.sqrt(dx * dx + dy * dy)
-        if not nearestDistance or distance < nearestDistance then
-            secondDistance = nearestDistance
-            nearest, nearestDistance = inst, distance
-        elseif not secondDistance or distance < secondDistance then
-            secondDistance = distance
-        end
-    end
-
-    if nearest and nearestDistance <= DIRE_MAUL_DOOR_RADIUS
-        and (not secondDistance or secondDistance - nearestDistance >= 0.75) then
-        settings().lastDireMaulDoor = { key = nearest.key, at = now() }
-    end
-end
-
-local function direMaulWingFromLFGID(lfgDungeonID)
-    if not (readable(lfgDungeonID) and type(lfgDungeonID) == "number") then return nil end
-    local info = safeCall(C_LFGInfo and C_LFGInfo.GetDungeonInfo, lfgDungeonID)
-    local lfgName = readable(info) and type(info) == "table" and info.name
-    local key = norm(lfgName)
-    if key == "" then return nil end
-    if key:find("diremaul", 1, true) then
-        if key:find("east", 1, true) or key:find("warpwood", 1, true) then
-            return LJ.instanceByKey and LJ.instanceByKey.DME
-        elseif key:find("west", 1, true) or key:find("capitalgardens", 1, true) then
-            return LJ.instanceByKey and LJ.instanceByKey.DMW
-        elseif key:find("north", 1, true) or key:find("gordokcommons", 1, true) then
-            return LJ.instanceByKey and LJ.instanceByKey.DMN
-        end
-    end
-end
-
-local function direMaulWingFromName(lfgName)
-    local key = norm(lfgName)
-    if key == "" then return nil end
-    local isDireMaul = key:find("diremaul", 1, true) ~= nil
-    if (isDireMaul and (key:find("east", 1, true) or key:find("warpwood", 1, true)))
-        or key:find("warpwoodquarter", 1, true) then
-        return LJ.instanceByKey and LJ.instanceByKey.DME
-    elseif (isDireMaul and (key:find("west", 1, true) or key:find("capitalgardens", 1, true)))
-        or key:find("capitalgardens", 1, true) then
-        return LJ.instanceByKey and LJ.instanceByKey.DMW
-    elseif (isDireMaul and (key:find("north", 1, true) or key:find("gordokcommons", 1, true)))
-        or key:find("gordokcommons", 1, true) then
-        return LJ.instanceByKey and LJ.instanceByKey.DMN
-    end
+    for _, unit in ipairs({ "target", "mouseover", "boss1", "boss2", "boss3", "boss4", "boss5" }) do inspect(unit) end
+    for unit in pairs(visibleNameplates) do inspect(unit) end
+    return not conflict and found or nil
 end
 
 local function findDungeon(name, mapID, hintNPCID, hintName, lfgDungeonID, forcedKey)
     local key = norm(name)
+    if readable(mapID) and mapID == DIRE_MAUL_MAP_ID then
+        -- The map ID is shared. A room or a creature in this visit takes
+        -- precedence over queue metadata, saved runs and Journal selections.
+        local room = direMaulWingFromRoom()
+        if room then return room end
+        local hint = direMaulWingFromCreature(hintNPCID, hintName)
+        if hint then return hint end
+        local visible = direMaulWingFromVisibleNPCs()
+        if visible then return visible end
+        if currentInstance and currentRun and currentRun.active and wingContextValid
+            and DIRE_MAUL_WING_KEYS[currentInstance.key] then return currentInstance end
+        -- Only an explicit instance name is useful when no room is available.
+        for _, inst in ipairs(dungeonsForMap(mapID)) do
+            if key ~= "" and (key == norm(inst.name) or key == norm(inst.englishName)) then return inst end
+        end
+        return nil
+    end
     if key ~= "" then
         for _, inst in ipairs(dungeonList()) do
             if inst.kind == "dungeon" and (norm(inst.name) == key or norm(inst.englishName) == key) then
@@ -340,26 +368,6 @@ local function findDungeon(name, mapID, hintNPCID, hintName, lfgDungeonID, force
     end
     local lfgWing = wingFromLFG(mapID, lfgDungeonID)
     if lfgWing then return lfgWing end
-    if readable(mapID) and mapID == DIRE_MAUL_MAP_ID and (key == "diremaul" or key == "") then
-        if DIRE_MAUL_WING_KEYS[forcedKey] then
-            return LJ.instanceByKey and LJ.instanceByKey[forcedKey]
-        end
-        local hint = wingFromEvidence(dungeonsForMap(mapID), hintNPCID, hintName)
-        if hint then return hint end
-        local lfgWing = direMaulWingFromLFGID(lfgDungeonID)
-            or direMaulWingFromName(safeCall(C_LFGInfo and C_LFGInfo.GetActiveLFGDungeonName))
-        if lfgWing then return lfgWing end
-        local namedWing = direMaulWingFromName(safeCall(GetRealZoneText))
-            or direMaulWingFromName(safeCall(GetSubZoneText))
-            or direMaulWingFromName(safeCall(GetAreaText))
-        if namedWing then return namedWing end
-        if currentInstance and currentRun and currentRun.active and DIRE_MAUL_WING_KEYS[currentInstance.key] then
-            return currentInstance
-        end
-        return direMaulWingFromDoor()
-            or direMaulWingFromNPC(hintNPCID, hintName)
-            or direMaulWingFromVisibleNPCs()
-    end
     local candidates = dungeonsForMap(mapID)
     if #candidates == 1 then return candidates[1] end
     if #candidates == 0 then return nil end
@@ -404,7 +412,7 @@ function Info:GetCurrentInstance()
     -- a fresh scan has no new signal. Let auto-open use that same live context.
     if currentInstance and currentRun and currentRun.active and currentRun.key == currentInstance.key then
         local _, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
-        if dungeonType(instanceType) and readable(mapID) then
+        if dungeonType(instanceType) and readable(mapID) and mapID ~= DIRE_MAUL_MAP_ID then
             for _, knownMapID in ipairs(currentInstance.instanceIDs or {}) do
                 if knownMapID == mapID and not LJ:GetInstanceByMapID(mapID) then
                     return currentInstance
@@ -464,6 +472,7 @@ end
 local function createRun(inst)
     local store = LJ.cdb.dungeonInfo
     clockElapsed = 0
+    resumeNeedsCheck, resumedKills, resumeBaseline = false, {}, nil
     currentRun = {
         key = inst.key,
         started = now(),
@@ -484,6 +493,23 @@ local function createRun(inst)
     store.runs[inst.key] = currentRun
     store.run = currentRun
     lastXP, lastMoney = readXP(), readMoney()
+end
+
+local function prepareResumeCheck(run)
+    resumeNeedsCheck, resumedKills = true, {}
+    resumeBaseline = {
+        elapsed = run.elapsed or 0, xp = run.xp or 0, gold = run.gold or 0,
+        deaths = run.deaths or 0, npcKills = {},
+    }
+    for index, killed in pairs(run.killed or {}) do
+        if killed then resumedKills[index] = true end
+    end
+    for index, kills in pairs(run.npcKills or {}) do
+        resumeBaseline.npcKills[index] = {}
+        for id, killed in pairs(kills) do
+            if killed then resumeBaseline.npcKills[index][id] = true end
+        end
+    end
 end
 
 local function resumeRun(inst)
@@ -508,6 +534,7 @@ local function resumeRun(inst)
     end
     if type(stored) == "table" and stored.key == inst.key and type(stored.started) == "number" then
         clockElapsed = 0
+        if stored.leftAt ~= nil or stored.active == false then prepareResumeCheck(stored) end
         currentRun = stored
         store.runs[inst.key] = currentRun
         store.run = currentRun
@@ -788,7 +815,7 @@ function Info:Toggle(instKey)
         currentRun.hidden = false
         previewInstance = nil
         setShown(inst, currentRun)
-    elseif selectedSharedWing then
+    elseif selectedSharedWing and not DIRE_MAUL_WING_KEYS[inst.key] then
         -- The Journal supplies the wing when the client only reports a shared map.
         handleContext(nil, nil, inst.key)
         if currentRun and currentRun.active and currentInstance == inst then
@@ -825,6 +852,8 @@ local function leaveRun()
     end
     if driver then driver:Hide() end
     currentInstance = nil
+    wingContextValid = false
+    resumeNeedsCheck = false
     if not previewInstance then
         if frame then frame:Hide() end
     end
@@ -888,12 +917,18 @@ end
 handleContext = function(hintNPCID, hintName, forcedKey)
     local inst = context(hintNPCID, hintName, forcedKey)
     if not inst then
-        -- Target and nameplate changes can arrive while instance information
-        -- is unavailable. Only a world or zone transition can confirm an exit.
+        -- A shared Dire Maul map after a loading transition does not prove
+        -- that the previous wing is still active.
+        local _, kind, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+        if not worldLoading and dungeonType(kind) and readable(mapID) and mapID == DIRE_MAUL_MAP_ID
+            and currentInstance and DIRE_MAUL_WING_KEYS[currentInstance.key] and not wingContextValid then
+            leaveRun()
+        end
         return
     end
 
     if currentInstance == inst and currentRun and currentRun.active then
+        wingContextValid = true
         currentRun.lastSeen = now()
         return
     end
@@ -904,6 +939,7 @@ handleContext = function(hintNPCID, hintName, forcedKey)
         currentRun.leftAt = currentRun.lastSeen
     end
     currentInstance = inst
+    wingContextValid = true
     resumeRun(inst)
     currentRun.enteredAt = now()
     if driver then driver:Show() end
@@ -918,8 +954,13 @@ local function markRunLeftWorld()
     -- This event also fires for loading screens. Recheck after the new world
     -- has loaded instead of discarding the active run immediately.
     worldLoading = true
+    visibleNameplates = {}
+    wingContextValid = false
     pendingExit = nil
-    if currentRun and currentRun.active then exitRequested = true end
+    if currentRun and currentRun.active then
+        exitRequested = true
+        prepareResumeCheck(currentRun)
+    end
 end
 
 local function updateXP()
@@ -986,7 +1027,60 @@ local function clearPlayerDeath()
     end
 end
 
-local function markNPCDeath(unitGUID, unitName)
+local function restartAfterRepeatedBoss(index, npcID)
+    local wasKilled
+    if npcID then
+        wasKilled = resumeBaseline and resumeBaseline.npcKills[index] and resumeBaseline.npcKills[index][npcID]
+    else
+        wasKilled = resumedKills[index]
+    end
+    if not (resumeNeedsCheck and currentRun and currentInstance and wasKilled) then return false end
+    local inst, previous, oldKills, baseline = currentInstance, currentRun, resumedKills, resumeBaseline
+    createRun(inst)
+    -- Keep progress earned after re-entry if a reset is discovered later.
+    if baseline then
+        currentRun.elapsed = math.max(0, (previous.elapsed or 0) - baseline.elapsed)
+        currentRun.started = now() - currentRun.elapsed
+        currentRun.xp = math.max(0, (previous.xp or 0) - baseline.xp)
+        currentRun.gold = math.max(0, (previous.gold or 0) - baseline.gold)
+        currentRun.deaths = math.max(0, (previous.deaths or 0) - baseline.deaths)
+        for bossIndex, killed in pairs(previous.killed or {}) do
+            if killed and not oldKills[bossIndex] then currentRun.killed[bossIndex] = true end
+        end
+        for bossIndex, kills in pairs(previous.npcKills or {}) do
+            local old = baseline.npcKills[bossIndex] or {}
+            for id, killed in pairs(kills) do
+                if killed and not old[id] then
+                    currentRun.npcKills[bossIndex] = currentRun.npcKills[bossIndex] or {}
+                    currentRun.npcKills[bossIndex][id] = true
+                end
+            end
+        end
+    end
+    if frame and frame:IsShown() and not previewInstance then render(inst, currentRun) end
+    return true
+end
+
+local function inspectReturnedBoss(unit)
+    if not (resumeNeedsCheck and currentRun and currentInstance) then return end
+    local id = npcIDFromGUID(safeCall(UnitGUID, unit))
+    local dead = safeCall(UnitIsDeadOrGhost, unit)
+    if not id or not readable(dead) or dead ~= false then return end
+    local feign = safeCall(UnitIsFeignDeath, unit)
+    if readable(feign) and feign == true then return end
+    for _, entry in ipairs(bossList(currentInstance)) do
+        local boss = entry.boss
+        if boss.npc == id then
+            restartAfterRepeatedBoss(entry.sourceIndex)
+            return
+        end
+        for _, npcID in ipairs(boss.npcIDs or {}) do
+            if npcID == id and restartAfterRepeatedBoss(entry.sourceIndex, id) then return end
+        end
+    end
+end
+
+local function markNPCDeath(unitGUID, unitName, confirmedKill)
     if not (currentInstance and currentRun and currentRun.active) then return end
     local npcID = npcIDFromGUID(unitGUID)
     local wantedName = norm(unitName)
@@ -997,6 +1091,14 @@ local function markNPCDeath(unitGUID, unitName)
         local boss = entry.boss
         local sameBoss = (npcID and boss.npc == npcID)
             or (not boss.npcIDs and matchesBossName(boss, wantedName))
+        if confirmedKill and sameBoss then
+            restartAfterRepeatedBoss(entry.sourceIndex)
+        end
+        if confirmedKill and npcID and boss.npcIDs then
+            for _, id in ipairs(boss.npcIDs) do
+                if id == npcID then restartAfterRepeatedBoss(entry.sourceIndex, npcID); break end
+            end
+        end
         if sameBoss and not currentRun.killed[entry.sourceIndex] then
             currentRun.killed[entry.sourceIndex] = true
             killedNames[norm(boss.name)] = true
@@ -1083,6 +1185,18 @@ local function markBosses(encounterID, encounterName, unitStatus)
         end
     end
     local encounterKey = norm(encounterName)
+    if resumeNeedsCheck then
+        for _, entry in ipairs(bossEntries) do
+            local boss = entry.boss
+            for _, npcID in ipairs(boss.npcIDs or {}) do
+                if ids[npcID] and restartAfterRepeatedBoss(entry.sourceIndex, npcID) then break end
+            end
+            if (boss.npc and ids[boss.npc]) or matchesBossName(boss, encounterKey)
+                or (norm(boss.name) ~= "" and names[norm(boss.name)]) then
+                if restartAfterRepeatedBoss(entry.sourceIndex) then break end
+            end
+        end
+    end
     local changed = false
     for _, entry in ipairs(bossEntries) do
         local boss = entry.boss
@@ -1142,7 +1256,7 @@ local function inspectDeadUnit(unit)
 end
 
 local function getResetMessageName(message)
-    local format = INSTANCE_RESET_SUCCESS
+    local format = INSTANCE_RESET_SUCCESS or "%s has been reset."
     if not (readable(message) and type(message) == "string" and type(format) == "string") then return nil end
 
     local formats = { format }
@@ -1163,7 +1277,14 @@ end
 
 local function handleInstanceResetMessage(_, message)
     local resetName = getResetMessageName(message)
-    if not resetName then return end
+    local allReset = false
+    if readable(message) and type(message) == "string" then
+        for _, format in ipairs({ INSTANCE_RESET_ALL_SUCCESS or false, INSTANCE_RESET_ALL or false }) do
+            if type(format) == "string" and message == format then allReset = true end
+        end
+        if message == "All instances have been reset." then allReset = true end
+    end
+    if not resetName and not allReset then return end
 
     local store = settings()
     store.runs = type(store.runs) == "table" and store.runs or {}
@@ -1180,21 +1301,24 @@ local function handleInstanceResetMessage(_, message)
     for _, entry in ipairs(candidates) do
         local run = entry.run
         local inst = LJ.instanceByKey and LJ.instanceByKey[entry.key or run.key]
-        if inst and inst.kind == "dungeon" and not (currentInstance and currentInstance.key == inst.key) then
-            local matched = norm(resetName) == norm(inst.name) or norm(resetName) == norm(inst.englishName)
-            if not matched then
-                for _, mapID in ipairs(inst.instanceIDs or {}) do
-                    local realName = safeCall(GetRealZoneText, mapID)
-                    if readable(realName) and norm(resetName) == norm(realName) then
-                        matched = true
-                        break
-                    end
-                end
+        if inst and inst.kind == "dungeon" then
+            local matched = allReset or norm(resetName) == norm(inst.name) or norm(resetName) == norm(inst.englishName)
+            -- Reset messages may use the shared instance name. GetRealZoneText
+            -- describes the player's current zone and cannot look up a map ID.
+            local sharedName = (inst.name or ""):match("^(.+):%s*[^:]+$")
+            local sharedEnglish = (inst.englishName or ""):match("^(.+):%s*[^:]+$")
+            if not matched and norm(resetName) ~= "" then
+                matched = (sharedName and norm(resetName) == norm(sharedName))
+                    or (sharedEnglish and norm(resetName) == norm(sharedEnglish))
+                    or (DIRE_MAUL_WING_KEYS[inst.key] and norm(resetName) == "diremaul")
             end
             if matched then
                 store.runs[inst.key] = nil
                 if store.run == run then store.run = nil end
-                if currentRun == run then currentRun = nil end
+                if currentRun == run then
+                    leaveRun()
+                    currentRun = nil
+                end
             end
         end
     end
@@ -1209,7 +1333,12 @@ identifySharedWingByEvidence = function(npcID, unitName)
     if not (dungeonType(instanceType) and readable(mapID)) then return end
     local candidates = dungeonsForMap(mapID)
     if #candidates < 2 then return end
-    local inst = wingFromEvidence(candidates, npcID, unitName)
+    local inst
+    if mapID == DIRE_MAUL_MAP_ID then
+        inst = direMaulWingFromCreature(npcID, unitName)
+    else
+        inst = wingFromEvidence(candidates, npcID, unitName)
+    end
     if inst and not (currentInstance == inst and currentRun and currentRun.active) then
         handleContext(npcID, unitName)
     end
@@ -1248,7 +1377,32 @@ local function onEvent(event, handler)
     return ok and registered ~= false
 end
 
-onEvent("PLAYER_ENTERING_WORLD", function()
+onEvent("PLAYER_ENTERING_WORLD", function(_, isInitialLogin, isReloadingUi)
+    -- A new login cannot inherit a verified live run from the previous session.
+    -- A UI reload preserves the current session's run.
+    if readable(isInitialLogin) and isInitialLogin == true and not (readable(isReloadingUi) and isReloadingUi == true) then
+        local store = settings()
+        store.runs, store.run, store.lastDireMaulDoor = {}, nil, nil
+        currentRun, currentInstance = nil, nil
+        resumeNeedsCheck, wingContextValid = false, false
+        if frame and not previewInstance then frame:Hide() end
+        if driver then driver:Hide() end
+    elseif readable(isReloadingUi) and isReloadingUi == true then
+        local store = settings()
+        local _, kind, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+        for key, run in pairs(store.runs or {}) do
+            if type(run) == "table" and run.active then
+                local inst, sameMap = LJ.instanceByKey[key], false
+                for _, id in ipairs(inst and inst.instanceIDs or {}) do
+                    if readable(mapID) and id == mapID then sameMap = true; break end
+                end
+                if not dungeonType(kind) or not sameMap or (store.run and store.run.key ~= key) then
+                    run.active = false
+                    run.leftAt = run.leftAt or run.lastSeen or run.started
+                end
+            end
+        end
+    end
     worldLoading = false
     local locked = safeCall(InCombatLockdown)
     if readable(locked) then combatActive = locked == true end
@@ -1256,17 +1410,20 @@ onEvent("PLAYER_ENTERING_WORLD", function()
     if currentRun and currentRun.active then scheduleExitConfirmation() end
 end)
 onEvent("PLAYER_LEAVING_WORLD", markRunLeftWorld)
+onEvent("ZONE_CHANGED", scheduleContext)
+onEvent("ZONE_CHANGED_INDOORS", scheduleContext)
 onEvent("ZONE_CHANGED_NEW_AREA", function()
     scheduleContext()
     scheduleExitConfirmation()
 end)
-onEvent("PLAYER_TARGET_CHANGED", function() identifyUnit("target"); inspectDeadUnit("target"); scheduleContext() end)
-onEvent("UPDATE_MOUSEOVER_UNIT", function() identifyUnit("mouseover"); inspectDeadUnit("mouseover"); scheduleContext() end)
+onEvent("PLAYER_TARGET_CHANGED", function() identifyUnit("target"); inspectReturnedBoss("target"); inspectDeadUnit("target"); scheduleContext() end)
+onEvent("UPDATE_MOUSEOVER_UNIT", function() identifyUnit("mouseover"); inspectReturnedBoss("mouseover"); inspectDeadUnit("mouseover"); scheduleContext() end)
 onEvent("NAME_PLATE_UNIT_ADDED", scheduleContext)
 onEvent("NAME_PLATE_UNIT_ADDED", function(_, unit)
     if not (readable(unit) and type(unit) == "string") then return end
     visibleNameplates[unit] = true
     identifyUnit(unit)
+    inspectReturnedBoss(unit)
 end)
 onEvent("NAME_PLATE_UNIT_REMOVED", function(_, unit)
     if readable(unit) and type(unit) == "string" then
@@ -1310,11 +1467,11 @@ onEvent("BOSS_KILL", function(_, encounterID, encounterName)
 end)
 onEvent("UNIT_DIED", function(_, unitGUID)
     identifySharedWing(unitGUID)
-    markNPCDeath(unitGUID)
+    markNPCDeath(unitGUID, nil, true)
 end)
 onEvent("PARTY_KILL", function(_, _, targetGUID)
     identifySharedWing(targetGUID)
-    markNPCDeath(targetGUID)
+    markNPCDeath(targetGUID, nil, true)
 end)
 onEvent("UNIT_LOOT", function(_, unitGUID, hasLoot)
     if not (readable(hasLoot) and hasLoot == true) then return end
@@ -1349,8 +1506,11 @@ driver:Hide()
 if C_Timer and C_Timer.NewTicker then
     C_Timer.NewTicker(1, function()
         if worldLoading then return end
+        if resumeNeedsCheck and currentRun and currentRun.active then
+            inspectReturnedBoss("target")
+            for unit in pairs(visibleNameplates) do inspectReturnedBoss(unit) end
+        end
         if currentRun and currentRun.active then updateDeaths() end
-        sampleDireMaulDoor()
         local name, instanceType, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
         if dungeonType(instanceType) and readable(mapID) then
             local sameMap = false
@@ -1359,7 +1519,7 @@ if C_Timer and C_Timer.NewTicker then
                     if id == mapID then sameMap = true; break end
                 end
             end
-            if not sameMap or (mapID == DIRE_MAUL_MAP_ID and norm(name) == "diremaul") then
+            if not sameMap or mapID == DIRE_MAUL_MAP_ID then
                 handleContext()
             end
         end

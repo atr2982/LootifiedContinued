@@ -1,3 +1,11 @@
+## 1.2.0.60 — 2026-12-20
+
+- Identify Dire Maul wings using current rooms and distinctive creatures. Journal previews and stale queue information no longer override the active wing.
+- Clear old Dungeon Info progress on a fresh login and honor instance reset messages. Detect previously defeated bosses returning after re-entry and preserve progress made on the new run.
+- Keep items with unknown acquisition paths visible in Pre-Raid Only. Exclude confirmed raid and world-boss requirements, including Grovekeeper gear and Master Dragonslayer's Medallion.
+- Keep Warbear Helm and its pattern eligible when source records are incomplete. Exclude Quel'Serrar's Onyxia requirement.
+- Update the Pre-Raid Only explanation in all enabled languages.
+
 ## 1.2.0.59 — 2026-12-20
 
 - Add the optional Pre-Raid Only switch to the Best in Slot filter. It also applies to For You recommendations.

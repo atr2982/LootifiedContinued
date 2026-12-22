@@ -15157,7 +15157,7 @@ LJ.Locales.koKR = function()
         ui = {
         -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
         ["Pre-Raid Only"] = "공격대 이전만",
-        ["Show items with a known non-raid route. Exclude raid and world-boss requirements, including recipes, materials and quests. Unknown routes are hidden."] = "확인된 비공격대 획득 경로가 있는 아이템을 표시합니다. 조제법, 재료, 퀘스트를 포함해 공격대 및 야외 우두머리 요구 사항을 제외합니다. 알 수 없는 경로는 숨깁니다.",
+        ["Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible."] = "조제법, 재료, 퀘스트를 포함해 확인된 공격대 및 야외 우두머리 요구 사항을 제외합니다. 출처를 모르는 아이템은 계속 표시합니다.",
               -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
               ["Onyxia attunement start"] = "오닉시아 입장 퀘스트 시작",
               ["Onyxia attunement"] = "오닉시아 입장 퀘스트",

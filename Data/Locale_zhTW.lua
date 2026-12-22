@@ -14932,7 +14932,7 @@ LJ.Locales.zhTW = function()
         ui = {
         -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
         ["Pre-Raid Only"] = "僅團隊副本前",
-        ["Show items with a known non-raid route. Exclude raid and world-boss requirements, including recipes, materials and quests. Unknown routes are hidden."] = "顯示已知可在團隊副本外取得的物品。排除團隊副本和世界首領相關要求，包括配方、材料和任務。隱藏取得途徑未知的物品。",
+        ["Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible."] = "排除已知的團隊副本和世界首領要求，包括配方、材料和任務。來源未知的物品仍會顯示。",
               -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
               ["Onyxia attunement start"] = "奧妮克希亞開門任務起點",
               ["Onyxia attunement"] = "奧妮克希亞開門任務",

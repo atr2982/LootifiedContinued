@@ -16699,7 +16699,7 @@ LJ.Locales.deDE = function()
         ui = {
         -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
         ["Pre-Raid Only"] = "Nur vor Schlachtzügen",
-        ["Show items with a known non-raid route. Exclude raid and world-boss requirements, including recipes, materials and quests. Unknown routes are hidden."] = "Zeigt Gegenstände mit bekanntem Weg ohne Schlachtzug. Anforderungen aus Schlachtzügen und Weltbossen, einschließlich Rezepten, Materialien und Quests, werden ausgeschlossen. Unbekannte Wege werden ausgeblendet.",
+        ["Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible."] = "Schließt bekannte Anforderungen aus Schlachtzügen und von Weltbossen aus, einschließlich Rezepten, Materialien und Quests. Gegenstände mit unbekannter Herkunft bleiben sichtbar.",
               -- LANGUAGE REVIEW: verify the Onyxia attunement labels with a native speaker.
               ["Onyxia attunement start"] = "Start der Onyxia-Einstimmung",
               ["Onyxia attunement"] = "Onyxia-Einstimmung",

@@ -173,7 +173,7 @@ function Filter.CreateListBox(parent, width, note)
     local infos = {}
     for i, source in ipairs(Items.LIST_SOURCES) do infos[i] = Filter.SOURCES[source] end
     top = AddSection(box, "Sources", Items.LIST_SOURCES, infos, top) + 10
-    local preRaid = Widgets.CreateToggle(box, "Pre-Raid Only", "Show items with a known non-raid route. Exclude raid and world-boss requirements, including recipes, materials and quests. Unknown routes are hidden.")
+    local preRaid = Widgets.CreateToggle(box, "Pre-Raid Only", "Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible.")
     preRaid:SetPoint("TOPLEFT", BOX_PAD, -top)
     preRaid.onChange = function(_, checked) Items.SetListChoice("preRaid", checked) end
     box.preRaid = preRaid

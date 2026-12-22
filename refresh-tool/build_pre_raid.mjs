@@ -142,7 +142,7 @@ for (const [id,rows] of Object.entries(db.drop)) for (const [npc] of rows) {
     // or an item page that explicitly marks this NPC's drop as seen in Forever.
     const seenOnPage = pages[id]?.sources?.some(s => /seen in WoW Forever/i.test(s.text || '')
         && s.links.some(([kind,source]) => kind === 'npc' && source === npc));
-    if (!db.seen['c'+npc]?.[id] && !seenOnPage) continue;
+    if (location('c'+npc) !== RAID && !db.seen['c'+npc]?.[id] && !seenOnPage) continue;
     const g = location('c'+npc);
     gated(+id,[g]);
     if (g === OPEN && !db.ind['c'+npc] && !localNpcs.has(npc)) add(world,+id,[npc]);
@@ -227,7 +227,9 @@ const starters = new Map();
 for (const [item,q] of Object.entries(db.start)) {
     const a = starters.get(q) || []; a.push(+item); starters.set(q,a);
 }
-const knownRaidQuests = new Set([7490,7491,7632,7633,7634,7635,7636,7781,7782,7783,7784,93314,99600,99602,96265,96266,97267]);
+// The final Quel'Serrar quest requires Onyxia's breath and corpse even
+// though its quest giver and turn-in are in Dire Maul.
+const knownRaidQuests = new Set([7490,7491,7509,7632,7633,7634,7635,7636,7781,7782,7783,7784,93314,99600,99602,96265,96266,97267]);
 const provided = new Map([[4183,11366],[4184,11367],[4186,11368],[6501,16662]]);
 function sourceGate(s) {
     if (s?.[0] === 'c' || s?.[0] === 'o') return location(s);
@@ -281,7 +283,7 @@ for (const [key,q] of Object.entries(db.qx)) {
         const rg = repRule(fac,standing);
         if (rg === RAID || (rg === UNKNOWN && g !== RAID)) g = rg;
     }
-    if (/[un]/.test(db.qflag[id] || '') || db.qgone[id] || db.nyi['q'+id] || db.qnoclient[id]) g = UNKNOWN;
+    if (g !== RAID && (/[un]/.test(db.qflag[id] || '') || db.qgone[id] || db.nyi['q'+id] || db.qnoclient[id])) g = UNKNOWN;
     const required = [...new Set(deps)];
     // Multiple items can start the same quest. Any one is sufficient.
     const startItems = starters.get(id) || [];
@@ -309,65 +311,68 @@ function luaMap(name,map) {
         lines.push('    ['+id+'] = {'+a.map(r=>'{'+r.join(',')+'}').join(',')+'},');
     lines.push('}'); return lines.join('\n');
 }
-// Resolve the dependency graph once during refresh. In particular, the
-// disenchant table can link thousands of items to each other. Keeping those
-// edges in the addon would allocate hundreds of thousands of Lua tables.
-// A node opens only after every requirement of one route is open. Cycles and
-// missing sources therefore remain unknown.
-const openItems = new Set(), openQuests = new Set(), openCrafts = new Set();
-function canUse(route) {
-    return route[0] === OPEN && route.slice(1).every(id =>
-        id < 0 ? openQuests.has(-id) : openItems.has(id));
+// Resolve only proven raid requirements. Missing records, unknown routes and
+// cycles remain visible. Every alternative must require a raid before an item
+// or quest is excluded. A reputation requirement applies to every item route.
+const excludedItems = new Set(), excludedQuests = new Set(), excludedCrafts = new Set();
+function raidRequired(route) {
+    return route[0] === RAID || route.slice(1).some(id =>
+        id < 0 ? excludedQuests.has(-id) : excludedItems.has(id));
+}
+const allRaid = rs => rs.length > 0 && rs.every(raidRequired);
+const itemRoutes = new Map();
+for (const id of new Set([...raidItems, ...routes.keys(), ...crafts.keys()])) {
+    const rs = [...(routes.get(id) || []), ...(crafts.get(id) || [])];
+    if (raidItems.has(id)) rs.push([RAID]);
+    itemRoutes.set(id,rs);
 }
 let changed = true;
 while (changed) {
     changed = false;
     for (const [id,rs] of quests) {
-        if (openQuests.has(id)) continue;
-        if (rs.some(canUse) && (groups.get(id) || []).every(group =>
-            group.some(q => openQuests.has(Math.abs(q))))) {
-            openQuests.add(id); changed = true;
+        if (excludedQuests.has(id)) continue;
+        if (allRaid(rs) || (groups.get(id) || []).some(group =>
+            group.length && group.every(q => excludedQuests.has(Math.abs(q))))) {
+            excludedQuests.add(id); changed = true;
         }
     }
     for (const [id,rs] of crafts) {
-        if (openCrafts.has(id) || (itemGates.has(id) && itemGates.get(id) !== OPEN)) continue;
-        if (rs.some(canUse)) { openCrafts.add(id); changed = true; }
+        if (excludedCrafts.has(id)) continue;
+        if (itemGates.get(id) === RAID || allRaid(rs)) {
+            excludedCrafts.add(id); changed = true;
+        }
     }
-    for (const id of openCrafts) if (!openItems.has(id)) {
-        openItems.add(id); changed = true;
-    }
-    for (const [id,rs] of routes) {
-        if (openItems.has(id) || (itemGates.has(id) && itemGates.get(id) !== OPEN)) continue;
-        if (rs.some(canUse)) { openItems.add(id); changed = true; }
+    for (const [id,rs] of itemRoutes) {
+        if (excludedItems.has(id)) continue;
+        if (itemGates.get(id) === RAID || allRaid(rs)) {
+            excludedItems.add(id); changed = true;
+        }
     }
 }
 function flags(name, set) {
     return 'LJ.Data.'+name+' = {\n'+[...set].sort((a,b)=>a-b).map(id=>'    ['+id+'] = true,').join('\n')+'\n}';
 }
-// Match the installed WorldDrops catalog so unrelated spawn records never
-// become valid sources. Index NPCs for constant-time lookups in the addon.
-const safeWorld = new Map();
+// Keep only known raid sources out of the installed WorldDrops catalog.
+const excludedWorld = new Map();
 for (const m of drops.matchAll(/^\s*\[(\d+)\] = "[^"\r\n]*?\|\d+\|\d+\|([^|"]*)(\|[^"]*)?"/gm)) {
     const id = +m[1];
-    if (!openItems.has(id)) continue;
-    const allowed = new Set((world.get(id) || []).map(row => row[0]));
-    const ids = [...m[2].matchAll(/(\d+):[\d.]+/g)].map(x => +x[1]).filter(n => allowed.has(n));
-    if (m[3] && allowed.has(0)) ids.push(0);
-    if (ids.length) safeWorld.set(id, [...new Set(ids)]);
+    const ids = [...m[2].matchAll(/(\d+):[\d.]+/g)].map(x => +x[1])
+        .filter(n => location('c'+n) === RAID);
+    if (ids.length) excludedWorld.set(id, [...new Set(ids)]);
 }
 function worldFlags(map) {
-    return 'LJ.Data.PreRaidWorld = {\n'+[...map].sort((a,b)=>a[0]-b[0])
+    return 'LJ.Data.PreRaidExcludedWorld = {\n'+[...map].sort((a,b)=>a[0]-b[0])
         .map(([id,ids])=>'    ['+id+'] = {'+ids.map(n=>'['+n+']=true').join(',')+'},').join('\n')+'\n}';
 }
 const output = '-- Data: ForeverDB.net (https://foreverdb.net), GPL-3.0.\n' +
     '-- Generated by refresh-tool/build_pre_raid.mjs. See PRE_RAID_SOURCES.md.\n' +
     '-- Snapshot '+db.meta.build+' / '+db.meta.hash+'; schema '+db.meta.schema+'.\n' +
     'local _, LJ = ...\nLJ.Data = LJ.Data or {}\n' +
-    [flags('PreRaidItems',openItems),flags('PreRaidCrafts',openCrafts),flags('PreRaidQuests',openQuests),
-     worldFlags(safeWorld)].join('\n')+'\n';
+    [flags('PreRaidExcludedItems',excludedItems),flags('PreRaidExcludedCrafts',excludedCrafts),
+     flags('PreRaidExcludedQuests',excludedQuests),worldFlags(excludedWorld)].join('\n')+'\n';
 fs.writeFileSync(path.join(root,'Data/PreRaidDependencies.lua'),output);
-console.log({routes:routes.size,crafts:crafts.size,quests:quests.size,openItems:openItems.size,
-    openCrafts:openCrafts.size,openQuests:openQuests.size,world:safeWorld.size,build:db.meta.build,hash:db.meta.hash});
+console.log({excludedItems:excludedItems.size,excludedCrafts:excludedCrafts.size,
+    excludedQuests:excludedQuests.size,world:excludedWorld.size,build:db.meta.build,hash:db.meta.hash});
 if (process.env.PRE_RAID_TRACE) for (const id of nums(process.env.PRE_RAID_TRACE)) {
-    console.log(id, db.quest[id]?.[0], quests.get(id), groups.get(id), openQuests.has(id));
+    console.log(id, db.quest[id]?.[0], quests.get(id), groups.get(id), excludedQuests.has(id));
 }

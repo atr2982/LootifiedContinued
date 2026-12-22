@@ -18,12 +18,16 @@ check(P.IsQuest(6502), true, "Onyxia attunement quest")
 check(P.IsItem(18348), false, "Quel'Serrar requires Onyxia")
 check(P.IsItem(12717), true, "guide-reported Lionheart pattern from dungeon trash")
 check(P.IsItem(272403), true, "item with a non-raid source")
-check(P.IsItem(99999999), false, "unknown item")
-check(P.WorldSource(99999999, 123), false, "unknown world source")
+for _, id in ipairs({252485, 252894, 15407, 99999999}) do
+    check(P.IsItem(id), true, "unresolved item remains visible " .. id)
+end
+check(P.IsCraft(252485), true, "Warbear Helm craft remains visible")
+check(P.IsQuest(99999999), true, "unknown quest remains visible")
+check(P.WorldSource(99999999, 123), true, "unknown world source remains visible")
+check(P.WorldSource(17112, 12397), false, "Lord Kazzak source excluded")
 local count = 0
-for item, npcs in pairs(LJ.Data.PreRaidWorld) do
-    check(P.IsItem(item), true, "world item")
-    for npc in pairs(npcs) do check(P.WorldSource(item, npc), true, "world source"); count = count + 1 end
+for item, npcs in pairs(LJ.Data.PreRaidExcludedWorld) do
+    for npc in pairs(npcs) do check(P.WorldSource(item, npc), false, "raid world source"); count = count + 1 end
 end
 assert(count > 0, "world source index empty")
 print("Pre-Raid acquisition tests passed; indexed world sources:", count)

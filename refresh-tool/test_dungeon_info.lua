@@ -18,7 +18,7 @@ function UnitXPMax() return 100 end
 function GetMoney() return 0 end
 function GetNumGroupMembers() return 0 end
 function GetTime() return 10 end
-function GetServerTime() return 100 end
+function GetServerTime() return state.now or 100 end
 function GetNumLootItems() return state.loot and 1 or 0 end
 function GetLootSourceInfo() return state.loot, 1 end
 function GetInstanceLockTimeRemaining() return 60, false, #(state.locked or {}), 0 end
@@ -201,6 +201,87 @@ flush()
 state.kind, state.map, state.name, state.lfg, state.subzone = "party", 189, "Scarlet Monastery", nil, "Library"
 event("PLAYER_ENTERING_WORLD")
 assert(lj.DungeonInfo:GetCurrentInstance().key == "SMLIB", "subzone did not resolve library")
+
+-- Dire Maul shares map 429 and can retain an unrelated queue ID.
+state.kind, state.map, state.name, state.lfg = "party", 429, "Dire Maul", 37
+state.subzone, state.units = "Gordok Commons", {}
+event("ZONE_CHANGED")
+assert(lj.DungeonInfo:GetCurrentInstance().key == "DMN")
+event("BOSS_KILL", 1, "King Gordok")
+assert(killed("DMN", 8), "North boss not recorded")
+state.subzone = "Capital Gardens"
+event("ZONE_CHANGED")
+assert(lj.DungeonInfo:GetCurrentInstance().key == "DMW", "West room lost to stale North queue")
+assert(lj.cdb.dungeonInfo.runs.DMW.active and not lj.cdb.dungeonInfo.runs.DMN.active)
+lj.DungeonInfo:Toggle("DMN")
+assert(lj.DungeonInfo:GetCurrentInstance().key == "DMW", "Journal preview changed the active wing")
+lj.DungeonInfo:Toggle("DMN")
+event("BOSS_KILL", 2, "Tendris Warpwood")
+event("BOSS_KILL", 3, "Immol'thar")
+assert(killed("DMW", 1) and killed("DMW", 5), "West kills missing")
+
+-- Re-enter the same wing after a party reset. A previously killed boss is
+-- alive again, so the old run must be discarded before its next kill.
+state.kind, state.map, state.subzone = "none", 0, nil
+event("PLAYER_LEAVING_WORLD")
+event("PLAYER_ENTERING_WORLD", false, false)
+flush()
+state.kind, state.map, state.subzone = "party", 429, "Capital Gardens"
+event("PLAYER_ENTERING_WORLD", false, false)
+assert(killed("DMW", 1) and killed("DMW", 5), "re-entry unexpectedly lost progress")
+state.units.target = { guid = guid(11489), name = "Tendris Warpwood", dead = false }
+event("PLAYER_TARGET_CHANGED")
+assert(not killed("DMW", 1) and not killed("DMW", 5), "respawned boss did not clear old run")
+event("UNIT_DIED", guid(11489))
+assert(killed("DMW", 1), "new run did not record the boss")
+
+-- A fresh login drops old run data even if the saved run was left active.
+state.now = 100 + 6 * 3600
+event("PLAYER_ENTERING_WORLD", true, false)
+assert(not killed("DMW", 1), "old progress survived a new login")
+event("BOSS_KILL", 4, "Tendris Warpwood")
+event("PLAYER_ENTERING_WORLD", false, true)
+assert(killed("DMW", 1), "UI reload lost the current run")
+INSTANCE_RESET_SUCCESS = "%s has been reset."
+event("CHAT_MSG_SYSTEM", "Dire Maul: West has been reset.")
+assert(not lj.cdb.dungeonInfo.runs.DMW, "explicit reset retained the active run")
+assert(not frames.LootifiedDungeonInfo:IsShown(), "reset left the old panel open")
+
+-- Without a room, distinctive trash can identify West. Unknown maps and
+-- selected Journal wings must not manufacture a Dire Maul run.
+state.subzone, state.units = nil, {}
+event("PLAYER_ENTERING_WORLD", true, false)
+assert(not lj.DungeonInfo:GetCurrentInstance(), "stale queue chose a wing")
+lj.DungeonInfo:Toggle("DMN")
+assert(not lj.cdb.dungeonInfo.runs.DMN, "preview created a live North run")
+lj.DungeonInfo:Toggle("DMN")
+state.units.nameplate2 = { guid = guid(11470), name = "Eldreth Sorcerer" }
+event("NAME_PLATE_UNIT_ADDED", "nameplate2")
+assert(lj.DungeonInfo:GetCurrentInstance().key == "DMW", "West trash did not identify wing")
+state.units, state.subzone = {}, nil
+event("PLAYER_LEAVING_WORLD")
+event("PLAYER_ENTERING_WORLD", false, false)
+flush()
+assert(not lj.DungeonInfo:GetCurrentInstance(), "old wing survived an unknown shared-map transition")
+
+-- A later repeated boss must keep newly recorded progress from this visit.
+state.kind, state.map, state.subzone = "party", 429, "Capital Gardens"
+event("PLAYER_ENTERING_WORLD", true, false)
+event("BOSS_KILL", 10, "Tendris Warpwood")
+event("PLAYER_LEAVING_WORLD")
+state.kind, state.map = "none", 0
+event("PLAYER_ENTERING_WORLD", false, false)
+flush()
+state.kind, state.map = "party", 429
+event("PLAYER_ENTERING_WORLD", false, false)
+event("BOSS_KILL", 11, "Immol'thar")
+event("BOSS_KILL", 10, "Tendris Warpwood")
+assert(killed("DMW", 1) and killed("DMW", 5), "reset discarded new visit progress")
+event("CHAT_MSG_SYSTEM", "Dire Maul has been reset.")
+assert(not lj.cdb.dungeonInfo.runs.DMW, "shared-name reset retained a wing")
+event("ZONE_CHANGED")
+event("CHAT_MSG_SYSTEM", "All instances have been reset.")
+assert(not lj.cdb.dungeonInfo.runs.DMW, "reset-all retained the active run")
 
 -- Registration failures must not abort loading or prevent the other trackers.
 handlers, allFrames, frames, timers = {}, {}, {}, {}

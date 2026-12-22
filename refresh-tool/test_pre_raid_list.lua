@@ -1,7 +1,7 @@
 -- Offline integration test. Run with Lua 5.1 and the installed addon directory as arg[1].
 local root = assert(arg[1], "Pass the installed addon directory")
 local LJ = {
-    Data = { Instances = {}, BiS = {}, Items = {}, Crafted = { [12640] = true },
+    Data = { Instances = {}, BiS = {}, Items = {}, Crafted = { [12640] = true, [252485] = true },
         WorldDrops = { [272403] = "Test|3|55|12345:10" }, WorldQuestRewards = {} },
     cdb = { list = { preRaid = true, quests = true, dungeons = true, rare = true, crafted = true,
         world = true, chance = 0 } },
@@ -31,6 +31,7 @@ end
 check(I.InList(273898, "DRUID", 60, false, {}), false, "raid craft excluded")
 check(I.InList(19383, "DRUID", 60, true, {}), false, "fallback excludes raid reward")
 check(I.InList(12640, "DRUID", 60, false, {}), true, "non-raid craft allowed")
+check(I.InList(252485, "DRUID", 60, false, {}), true, "Warbear Helm allowed with incomplete source data")
 check(I.InList(272403, "DRUID", 60, false, {}), true, "dungeon item allowed")
 LJ.cdb.list.quests, LJ.cdb.list.crafted = false, false
 -- Use a different level to isolate the cache for the changed filter.
