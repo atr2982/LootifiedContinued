@@ -14930,6 +14930,10 @@ LJ.Locales.zhTW = function()
             [2652] = "申德拉斯",
         },
         ui = {
+        -- LANGUAGE REVIEW: new reputation filter wording.
+        ["Reputation"] = "聲望",
+        ["Gear sold by reputation vendors, including battleground supply officers."] = "聲望商人出售的裝備，包括戰場軍需官出售的裝備。",
+        ["Reputation: %s (%s)"] = "聲望：%s（%s）",
         -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
         ["Pre-Raid Only"] = "僅團隊副本前",
         ["Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible."] = "排除已知的團隊副本和世界首領要求，包括配方、材料和任務。來源未知的物品仍會顯示。",

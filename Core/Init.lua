@@ -296,7 +296,7 @@ LJ.charDefaults = {
     -- Best in Slot page's filter change it: UI/ListFilter.lua): realistic until then, no crafted items (the professions
     -- are the player's to pick), no random world drops, drops of 10 % or more (chance: the least drop chance in %, 0:
     -- every drop), every armor kind the class wears
-    list = { quests = true, dungeons = true, rare = true, crafted = false, world = false, preRaid = false, chance = 10,
+    list = { quests = true, dungeons = true, rare = true, crafted = false, world = false, reputation = true, preRaid = false, chance = 10,
         cloth = true, leather = true, mail = true, plate = true },
     statPrio = {},        -- legacy drag priorities; Core/StatPrio.lua clears these in favor of researched defaults
 }

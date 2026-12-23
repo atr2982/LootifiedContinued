@@ -152,6 +152,9 @@ LJ.Locales.enUS = function()
         },
         profession = {},
         ui = {
+        ["Reputation"] = "Reputation",
+        ["Gear sold by reputation vendors, including battleground supply officers."] = "Gear sold by reputation vendors, including battleground supply officers.",
+        ["Reputation: %s (%s)"] = "Reputation: %s (%s)",
         ["Pre-Raid Only"] = "Pre-Raid Only",
         ["Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible."] = "Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible.",
               ["Onyxia attunement start"] = "Onyxia attunement start",

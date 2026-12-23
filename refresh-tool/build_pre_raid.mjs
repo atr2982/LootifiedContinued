@@ -6,20 +6,36 @@ const snapshotDir = process.env.LOOTIFIED_REFRESH_DIR || 'C:/Users/Aaron/Documen
 const root = process.argv[2] || 'C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/LootifiedContinued';
 const db = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(snapshotDir, 'pre-raid-foreverdb-release.json.gz'))));
 if (db.meta?.schema !== 1) throw Error('Unsupported ForeverDB acquisition schema');
+// The same acquisition graph can also identify sources that have not opened.
+// Keep this separate from the optional filter, which excludes *all* raids.
+const releaseOnly = process.argv.includes('--unreleased');
 const pages = JSON.parse(fs.readFileSync(path.join(snapshotDir, 'pre-raid-sources.json')));
 const npcPages = JSON.parse(fs.readFileSync(path.join(snapshotDir, 'pre-raid-npcs.json')));
 const OPEN = 1, RAID = 2, UNKNOWN = 0;
 const routes = new Map(), crafts = new Map(), quests = new Map(), groups = new Map(), world = new Map();
 const raidNpcs = new Set([6109,12397,14887,14888,14889,14890,231494,14435]);
 const localNpcs = new Map(), localItems = new Map();
-const raidName = /^(?:the )?(?:molten core|blackwing lair|onyxia.s lair|zul.?gurub|(?:ruins|temple) of ahn.?qiraj|ahn.?qiraj temple|naxxramas|hyjal summit|(?:the )?barrow deeps|crystal vale)$/i;
-const raidAreas = new Set(Object.entries(db.dng).filter(([,v]) => raidName.test(v[0])).map(([id]) => +id));
+const raidName = /^(?:the )?(?:molten core|blackwing lair|onyxia.s lair|zul.?gurub|(?:ruins|temple) of ahn.?qiraj|ahn.?qiraj temple|naxxramas|hyjal summit|(?:the )?barrow deeps|crystal vale|scarlet enclave)$/i;
+const closedRaidName = /^(?:molten core|blackwing lair|zul.?gurub|(?:ruins|temple) of ahn.?qiraj|ahn.?qiraj temple|naxxramas|(?:the )?crystal vale|scarlet enclave)$/i;
+const worldBossName = /^(?:Azuregos|Lord Kazzak|Emeriss|Lethon|Taerar|Ysondre)$/i;
+const raidAreas = new Set(Object.entries(db.dng).filter(([,v]) =>
+    (releaseOnly ? closedRaidName : raidName).test(v[0])).map(([id]) => +id));
 const raidInstanceIds = new Set([...raidAreas]);
 const dungeonInstanceIds = new Set();
 const dungeonNames = new Set();
 const instanceNames = new Set(Object.values(db.dng).map(d => d[0]));
 const outdoorMaps = new Set(Object.entries(db.umap).filter(([,r]) => r[2] === 3 &&
     !raidName.test(r[0]) && !instanceNames.has(r[0])).map(([id]) => +id));
+if (releaseOnly) {
+    // Wowhead's Forever NPC pages place these Majordomo adds in Molten Core.
+    // Their NPC pages have no dungeon ID in the ForeverDB snapshot.
+    for (const id of [11661,11663,11664]) raidNpcs.add(id);
+    for (const [id, data] of Object.entries(db.dng))
+        if (raidName.test(data[0]) && !raidAreas.has(+id)) dungeonInstanceIds.add(+id);
+    // Forever has multiple NPC IDs for some world bosses.
+    for (const [id, npc] of Object.entries(db.npc))
+        if (worldBossName.test(npc[0])) raidNpcs.add(+id);
+}
 const nums = s => [...String(s || '').matchAll(/\d+/g)].map(m => +m[0]);
 function add(map,id,route) {
     if (!id) return;
@@ -35,8 +51,9 @@ function npcMark(id,gate) {
 // The installed instance catalogue includes custom Forever raids and dungeons.
 const instances = fs.readFileSync(path.join(root,'Data/Instances.lua'),'utf8');
 for (const block of instances.split(/(?=    \{\r?\n        key = ")/).slice(1)) {
-    const gate = /kind = "raid"/.test(block) ? RAID : OPEN;
+    const isRaid = /kind = "raid"/.test(block);
     const name = /\bname = "([^"]+)"/.exec(block)?.[1];
+    const gate = isRaid && (!releaseOnly || closedRaidName.test(name || '')) ? RAID : OPEN;
     if (gate === OPEN && name) dungeonNames.add(name.toLowerCase());
     const ids = /\binstanceIDs = \{([^}]*)\}/.exec(block);
     if (ids) for (const id of nums(ids[1])) (gate === RAID ? raidInstanceIds : dungeonInstanceIds).add(id);
@@ -54,13 +71,16 @@ for (const [id, data] of Object.entries(db.dng)) {
 const raidItems = new Set();
 const raidData = fs.readFileSync(path.join(root,'Data/ForeverRaidData.lua'),'utf8').split('local items =')[0];
 for (const m of raidData.matchAll(/(?:\["[^"]+"\]|trash)\s*=\s*\{([\d,\s]*)\}/g))
-    for (const id of nums(m[1])) raidItems.add(id);
+    for (const id of nums(m[1])) {
+        if (releaseOnly) add(localItems,id,[OPEN]);
+        else raidItems.add(id);
+    }
 for (const [id,rs] of localItems) if (rs.some(r => r[0] === RAID)) raidItems.add(id);
 let gate = UNKNOWN;
 for (const line of legacyLoot().split('\n')) {
-    const inst = /\{ id = (\d+), name = "[^"]+", kind = "(raid|dungeon)"/.exec(line);
+    const inst = /\{ id = (\d+), name = "([^"]+)", kind = "(raid|dungeon)"/.exec(line);
     if (inst) {
-        gate = inst[2] === 'raid' ? RAID : OPEN;
+        gate = inst[3] === 'raid' && (!releaseOnly || closedRaidName.test(inst[2])) ? RAID : OPEN;
         (gate === RAID ? raidInstanceIds : dungeonInstanceIds).add(+inst[1]);
     }
     const npc = /\{ npc = (\d+), name = /.exec(line);
@@ -86,6 +106,13 @@ function location(key) {
     if (type === 'c' && raidNpcs.has(id)) return RAID;
     const recordedInstance = type === 'c' ? npcPages[id]?.dungeon : 0;
     if (raidInstanceIds.has(recordedInstance)) return RAID;
+    // Some ForeverDB NPC pages name the raid while their dungeon ID is zero.
+    // Their map can be the surrounding outdoor zone, including for raid trash.
+    if (releaseOnly && type === 'c') {
+        const pageLocation = npcPages[id]?.text?.match(/ in (.+?) [.] /)?.[1]
+            ?.replace(/&#x27;|&#39;/gi, "'").replace(/&amp;/g, '&');
+        if (pageLocation && closedRaidName.test(pageLocation)) return RAID;
+    }
     const inside = db.ind[key] || [];
     if (inside.some(a => raidAreas.has(+a))) return RAID;
     if (type === 'c' && localNpcs.has(id)) return localNpcs.get(id);
@@ -110,6 +137,7 @@ function location(key) {
 }
 const repRule = (id,standing) => {
     const name = db.rfac[id];
+    if (releaseOnly && ['Guardians of Hyjal','The Watchers'].includes(name)) return OPEN;
     if (['Guardians of Hyjal','The Watchers','Zandalar Tribe','Brood of Nozdormu'].includes(name)) return RAID;
     if (name === 'Hydraxian Waterlords') return standing <= 6 ? OPEN : RAID;
     // Forever has non-raid sources to Friendly. Higher standings depend on
@@ -133,7 +161,7 @@ function gated(id,route) {
 for (const [id,rs] of localItems) for (const r of rs) {
     // A legacy dungeon row alone cannot establish an alternative to a raid drop.
     // Recorded non-raid drops are added from the source-specific table below.
-    if (r[0] === RAID || !raidItems.has(id)) gated(id,r);
+    if (releaseOnly || r[0] === RAID || !raidItems.has(id)) gated(id,r);
 }
 // Exclude vendor rows that ForeverDB also exposes as zero-rate drops.
 for (const [id,rows] of Object.entries(db.drop)) for (const [npc] of rows) {
@@ -176,7 +204,7 @@ for (const [id,npcs] of Object.entries(db.vend)) {
         // reviewed vendor rows or an observed positive coin price.
         const price = db.vp[npc]?.[id];
         let g = v ? location('c'+npc) : price?.[0] > 0 && price[3] == null ? location('c'+npc) : UNKNOWN;
-        if (npc === 264797) g = RAID;
+        if (npc === 264797) g = releaseOnly ? OPEN : RAID;
         if (v) {
             const priceText = (v.text.split(':').pop() || '').replace(/\s*\(seen in WoW Forever\)\s*$/,'').trim();
             const coin = /^(?:\d+[gsc]\s*)+$/i.test(priceText);
@@ -202,11 +230,19 @@ for (const [spell,r] of Object.entries(db.recipe)) {
 }
 // Some profession unlocks are quests rather than trainer-taught recipes.
 if (crafts.has(11371)) crafts.set(11371,crafts.get(11371).map(r => [OPEN,-4083,...r.slice(1)]));
+// The item is created by combining the Eye with the crafted hammer.
+// Forever's recipe table does not represent this item-use transformation.
+if (releaseOnly) add(crafts,17182,[OPEN,17204,17193]);
+// These weapons are formed from quest items, rather than a profession recipe.
+// Both the priest's Eye of Divinity and the hunter's Ancient Leaf come from MC.
+for (const id of [18608,18609]) add(crafts,id,[OPEN,18646,18659]);
+for (const id of [18713,18715]) add(crafts,id,[OPEN,18703,18707,18724]);
 // Aisarra's patterns require Guardians of Hyjal progression and specialization.
-// The vendor and material routes both require the raid. The essence is obtained
-// by disenchanting raid drops; crafted raid items stopped yielding it on Dec 11.
-routes.set(274030,[[RAID]]);
-for (const id of [17010,17011,17012,17203,18562,15410,19002,19003,18422,18703,18646])
+// The essence comes from raid drops. Those raids are live, so the material and
+// reputation are available when building the release index.
+routes.set(274030,[[releaseOnly ? OPEN : RAID]]);
+for (const id of (releaseOnly ? [17010,17011,17012,17203,18562,19002,19003,18703,18646] :
+    [17010,17011,17012,17203,18562,15410,19002,19003,18422,18703,18646]))
     routes.set(id,[[RAID]]);
 // Dark Iron Deposit is present outside raids; Blood of the Mountain is mined
 // from it. This is also the Thorium Brotherhood non-raid reputation route.
@@ -229,7 +265,8 @@ for (const [item,q] of Object.entries(db.start)) {
 }
 // The final Quel'Serrar quest requires Onyxia's breath and corpse even
 // though its quest giver and turn-in are in Dire Maul.
-const knownRaidQuests = new Set([7490,7491,7509,7632,7633,7634,7635,7636,7781,7782,7783,7784,93314,99600,99602,96265,96266,97267]);
+const knownRaidQuests = new Set(releaseOnly ? [7622,7632,7633,7634,7635,7636,7781,7782,7783,7784] :
+    [7490,7491,7509,7622,7632,7633,7634,7635,7636,7781,7782,7783,7784,93314,99600,99602,96265,96266,97267]);
 const provided = new Map([[4183,11366],[4184,11367],[4186,11368],[6501,16662]]);
 function sourceGate(s) {
     if (s?.[0] === 'c' || s?.[0] === 'o') return location(s);
@@ -256,7 +293,7 @@ for (const [key,q] of Object.entries(db.qx)) {
         else if (givers.length) g = Math.min(...givers.map(sourceGate).filter(x => x > 0)) || UNKNOWN;
         if (!Number.isFinite(g)) g = UNKNOWN;
         // Aisarra's profession quests require Guardians of Hyjal progress.
-        if (givers.includes('c264797')) g = RAID;
+        if (givers.includes('c264797') && !releaseOnly) g = RAID;
         // A turn-in in a raid is a mandatory gate.
         if (enders.length && enders.every(s => sourceGate(s) === RAID)) g = RAID;
     }
@@ -297,7 +334,9 @@ for (const [item,qids] of Object.entries(db.rew))
 const drops = fs.readFileSync(path.join(root,'Data/WorldDrops.lua'),'utf8');
 for (const m of drops.matchAll(/^\s*\[(\d+)\] = "[^"\r\n]*?\|\d+\|\d+\|([^|"]*)(\|[^"]*)?"/gm)) {
     const id = +m[1];
-    if (m[3] && db.world[id] && !itemGates.has(id) && !raidItems.has(id)) {
+    // For the release index, a recorded world-drop category and the installed
+    // random-drop entry establish a separate route even when a raid also drops it.
+    if (m[3] && db.world[id] && !itemGates.has(id) && (releaseOnly || !raidItems.has(id))) {
         add(world,id,[0]); gated(id,[OPEN]);
     }
 }
@@ -319,7 +358,9 @@ function raidRequired(route) {
     return route[0] === RAID || route.slice(1).some(id =>
         id < 0 ? excludedQuests.has(-id) : excludedItems.has(id));
 }
-const allRaid = rs => rs.length > 0 && rs.every(raidRequired);
+const allRaid = rs => releaseOnly
+    ? rs.some(raidRequired) && !rs.some(r => r[0] === OPEN && !raidRequired(r))
+    : rs.length > 0 && rs.every(raidRequired);
 const itemRoutes = new Map();
 for (const id of new Set([...raidItems, ...routes.keys(), ...crafts.keys()])) {
     const rs = [...(routes.get(id) || []), ...(crafts.get(id) || [])];
@@ -364,13 +405,14 @@ function worldFlags(map) {
     return 'LJ.Data.PreRaidExcludedWorld = {\n'+[...map].sort((a,b)=>a[0]-b[0])
         .map(([id,ids])=>'    ['+id+'] = {'+ids.map(n=>'['+n+']=true').join(',')+'},').join('\n')+'\n}';
 }
+const prefix = releaseOnly ? 'Unavailable' : 'PreRaidExcluded';
 const output = '-- Data: ForeverDB.net (https://foreverdb.net), GPL-3.0.\n' +
     '-- Generated by refresh-tool/build_pre_raid.mjs. See PRE_RAID_SOURCES.md.\n' +
     '-- Snapshot '+db.meta.build+' / '+db.meta.hash+'; schema '+db.meta.schema+'.\n' +
     'local _, LJ = ...\nLJ.Data = LJ.Data or {}\n' +
-    [flags('PreRaidExcludedItems',excludedItems),flags('PreRaidExcludedCrafts',excludedCrafts),
-     flags('PreRaidExcludedQuests',excludedQuests),worldFlags(excludedWorld)].join('\n')+'\n';
-fs.writeFileSync(path.join(root,'Data/PreRaidDependencies.lua'),output);
+    [flags(prefix+'Items',excludedItems),flags(prefix+'Crafts',excludedCrafts),
+     flags(prefix+'Quests',excludedQuests),worldFlags(excludedWorld).replace('PreRaidExcludedWorld',prefix+'World')].join('\n')+'\n';
+fs.writeFileSync(path.join(root,releaseOnly ? 'Data/UnavailableSources.lua' : 'Data/PreRaidDependencies.lua'),output);
 console.log({excludedItems:excludedItems.size,excludedCrafts:excludedCrafts.size,
     excludedQuests:excludedQuests.size,world:excludedWorld.size,build:db.meta.build,hash:db.meta.hash});
 if (process.env.PRE_RAID_TRACE) for (const id of nums(process.env.PRE_RAID_TRACE)) {

@@ -51,20 +51,40 @@ end
 
 function Items.IsInstanceAvailable(instanceKey)
     local inst = LJ.instanceByKey and LJ.instanceByKey[instanceKey]
-    return inst ~= nil and (not inst.opensOn or DateReached(inst.opensOn))
+    return inst ~= nil and inst.available ~= false and (not inst.opensOn or DateReached(inst.opensOn))
 end
 
 function Items.IsQuestAvailable(questID)
     local id = tonumber(questID)
     local quest = LJ.Data.Quests and LJ.Data.Quests[id]
-    return not UNRELEASED_QUESTS[id] and not (quest and quest.availability == "unconfirmed")
+    return not UNRELEASED_QUESTS[id] and not (LJ.Data.UnavailableQuests and LJ.Data.UnavailableQuests[id])
+        and not (quest and quest.availability == "unconfirmed")
+end
+
+-- An item can have both an available and an unavailable world source.
+function Items.IsWorldSourceAvailable(itemID, npcID)
+    local sources = LJ.Data.UnavailableWorld and LJ.Data.UnavailableWorld[itemID]
+    return not sources or not sources[npcID]
+end
+
+local function HasAvailableWorldDrop(itemID)
+    local text = LJ.Data.WorldDrops and LJ.Data.WorldDrops[itemID]
+    if not text then return false end
+    local mobs, random = text:match("^.-|%d+|%d+|([^|]*)(.*)$")
+    if not mobs then return false end
+    for npc in mobs:gmatch("(%d+):") do
+        if Items.IsWorldSourceAvailable(itemID, tonumber(npc)) then return true end
+    end
+    return random ~= "" and Items.IsWorldSourceAvailable(itemID, 0)
 end
 
 -- A compact state key invalidates cached lists and rankings exactly when a scheduled source opens, not every day.
 function Items.AvailabilityKey()
     local states = {}
     for _, inst in ipairs(LJ.Data.Instances or {}) do
-        if inst.opensOn then
+        if inst.available == false then
+            states[#states + 1] = inst.key .. "0"
+        elseif inst.opensOn then
             local year = GameDate()
             states[#states + 1] = inst.key .. (year and DateReached(inst.opensOn) and "1" or year and "0" or "?")
         end
@@ -91,7 +111,7 @@ end
 -- Availability is shared by every list and changes when the calendar opens a source.
 local availableNow = {}
 local function ComputeAvailableNow(itemID)
-    if UNRELEASED_ITEMS[itemID] then return false end
+    if UNRELEASED_ITEMS[itemID] or (LJ.Data.UnavailableItems and LJ.Data.UnavailableItems[itemID]) then return false end
     local requiredRaid = REQUIRED_RAID[itemID]
     if requiredRaid then return Items.IsInstanceAvailable(requiredRaid) end
 
@@ -107,7 +127,9 @@ local function ComputeAvailableNow(itemID)
             hasLockedSource = true
         end
     end
-    if Items.HasWorldDrop(itemID) or LJ.Data.Crafted[itemID] or HasAvailableQuestSource(itemID) then return true end
+    if HasAvailableWorldDrop(itemID) or
+        (LJ.Data.Crafted[itemID] and not (LJ.Data.UnavailableCrafts and LJ.Data.UnavailableCrafts[itemID]))
+        or HasAvailableQuestSource(itemID) or Items.HasReputationSource(itemID) then return true end
 
     local rewards = LJ.Data.WorldQuestRewards and LJ.Data.WorldQuestRewards[itemID]
     if type(rewards) == "number" then
@@ -1012,7 +1034,7 @@ function Items.GetSourceText(itemID, maxEntries, withChance)
     local list = Items.sources[itemID]
     if not list then
         return Items.GetQuestSourceText(itemID) or Items.GetWorldSourceText(itemID, withChance)
-            or Items.GetCraftedText(itemID)
+            or Items.GetCraftedText(itemID) or Items.GetReputationSourceText(itemID)
     end
     local parts = {}
     for i = 1, math.min(#list, maxEntries or 1) do
@@ -1381,10 +1403,32 @@ local function WorldQuestFits(qid, sideByte, class, level)
     end
 end
 
+-- Reputation is a farmable route even before the character earns the standing.
+function Items.GetReputationSource(itemID)
+    local gear = LJ.Data.ReputationGear
+    local side = LJ.Player and (LJ.Player.faction == "Horde" and "h" or "a")
+    for _, route in ipairs(gear and gear.items[itemID] or {}) do
+        if route[3] == "" or route[3] == side then return route end
+    end
+end
+
+function Items.HasReputationSource(itemID) return Items.GetReputationSource(itemID) ~= nil end
+
+function Items.GetReputationSourceText(itemID)
+    local route = Items.GetReputationSource(itemID)
+    if not route then return nil end
+    local names = LJ.Data.ReputationGear.names
+    local info = C_Reputation and C_Reputation.GetFactionDataByID and C_Reputation.GetFactionDataByID(route[1])
+    local name = info and info.name or names[route[1]]
+    local standing = _G["FACTION_STANDING_LABEL" .. route[2]]
+    return standing and F("Reputation: %s (%s)", name, standing) or name
+end
+
 -- Can a character of this faction and class get the item: any drop source, a quest it can take (same answer as
 -- Items.GetBestQuest, without building quest tables) or a recipe (Data/Crafted.lua).
 function Items.IsObtainable(itemID, class)
     if not Items.IsAvailableNow(itemID) then return false end
+    if Items.HasReputationSource(itemID) then return true end
     if Items.sources[itemID] or Items.HasWorldDrop(itemID) or LJ.Data.Crafted[itemID] then return true end
     class = class or (LJ.Player and LJ.Player.class) or "?"
     local horde = LJ.Player and LJ.Player.faction == "Horde"
@@ -1422,7 +1466,7 @@ end
 -- The sources in the filter's order: quests the character can take, dungeon loot (bosses and trash), the loot of the
 -- open world's rares and other mobs that carry the item, what the professions make, random world drops. chance: the
 -- least drop chance in % of dungeon and mob drops (0: every drop; a drop without a known chance always counts).
-Items.LIST_SOURCES = { "quests", "dungeons", "rare", "crafted", "world" }
+Items.LIST_SOURCES = { "quests", "dungeons", "rare", "crafted", "world", "reputation" }
 -- The armor kinds by item subclass (1 cloth ... 4 plate): the list takes the picked ones in the armor slots (cloaks are
 -- cloth for everyone and always count).
 Items.LIST_ARMOR = { "cloth", "leather", "mail", "plate" }
@@ -1444,7 +1488,8 @@ end
 -- A dungeon drop the list takes: one of at least min % (a boss's or trash drop without a known chance too).
 local function DungeonDrop(itemID, min)
     for _, s in ipairs(Items.sources[itemID] or NO_QUESTS) do
-        if (not LJ.cdb.list.preRaid or (LJ.instanceByKey[s.inst] and LJ.instanceByKey[s.inst].kind ~= "raid"))
+        if Items.IsInstanceAvailable(s.inst)
+            and (not LJ.cdb.list.preRaid or (LJ.instanceByKey[s.inst] and LJ.instanceByKey[s.inst].kind ~= "raid"))
             and (not s.chance or s.chance >= min) then return true end
     end
     return false
@@ -1460,9 +1505,11 @@ local function WorldDropOf(itemID, preRaid)
     local best
     for npc, chance in mobs:gmatch("(%d+):([%d.]+)") do
         chance = tonumber(chance)
-        if (not preRaid or LJ.PreRaid.WorldSource(itemID, tonumber(npc))) and (not best or chance > best) then best = chance end
+        npc = tonumber(npc)
+        if Items.IsWorldSourceAvailable(itemID, npc) and (not preRaid or LJ.PreRaid.WorldSource(itemID, npc))
+            and (not best or chance > best) then best = chance end
     end
-    return best, rest ~= "" and (not preRaid or LJ.PreRaid.WorldSource(itemID, 0))
+    return best, rest ~= "" and Items.IsWorldSourceAvailable(itemID, 0) and (not preRaid or LJ.PreRaid.WorldSource(itemID, 0))
 end
 
 -- Acquisition checks live in Core/PreRaid.lua.
@@ -1525,7 +1572,9 @@ function Items.InList(itemID, class, level, ignoreSources, facts)
                 or (list.dungeons and DungeonDrop(itemID, list.chance))
                 or (list.rare and chance ~= nil and chance >= list.chance)
                 or (list.crafted and LJ.Data.Crafted[itemID] ~= nil
+                    and not (LJ.Data.UnavailableCrafts and LJ.Data.UnavailableCrafts[itemID])
                     and (not list.preRaid or LJ.PreRaid.IsCraft(itemID)))
+                or (list.reputation and Items.HasReputationSource(itemID))
                 or (list.world and random)
         end
         yes = yes or false

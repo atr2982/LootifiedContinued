@@ -14490,6 +14490,10 @@ LJ.Locales.esMX = function()
             [2652] = "Shen'dralas",
         },
         ui = {
+        -- LANGUAGE REVIEW: new reputation filter wording.
+        ["Reputation"] = "Reputación",
+        ["Gear sold by reputation vendors, including battleground supply officers."] = "Equipo vendido por vendedores de reputación, incluidos los intendentes de los campos de batalla.",
+        ["Reputation: %s (%s)"] = "Reputación: %s (%s)",
         -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
         ["Pre-Raid Only"] = "Solo pre-banda",
         ["Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible."] = "Excluye requisitos conocidos de bandas y jefes del mundo, incluidas recetas, materiales y misiones. Los objetos de origen desconocido siguen visibles.",

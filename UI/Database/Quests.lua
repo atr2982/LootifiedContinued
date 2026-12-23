@@ -55,27 +55,29 @@ end
 local function Records()
     local list = {}
     for qid, q in pairs(LJ.Data.Quests or {}) do
-        local places, kind = {}, "dungeon"
-        for i, key in ipairs(q.inst or {}) do
-            local inst = LJ.instanceByKey[key]
-            if inst then
-                places[#places + 1] = inst.name
-                if i == 1 and inst.kind == "raid" then kind = "raid" end
+        if not q.hideFromLists then
+            local places, kind = {}, "dungeon"
+            for i, key in ipairs(q.inst or {}) do
+                local inst = LJ.instanceByKey[key]
+                if inst then
+                    places[#places + 1] = inst.name
+                    if i == 1 and inst.kind == "raid" then kind = "raid" end
+                end
             end
+            -- who or what starts it: an item by its name as the quest's details show it; an NPC or object by its name,
+            -- else the name its location text starts with
+            local giver
+            if q.start and q.start.kind == "item" then
+                giver = Items.GetQuickInfo(q.start.id) or ""
+            else
+                giver = (q.start and q.start.name) or (q.startText and q.startText:match("^([^,]+)")) or ""
+            end
+            local where = table.concat(places, ", ")
+            -- a quest of no dungeon (an earlier quest of a chain) is an open world quest: where it starts
+            if #places == 0 then kind, where = "world", Items.GetQuestZone(q) or "" end
+            list[#list + 1] = { id = qid, q = q, name = q.name, level = q.level, min = q.min, giver = giver, where = where,
+                kind = kind, inst = q.inst and LJ.instanceByKey[q.inst[1]], rewards = Rewards(q) }
         end
-        -- who or what starts it: an item by its name as the quest's details show it; an NPC or object by its name,
-        -- else the name its location text starts with
-        local giver
-        if q.start and q.start.kind == "item" then
-            giver = Items.GetQuickInfo(q.start.id) or ""
-        else
-            giver = (q.start and q.start.name) or (q.startText and q.startText:match("^([^,]+)")) or ""
-        end
-        local where = table.concat(places, ", ")
-        -- a quest of no dungeon (an earlier quest of a chain) is an open world quest: where it starts
-        if #places == 0 then kind, where = "world", Items.GetQuestZone(q) or "" end
-        list[#list + 1] = { id = qid, q = q, name = q.name, level = q.level, min = q.min, giver = giver, where = where,
-            kind = kind, inst = q.inst and LJ.instanceByKey[q.inst[1]], rewards = Rewards(q) }
     end
     for qid in pairs(LJ.Data.WorldQuests or {}) do
         local q = not LJ.Data.Quests[qid] and Items.GetWorldQuest(qid)

@@ -764,6 +764,7 @@ function Scoring.GetWorldCandidateIDs()
     for _, id in ipairs(Items.GetWorldQuestItemIDs()) do add(id) end
     for id in pairs(LJ.Quests and LJ.Quests.rewardOf or {}) do add(id) end
     for id in pairs(LJ.Data.Crafted) do add(id) end
+    for id in pairs(LJ.Data.ReputationGear and LJ.Data.ReputationGear.items or {}) do add(id) end
     table.sort(list)
     Scoring.worldIDs = list
     return list
@@ -775,6 +776,7 @@ end
 local function HasVerifiedItemSource(id)
     local dungeonSources = Items.GetSources(id)
     if (dungeonSources and #dungeonSources > 0) or Items.HasWorldDrop(id) then return true end
+    if Items.HasReputationSource(id) then return true end
     if LJ.Data.Crafted and LJ.Data.Crafted[id] then return true end
     if LJ.Data.WorldQuestRewards and LJ.Data.WorldQuestRewards[id] then return true end
     if LJ.Quests and LJ.Quests.rewardOf and LJ.Quests.rewardOf[id] then return true end

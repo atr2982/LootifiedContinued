@@ -649,7 +649,7 @@ function Quests.ListForInstance(instKey, filter)
     filter = filter or "MINE"
     for _, qid in ipairs(ids) do
         local q = Quests.Get(qid)
-        if q then
+        if q and not q.hideFromLists then
             local ok
             if filter == "MINE" then
                 ok = Quests.IsForPlayer(q)

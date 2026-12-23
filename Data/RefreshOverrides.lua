@@ -446,9 +446,11 @@ local newInstanceQuestFixes = {
     }, -- Legends of Maraudon; the two parts drop inside the instance
     [98830] = {
         side = "BOTH",
+        availability = "unconfirmed",
+        hideFromLists = true,
         startText = "Prince Tortheldrin's corpse, inside the Athenaeum in Dire Maul: West; loot Tortheldrin's Broken Glaive from the corpse",
         finishText = "Shen'dralar Ancient, inside Dire Maul: West — upper corridor leading toward Illyanna Ravenoak",
-    }, -- The Broken Glaive: loot its quest item from the Prince in the Athenaeum, then return it to the upper corridor
+    }, -- The Broken Glaive: reported unavailable in the live client; retain the catalog record for review.
 
     -- Ruins of Lordaeron: restore faction-specific copies and the verified
     -- five-step Unending Torment chain.
@@ -751,6 +753,7 @@ for id, fix in pairs(newInstanceQuestFixes) do
         if fix.instanceRow ~= nil then q.instanceRow = fix.instanceRow end
         if fix.attunement then q.attunement = fix.attunement end
         if fix.availability then q.availability = fix.availability end
+        if fix.hideFromLists ~= nil then q.hideFromLists = fix.hideFromLists end
         if fix.classes then q.classes = fix.classes end
         if fix.races then q.races = fix.races end
         if fix.start then q.start = fix.start end

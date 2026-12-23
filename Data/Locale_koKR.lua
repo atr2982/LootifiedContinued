@@ -15155,6 +15155,10 @@ LJ.Locales.koKR = function()
             [2652] = "셴드랄라스",
         },
         ui = {
+        -- LANGUAGE REVIEW: new reputation filter wording.
+        ["Reputation"] = "평판",
+        ["Gear sold by reputation vendors, including battleground supply officers."] = "전장 보급장교를 포함한 평판 상인이 판매하는 장비입니다.",
+        ["Reputation: %s (%s)"] = "평판: %s (%s)",
         -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
         ["Pre-Raid Only"] = "공격대 이전만",
         ["Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible."] = "조제법, 재료, 퀘스트를 포함해 확인된 공격대 및 야외 우두머리 요구 사항을 제외합니다. 출처를 모르는 아이템은 계속 표시합니다.",

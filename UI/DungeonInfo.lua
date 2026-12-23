@@ -21,6 +21,12 @@ local wingContextValid = false
 local resumeNeedsCheck = false
 local resumedKills = {}
 local resumeBaseline
+local lockCheckSerial = 0
+local needsLockCheck = false
+-- Creature copy identifiers are session-local and are never saved.
+local runCopies = setmetatable({}, { __mode = "k" })
+local visitGUID, visitCopy, visitChecked, copyUnavailable
+local copyDisabled
 local combatActive = false
 local visibleNameplates = {}
 local dungeonsByMap
@@ -30,6 +36,8 @@ local formatDuration
 local resetCurrentRun
 local handleContext
 local identifySharedWing, identifySharedWingByEvidence
+local scheduleLockCheck
+local clearVisitCopy, observeCopy
 local now
 
 local DIRE_MAUL_MAP_ID = 429
@@ -473,8 +481,10 @@ local function createRun(inst)
     local store = LJ.cdb.dungeonInfo
     clockElapsed = 0
     resumeNeedsCheck, resumedKills, resumeBaseline = false, {}, nil
+    local instanceName = safeCall(GetInstanceInfo)
     currentRun = {
         key = inst.key,
+        instanceName = readable(instanceName) and type(instanceName) == "string" and instanceName or nil,
         started = now(),
         lastSeen = now(),
         leftAt = nil,
@@ -487,8 +497,10 @@ local function createRun(inst)
         killed = {},
         npcKills = {},
         encounterIDs = {},
+        lockKilled = {},
         hidden = false,
     }
+    if visitChecked and visitCopy then runCopies[currentRun] = visitCopy end
     store.runs = type(store.runs) == "table" and store.runs or {}
     store.runs[inst.key] = currentRun
     store.run = currentRun
@@ -520,9 +532,9 @@ local function resumeRun(inst)
         stored = store.run
     end
     if type(stored) == "table" and stored.key == inst.key and type(stored.started) == "number" then
-        -- The client does not expose a reliable instance-copy/reset identifier.
-        -- Treat a run unseen for four hours as stale so an automatic instance
-        -- expiration cannot resurrect old boss clears on the next visit.
+        -- A copy may expire while we are away. Four hours is a stale-run
+        -- fallback; earlier resets are checked using messages, lock data,
+        -- session-local creature copy evidence and repeated bosses.
         local lastActivity = type(stored.leftAt) == "number" and stored.leftAt
             or (type(stored.lastSeen) == "number" and stored.lastSeen or stored.started)
         local currentTime = now()
@@ -547,7 +559,12 @@ local function resumeRun(inst)
         currentRun.killed = type(currentRun.killed) == "table" and currentRun.killed or {}
         currentRun.npcKills = type(currentRun.npcKills) == "table" and currentRun.npcKills or {}
         currentRun.encounterIDs = type(currentRun.encounterIDs) == "table" and currentRun.encounterIDs or {}
+        currentRun.lockKilled = type(currentRun.lockKilled) == "table" and currentRun.lockKilled or {}
         currentRun.active = true
+        local instanceName = safeCall(GetInstanceInfo)
+        if readable(instanceName) and type(instanceName) == "string" then
+            currentRun.instanceName = instanceName
+        end
         currentRun.lastSeen = now()
         currentRun.leftAt = nil
         lastXP, lastMoney = readXP(), readMoney()
@@ -852,6 +869,7 @@ local function leaveRun()
     end
     if driver then driver:Hide() end
     currentInstance = nil
+    if clearVisitCopy then clearVisitCopy() end
     wingContextValid = false
     resumeNeedsCheck = false
     if not previewInstance then
@@ -930,6 +948,10 @@ handleContext = function(hintNPCID, hintName, forcedKey)
     if currentInstance == inst and currentRun and currentRun.active then
         wingContextValid = true
         currentRun.lastSeen = now()
+        if needsLockCheck then
+            needsLockCheck = false
+            scheduleLockCheck()
+        end
         return
     end
     pendingExit, exitRequested = nil, false
@@ -940,8 +962,11 @@ handleContext = function(hintNPCID, hintName, forcedKey)
     end
     currentInstance = inst
     wingContextValid = true
+    clearVisitCopy()
     resumeRun(inst)
     currentRun.enteredAt = now()
+    needsLockCheck = false
+    scheduleLockCheck()
     if driver then driver:Show() end
     if not currentRun.hidden then
         previewInstance = nil
@@ -957,6 +982,9 @@ local function markRunLeftWorld()
     visibleNameplates = {}
     wingContextValid = false
     pendingExit = nil
+    lockCheckSerial = lockCheckSerial + 1
+    needsLockCheck = true
+    clearVisitCopy()
     if currentRun and currentRun.active then
         exitRequested = true
         prepareResumeCheck(currentRun)
@@ -1027,14 +1055,8 @@ local function clearPlayerDeath()
     end
 end
 
-local function restartAfterRepeatedBoss(index, npcID)
-    local wasKilled
-    if npcID then
-        wasKilled = resumeBaseline and resumeBaseline.npcKills[index] and resumeBaseline.npcKills[index][npcID]
-    else
-        wasKilled = resumedKills[index]
-    end
-    if not (resumeNeedsCheck and currentRun and currentInstance and wasKilled) then return false end
+local function restartAfterReset()
+    if not (resumeNeedsCheck and currentRun and currentInstance) then return false end
     local inst, previous, oldKills, baseline = currentInstance, currentRun, resumedKills, resumeBaseline
     createRun(inst)
     -- Keep progress earned after re-entry if a reset is discovered later.
@@ -1061,21 +1083,131 @@ local function restartAfterRepeatedBoss(index, npcID)
     return true
 end
 
+local function restartAfterRepeatedBoss(index, npcID)
+    local wasKilled
+    if npcID then
+        wasKilled = resumeBaseline and resumeBaseline.npcKills[index] and resumeBaseline.npcKills[index][npcID]
+    else
+        wasKilled = resumedKills[index]
+    end
+    return wasKilled and restartAfterReset() or false
+end
+
+clearVisitCopy = function()
+    visitGUID, visitCopy, visitChecked, copyUnavailable = nil, nil, false, false
+end
+
+-- Forever may obscure GUID components. Two distinct creatures must agree
+-- within this visit before comparing the copy with one observed in this session.
+observeCopy = function(unit)
+    if not (currentInstance and currentRun and currentRun.active)
+        or worldLoading or needsLockCheck or visitChecked or copyUnavailable or copyDisabled then return end
+    local guid = safeCall(UnitGUID, unit)
+    if not (readable(guid) and type(guid) == "string") then return end
+    if guid == visitGUID then return end
+    local kind, copy = guid:match("^(%a+)%-[^-]*%-[^-]*%-[^-]*%-([^-]+)%-%d+%-")
+    if (kind ~= "Creature" and kind ~= "Vehicle") or not copy or copy == "0" then return end
+    if context() ~= currentInstance then return end
+    if not visitGUID then visitGUID, visitCopy = guid, copy; return end
+    if copy ~= visitCopy then copyUnavailable, copyDisabled = true, true; return end
+    visitChecked = true
+    local previous = runCopies[currentRun]
+    if previous and previous ~= copy and resumeNeedsCheck then restartAfterReset() end
+    runCopies[currentRun] = copy
+end
+
+-- The lock API can provide encounter states for the instance being entered.
+-- Normal dungeons may return no lock data. Never interpret an empty response
+-- as a reset, and only compare names that match this dungeon's boss list.
+local function readLockStates()
+    if not (currentInstance and currentRun and currentRun.active) then return nil end
+    local _, kind, _, _, _, _, _, mapID = safeCall(GetInstanceInfo)
+    if not (dungeonType(kind) and readable(mapID)) then return nil end
+    local sameMap = false
+    for _, id in ipairs(currentInstance.instanceIDs or {}) do
+        if id == mapID then sameMap = true; break end
+    end
+    if not sameMap then return nil end
+    local seconds, _, total = safeCall(GetInstanceLockTimeRemaining)
+    if not (readable(seconds) and type(seconds) == "number" and seconds >= 0
+        and readable(total) and type(total) == "number" and total > 0 and total <= 100) then return nil end
+    local states = {}
+    local bosses = bossList(currentInstance)
+    for i = 1, total do
+        local name, _, killed, ineligible = safeCall(GetInstanceLockTimeRemainingEncounter, i)
+        if readable(name) and type(name) == "string" and readable(killed) and type(killed) == "boolean" then
+            for _, entry in ipairs(bosses) do
+                if matchesBossName(entry.boss, norm(name)) then
+                    if killed or (readable(ineligible) and ineligible == false) then
+                        states[entry.sourceIndex] = killed
+                    end
+                    break
+                end
+            end
+        end
+    end
+    if next(states) then return states end
+end
+
+scheduleLockCheck = function()
+    if not (C_Timer and C_Timer.After and currentRun and currentRun.active) then return end
+    lockCheckSerial = lockCheckSerial + 1
+    local serial, run = lockCheckSerial, currentRun
+    local function check(previousAlive, attempt)
+        if serial ~= lockCheckSerial or currentRun ~= run or not run.active or worldLoading then return end
+        local states = readLockStates()
+        if states then
+            run.lockKilled = type(run.lockKilled) == "table" and run.lockKilled or {}
+            local alive = {}
+            if resumeNeedsCheck then
+                for index, killed in pairs(states) do
+                    -- A false flag alone is not proof of a reset. Require a
+                    -- previous confirmed lock flag for this encounter too.
+                    if killed == false and run.lockKilled[index] and resumedKills[index] then
+                        alive[index] = true
+                        if previousAlive and previousAlive[index] then
+                            restartAfterRepeatedBoss(index)
+                            run = currentRun
+                            break
+                        end
+                    end
+                end
+            end
+            local changed = false
+            for index, killed in pairs(states) do
+                if killed then
+                    run.lockKilled[index] = true
+                    if not run.killed[index] then run.killed[index] = true; changed = true end
+                end
+            end
+            if changed and frame and frame:IsShown() and not previewInstance then render(currentInstance, run) end
+            if next(alive) and resumeNeedsCheck and attempt < 3 then
+                C_Timer.After(1, function() check(alive, attempt + 1) end)
+            end
+        elseif attempt < 3 then
+            C_Timer.After(1, function() check(nil, attempt + 1) end)
+        end
+    end
+    C_Timer.After(1, function() check(nil, 1) end)
+end
+
 local function inspectReturnedBoss(unit)
     if not (resumeNeedsCheck and currentRun and currentInstance) then return end
     local id = npcIDFromGUID(safeCall(UnitGUID, unit))
+    local name = norm(safeCall(UnitName, unit))
     local dead = safeCall(UnitIsDeadOrGhost, unit)
-    if not id or not readable(dead) or dead ~= false then return end
+    if (not id and name == "") or not readable(dead) or dead ~= false then return end
     local feign = safeCall(UnitIsFeignDeath, unit)
     if readable(feign) and feign == true then return end
     for _, entry in ipairs(bossList(currentInstance)) do
         local boss = entry.boss
-        if boss.npc == id then
+        if (id and boss.npc == id) or (not id and matchesBossName(boss, name)) then
             restartAfterRepeatedBoss(entry.sourceIndex)
             return
         end
-        for _, npcID in ipairs(boss.npcIDs or {}) do
-            if npcID == id and restartAfterRepeatedBoss(entry.sourceIndex, id) then return end
+        for index, npcID in ipairs(boss.npcIDs or {}) do
+            if ((id and npcID == id) or (not id and matchesNPCName(boss, index, name)))
+                and restartAfterRepeatedBoss(entry.sourceIndex, npcID) then return end
         end
     end
 end
@@ -1141,6 +1273,7 @@ local function markNPCDeath(unitGUID, unitName, confirmedKill)
 
     if changed then
         currentRun.lastSeen = now()
+        if confirmedKill then scheduleLockCheck() end
         if frame and frame:IsShown() then render(currentInstance, currentRun) end
     end
 end
@@ -1241,6 +1374,7 @@ local function markBosses(encounterID, encounterName, unitStatus)
     end
     if changed then
         currentRun.lastSeen = now()
+        scheduleLockCheck()
         if frame and frame:IsShown() then render(currentInstance, currentRun) end
     end
 end
@@ -1302,11 +1436,19 @@ local function handleInstanceResetMessage(_, message)
         local run = entry.run
         local inst = LJ.instanceByKey and LJ.instanceByKey[entry.key or run.key]
         if inst and inst.kind == "dungeon" then
-            local matched = allReset or norm(resetName) == norm(inst.name) or norm(resetName) == norm(inst.englishName)
+            local resetKey = norm(resetName)
+            local matched = allReset or (resetKey ~= "" and (resetKey == norm(inst.name)
+                or resetKey == norm(inst.englishName) or resetKey == norm(run.instanceName)))
             -- Reset messages may use the shared instance name. GetRealZoneText
             -- describes the player's current zone and cannot look up a map ID.
             local sharedName = (inst.name or ""):match("^(.+):%s*[^:]+$")
             local sharedEnglish = (inst.englishName or ""):match("^(.+):%s*[^:]+$")
+            if not sharedName then
+                sharedName = (inst.name or ""):match("^Upper (.+)$") or (inst.name or ""):match("^Lower (.+)$")
+            end
+            if not sharedEnglish then
+                sharedEnglish = (inst.englishName or ""):match("^Upper (.+)$") or (inst.englishName or ""):match("^Lower (.+)$")
+            end
             if not matched and norm(resetName) ~= "" then
                 matched = (sharedName and norm(resetName) == norm(sharedName))
                     or (sharedEnglish and norm(resetName) == norm(sharedEnglish))
@@ -1402,6 +1544,12 @@ onEvent("PLAYER_ENTERING_WORLD", function(_, isInitialLogin, isReloadingUi)
                 end
             end
         end
+    elseif currentRun and currentRun.active and not needsLockCheck then
+        -- Some transitions reach this event without a preceding leaving-world
+        -- notification. Recheck the current copy even if the map ID is unchanged.
+        prepareResumeCheck(currentRun)
+        needsLockCheck = true
+        clearVisitCopy()
     end
     worldLoading = false
     local locked = safeCall(InCombatLockdown)
@@ -1416,13 +1564,14 @@ onEvent("ZONE_CHANGED_NEW_AREA", function()
     scheduleContext()
     scheduleExitConfirmation()
 end)
-onEvent("PLAYER_TARGET_CHANGED", function() identifyUnit("target"); inspectReturnedBoss("target"); inspectDeadUnit("target"); scheduleContext() end)
-onEvent("UPDATE_MOUSEOVER_UNIT", function() identifyUnit("mouseover"); inspectReturnedBoss("mouseover"); inspectDeadUnit("mouseover"); scheduleContext() end)
+onEvent("PLAYER_TARGET_CHANGED", function() identifyUnit("target"); observeCopy("target"); inspectReturnedBoss("target"); inspectDeadUnit("target"); scheduleContext() end)
+onEvent("UPDATE_MOUSEOVER_UNIT", function() identifyUnit("mouseover"); observeCopy("mouseover"); inspectReturnedBoss("mouseover"); inspectDeadUnit("mouseover"); scheduleContext() end)
 onEvent("NAME_PLATE_UNIT_ADDED", scheduleContext)
 onEvent("NAME_PLATE_UNIT_ADDED", function(_, unit)
     if not (readable(unit) and type(unit) == "string") then return end
     visibleNameplates[unit] = true
     identifyUnit(unit)
+    observeCopy(unit)
     inspectReturnedBoss(unit)
 end)
 onEvent("NAME_PLATE_UNIT_REMOVED", function(_, unit)
@@ -1449,6 +1598,9 @@ onEvent("PLAYER_DEAD", recordPlayerDeath)
 onEvent("PLAYER_ALIVE", clearPlayerDeath)
 onEvent("PLAYER_UNGHOST", clearPlayerDeath)
 onEvent("CHAT_MSG_SYSTEM", handleInstanceResetMessage)
+onEvent("UPDATE_INSTANCE_INFO", function()
+    if not worldLoading then scheduleLockCheck() end
+end)
 onEvent("ENCOUNTER_START", function(_, encounterID, encounterName)
     identifySharedWing(nil, encounterName)
     handleContext(nil, encounterName)
@@ -1506,6 +1658,12 @@ driver:Hide()
 if C_Timer and C_Timer.NewTicker then
     C_Timer.NewTicker(1, function()
         if worldLoading then return end
+        if currentRun and currentRun.active and not visitChecked and not copyUnavailable and not copyDisabled then
+            observeCopy("target")
+            observeCopy("mouseover")
+            for i = 1, 5 do observeCopy("boss" .. i) end
+            for unit in pairs(visibleNameplates) do observeCopy(unit) end
+        end
         if resumeNeedsCheck and currentRun and currentRun.active then
             inspectReturnedBoss("target")
             for unit in pairs(visibleNameplates) do inspectReturnedBoss(unit) end

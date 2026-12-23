@@ -25,6 +25,7 @@ Filter.SOURCES = {
     rare = { text = "Rare", tip = "The loot of the open world's rares and other mobs that carry the item." },
     crafted = { text = "Crafted", tip = "Everything the professions make, also what you do not make yourself." },
     world = { text = "World", tip = "Random drops any mob of a level range can drop, often under 1 %." },
+    reputation = { text = "Reputation", tip = "Gear sold by reputation vendors, including battleground supply officers." },
 }
 -- The armor kinds' names (Items.LIST_ARMOR's order).
 Filter.ARMOR_NAMES = { "Cloth", "Leather", "Mail", "Plate" }

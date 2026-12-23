@@ -120,7 +120,7 @@ local function SheetList(spec, ranking, dataSlot)
         local correctWeaponType = itemID and (dataSlot == "TWOHAND" and BiS.IsTwoHand(itemID)
             or dataSlot == "MAINHAND" and not BiS.IsTwoHand(itemID)
             or (dataSlot ~= "TWOHAND" and dataSlot ~= "MAINHAND"))
-        if correctWeaponType and (not LJ.cdb.list.preRaid or Items.IsPreRaid(itemID)) then
+        if correctWeaponType and Items.IsAvailableNow(itemID) and (not LJ.cdb.list.preRaid or Items.IsPreRaid(itemID)) then
             local score = Scoring.EquippedScore(slotID, spec, dataSlot, true)
             if score ~= nil then
                 local item = byID[itemID]
@@ -483,7 +483,8 @@ function BiS.JournalUpgrade(itemID)
     local cached = journalUpgradeCache[itemID]
     if cached ~= nil then return cached ~= false and cached or nil end
     local spec = Player:GetActiveSpec()
-    if not spec or not LJ.Modules.On("bis") or Items.IsOwned(itemID) or Items.IsOtherFaction(itemID) then
+    if not spec or not LJ.Modules.On("bis") or not Items.IsAvailableNow(itemID)
+        or Items.IsOwned(itemID) or Items.IsOtherFaction(itemID) then
         journalUpgradeCache[itemID] = false
         return nil
     end
@@ -515,7 +516,8 @@ local function WorldUpgradeResult(itemID)
     if cached ~= nil then return cached ~= false and cached or nil end
 
     local spec = Player:GetActiveSpec()
-    if not spec or not LJ.Modules.On("bis") or Items.IsOwned(itemID) or Items.IsOtherFaction(itemID) then
+    if not spec or not LJ.Modules.On("bis") or not Items.IsAvailableNow(itemID)
+        or Items.IsOwned(itemID) or Items.IsOtherFaction(itemID) then
         worldUpgradeCache[itemID] = false
         return nil
     end

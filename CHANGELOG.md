@@ -1,3 +1,11 @@
+## 1.2.0.61 — 2026-12-22
+
+- Include reputation-vendor gear in Best in Slot suggestions and add a Reputation source filter. Show faction and standing requirements, including Exalted Alterac Valley rewards such as The Unstoppable Force.
+- Keep unreleased raid and world-boss gear out of recommendations, including items gated by recipes, materials or quests. Continue to exclude open-raid requirements when Pre-Raid Only is enabled.
+- Hide the unavailable Dire Maul quest The Broken Glaive from quest lists and search, and correct the dungeon quest availability data.
+- Improve Dungeon Info reset detection using available instance lock and creature-copy evidence, and preserve progress earned after re-entry.
+- Update the filter wording and reputation labels across all enabled languages. New translations remain marked for language review.
+
 ## 1.2.0.60 — 2026-12-20
 
 - Identify Dire Maul wings using current rooms and distinctive creatures. Journal previews and stale queue information no longer override the active wing.

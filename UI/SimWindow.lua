@@ -1433,7 +1433,7 @@ function SimUI.SlotItems(spec, slot, n, higher)
     if n then Add(LJ.cdb.plans[n][slot], F(L("in %s"), SimUI.PlanName(n))) end
     local sheet = BiS.ResolveSlot(spec, slot, BiS.Ranking(spec))
     if sheet and Simmable(sheet) then Add(sheet, L("Best in Slot")) end
-    local rec = SimBiS.Get(spec)
+    local rec = not LJ.NO_SIM and SimBiS.Get(spec) or nil
     for _, row in ipairs(rec and rec.slots[slot] and rec.slots[slot].rows or {}) do
         if not row.failed and SimBiS.Shows(row.delta, row.err) then Add(row.id, "") end
     end

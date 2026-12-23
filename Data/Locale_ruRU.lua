@@ -15200,6 +15200,10 @@ LJ.Locales.ruRU = function()
             [2652] = "Шен'дралас",
         },
         ui = {
+        -- LANGUAGE REVIEW: new reputation filter wording.
+        ["Reputation"] = "Репутация",
+        ["Gear sold by reputation vendors, including battleground supply officers."] = "Снаряжение у торговцев репутации, включая интендантов полей боя.",
+        ["Reputation: %s (%s)"] = "Репутация: %s (%s)",
         -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
         ["Pre-Raid Only"] = "Только до рейдов",
         ["Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible."] = "Исключает известные требования рейдов и мировых боссов, включая рецепты, материалы и задания. Предметы с неизвестным источником остаются видимыми.",

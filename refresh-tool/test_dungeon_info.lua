@@ -24,7 +24,7 @@ function GetLootSourceInfo() return state.loot, 1 end
 function GetInstanceLockTimeRemaining() return 60, false, #(state.locked or {}), 0 end
 function GetInstanceLockTimeRemainingEncounter(index)
     local entry = (state.locked or {})[index]
-    if entry then return entry.name, nil, entry.killed end
+    if entry then return entry.name, nil, entry.killed, entry.ineligible or false end
 end
 function strsplit(sep, value)
     local parts, start = {}, 1
@@ -282,6 +282,118 @@ assert(not lj.cdb.dungeonInfo.runs.DMW, "shared-name reset retained a wing")
 event("ZONE_CHANGED")
 event("CHAT_MSG_SYSTEM", "All instances have been reset.")
 assert(not lj.cdb.dungeonInfo.runs.DMW, "reset-all retained the active run")
+
+-- Lock data is checked on entry, including when a group member reset the
+-- instance without a local reset call or a reset chat message.
+state.kind, state.map, state.subzone = "party", 429, "Capital Gardens"
+state.locked = { { name = "Tendris Warpwood", killed = true }, { name = "Immol'thar", killed = false } }
+event("PLAYER_ENTERING_WORLD", true, false)
+flush()
+assert(killed("DMW", 1), "reported lock kill was not synchronized")
+event("PLAYER_LEAVING_WORLD")
+state.kind, state.map = "none", 0
+event("PLAYER_ENTERING_WORLD", false, false)
+flush()
+state.kind, state.map = "party", 429
+state.locked = { { name = "Tendris Warpwood", killed = false }, { name = "Immol'thar", killed = false } }
+event("PLAYER_ENTERING_WORLD", false, false)
+flush()
+assert(not killed("DMW", 1), "fresh lock state did not clear the old run")
+event("BOSS_KILL", 11, "Immol'thar")
+assert(killed("DMW", 5), "new run did not accept kills")
+
+-- Empty or ineligible lock responses cannot establish a reset.
+state.locked = {}
+event("PLAYER_LEAVING_WORLD")
+state.kind, state.map = "none", 0
+event("PLAYER_ENTERING_WORLD", false, false)
+flush()
+state.kind, state.map = "party", 429
+state.locked = { { name = "Immol'thar", killed = false, ineligible = true } }
+event("PLAYER_ENTERING_WORLD", false, false)
+flush()
+assert(killed("DMW", 5), "unavailable lock data erased progress")
+event("CHAT_MSG_SYSTEM", "Dire Maul has been reset.")
+assert(not lj.cdb.dungeonInfo.runs.DMW, "group reset message retained the run")
+state.locked = nil
+
+-- A different party can reset or replace the copy without sending this
+-- client a reset message. Two creatures must agree on the copy per visit.
+local function copyGUID(id, copy, spawn)
+    return "Creature-0-1-2-" .. copy .. "-" .. id .. "-" .. spawn
+end
+state.units = {}
+event("PLAYER_ENTERING_WORLD", true, false)
+state.units.target = { guid = copyGUID(11469, 31, "0000000001"), name = "Eldreth Spectre" }
+event("PLAYER_TARGET_CHANGED")
+state.units.target = { guid = copyGUID(11470, 31, "0000000002"), name = "Eldreth Sorcerer" }
+event("PLAYER_TARGET_CHANGED")
+event("BOSS_KILL", 10, "Tendris Warpwood")
+assert(killed("DMW", 1))
+event("PLAYER_LEAVING_WORLD")
+state.kind, state.map, state.units = "none", 0, {}
+event("PLAYER_ENTERING_WORLD", false, false)
+flush()
+state.kind, state.map = "party", 429
+event("PLAYER_ENTERING_WORLD", false, false)
+state.units.target = { guid = copyGUID(11469, 31, "0000000001"), name = "Eldreth Spectre" }
+event("PLAYER_TARGET_CHANGED")
+state.units.target = { guid = copyGUID(11470, 31, "0000000002"), name = "Eldreth Sorcerer" }
+event("PLAYER_TARGET_CHANGED")
+assert(killed("DMW", 1), "returning to the same copy erased progress")
+event("PLAYER_LEAVING_WORLD")
+state.kind, state.map, state.units = "none", 0, {}
+event("PLAYER_ENTERING_WORLD", false, false)
+flush()
+state.kind, state.map = "party", 429
+event("PLAYER_ENTERING_WORLD", false, false)
+state.units.target = { guid = copyGUID(11469, 42, "0000000003"), name = "Eldreth Spectre" }
+event("PLAYER_TARGET_CHANGED")
+assert(killed("DMW", 1), "one creature was treated as a verified copy")
+state.units.target = { guid = copyGUID(11470, 42, "0000000004"), name = "Eldreth Sorcerer" }
+event("PLAYER_TARGET_CHANGED")
+assert(not killed("DMW", 1), "new party copy retained old boss progress")
+event("BOSS_KILL", 10, "Tendris Warpwood")
+assert(killed("DMW", 1), "new copy did not record a kill")
+event("CHAT_MSG_SYSTEM", "Cannot reset Dire Maul, there are players still inside.")
+assert(killed("DMW", 1), "failed reset cleared the run")
+
+-- A shared map's reset message can use the base name rather than the wing.
+state.kind, state.map, state.name, state.lfg, state.subzone = "party", 229, "Blackrock Spire", 31, nil
+state.units = {}
+event("PLAYER_ENTERING_WORLD", false, false)
+event("BOSS_KILL", 111, "Highlord Omokk")
+assert(killed("LBRS", 3))
+event("CHAT_MSG_SYSTEM", "Blackrock Spire has been reset.")
+assert(not lj.cdb.dungeonInfo.runs.LBRS, "shared base-name reset retained the run")
+
+-- Conflicting GUID components are unusable for copy detection this session.
+state.kind, state.map, state.name, state.lfg, state.subzone = "party", 429, "Dire Maul", nil, "Capital Gardens"
+state.units = {}
+event("PLAYER_ENTERING_WORLD", true, false)
+state.units.target = { guid = copyGUID(11469, 51, "0000000005") }
+event("PLAYER_TARGET_CHANGED")
+state.units.target = { guid = copyGUID(11470, 52, "0000000006") }
+event("PLAYER_TARGET_CHANGED")
+event("BOSS_KILL", 10, "Tendris Warpwood")
+event("PLAYER_LEAVING_WORLD")
+state.kind, state.map, state.units = "none", 0, {}
+event("PLAYER_ENTERING_WORLD", false, false)
+flush()
+state.kind, state.map = "party", 429
+event("PLAYER_ENTERING_WORLD", false, false)
+state.units.target = { guid = copyGUID(11469, 53, "0000000007") }
+event("PLAYER_TARGET_CHANGED")
+state.units.target = { guid = copyGUID(11470, 53, "0000000008") }
+event("PLAYER_TARGET_CHANGED")
+assert(killed("DMW", 1), "conflicting copy IDs were trusted")
+
+-- A world entry can arrive without a preceding leaving-world event.
+state.units = {}
+event("PLAYER_ENTERING_WORLD", false, false)
+state.units.target = { guid = guid(11489), name = "Tendris Warpwood", dead = false }
+event("PLAYER_TARGET_CHANGED")
+assert(not killed("DMW", 1), "same-map world entry did not recheck a returned boss")
 
 -- Registration failures must not abort loading or prevent the other trackers.
 handlers, allFrames, frames, timers = {}, {}, {}, {}

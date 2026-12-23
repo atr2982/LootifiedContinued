@@ -310,15 +310,15 @@ function Lists.ZoneMobs(zone, upgradesOnly)
     local list, rares, others = {}, 0, 0
     for _, mob in ipairs(zone.mobs) do
         local all = Items.GetMobDrops(mob.id) or {}
-        local drops = all
-        if upgradesOnly then
-            drops = {}
-            for _, d in ipairs(all) do
-                if BiS.WorldUpgrade(d.id) then drops[#drops + 1] = d end
+        local drops, total = {}, 0
+        for _, d in ipairs(all) do
+            if Items.IsAvailableNow(d.id) and Items.IsWorldSourceAvailable(d.id, mob.id) then
+                total = total + 1
+                if not upgradesOnly or BiS.WorldUpgrade(d.id) then drops[#drops + 1] = d end
             end
         end
-        if not upgradesOnly or #drops > 0 then
-            list[#list + 1] = { mob = mob, drops = drops, total = #all }
+        if #drops > 0 then
+            list[#list + 1] = { mob = mob, drops = drops, total = total }
             if mob.isRare then rares = rares + 1 else others = others + 1 end
         end
     end

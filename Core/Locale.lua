@@ -117,6 +117,10 @@ local function Apply(L)
     end
     local reps = {}   -- reputation lists are shared between quests: each is renamed once
 
+    for id, name in pairs(D.ReputationGear and D.ReputationGear.names or {}) do
+        D.ReputationGear.names[id] = L.rep[name] or name
+    end
+
     for qid, q in pairs(D.Quests or {}) do
         q.name = L.questName[qid] or q.name
         q.obj = L.questObj[qid] or q.obj

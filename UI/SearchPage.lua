@@ -161,7 +161,7 @@ function UI.Search(text, limit, maxItems, idsOnly)
     for instKey, ids in pairs(LJ.Data.InstanceQuests or {}) do
         for _, qid in ipairs(ids) do
             local q = Quests.Get(qid)
-            if q and not questHits[qid] then
+            if q and not q.hideFromLists and not questHits[qid] then
                 local key = questKeys[qid]
                 if not key then
                     key = Util.SearchKey(q.name)

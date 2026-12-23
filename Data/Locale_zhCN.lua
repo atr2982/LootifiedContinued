@@ -14859,6 +14859,10 @@ LJ.Locales.zhCN = function()
             [2652] = "辛德拉",
         },
         ui = {
+        -- LANGUAGE REVIEW: new reputation filter wording.
+        ["Reputation"] = "声望",
+        ["Gear sold by reputation vendors, including battleground supply officers."] = "声望商人出售的装备，包括战场军需官出售的装备。",
+        ["Reputation: %s (%s)"] = "声望：%s（%s）",
         -- LANGUAGE REVIEW: verify Pre-Raid Only wording.
         ["Pre-Raid Only"] = "仅团本前",
         ["Exclude known raid and world-boss requirements, including recipes, materials and quests. Items with unknown sources remain visible."] = "排除已知的团本和世界首领要求，包括配方、材料和任务。来源未知的物品仍会显示。",
