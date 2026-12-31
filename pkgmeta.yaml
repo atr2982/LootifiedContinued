@@ -12,5 +12,6 @@ ignore:
   - STAT_PRIORITY_SOURCES.md
   - RAID_DATA_SOURCES.md
   - PRE_RAID_SOURCES.md
+  - VERIFIED_ITEM_DATA.md
 
 manual-changelog: CHANGELOG.md

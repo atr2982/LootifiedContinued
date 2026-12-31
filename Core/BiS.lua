@@ -276,7 +276,7 @@ end
 
 -- A two-hand weapon: nothing goes in the off hand beside it.
 function BiS.IsTwoHand(itemID)
-    return itemID ~= nil and select(4, C_Item.GetItemInfoInstant(itemID)) == "INVTYPE_2HWEAPON"
+    return itemID ~= nil and select(4, Items.GetGearInfoInstant(itemID)) == "INVTYPE_2HWEAPON"
 end
 
 -- The label of a sheet slot for a class (the ranged slot of paladins, druids and shamans is the relic) and its empty
@@ -488,7 +488,7 @@ function BiS.JournalUpgrade(itemID)
         journalUpgradeCache[itemID] = false
         return nil
     end
-    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+    local _, _, _, equipLoc, _, classID, subclassID = Items.GetGearInfoInstant(itemID)
     if not equipLoc or equipLoc == "" then return nil end
     local facts = { id = itemID, equipLoc = equipLoc, classID = classID, subclassID = subclassID }
     if not Player:CanClassUse(facts, spec.class, BiS.MAX_LEVEL) or Scoring.MissingSkill(itemID)
@@ -521,7 +521,7 @@ local function WorldUpgradeResult(itemID)
         worldUpgradeCache[itemID] = false
         return nil
     end
-    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+    local _, _, _, equipLoc, _, classID, subclassID = Items.GetGearInfoInstant(itemID)
     if not equipLoc or equipLoc == "" then return nil end
     local facts = { id = itemID, equipLoc = equipLoc, classID = classID, subclassID = subclassID }
     if not Player:CanClassUse(facts, spec.class, BiS.MAX_LEVEL) or Scoring.MissingSkill(itemID) then
@@ -564,7 +564,7 @@ function BiS.PotentialDelta(itemID)
     if cached ~= nil then return cached ~= false and cached or nil end
     local spec = Player:GetActiveSpec()
     if not spec or Items.IsOwned(itemID) or Items.IsOtherFaction(itemID) then return nil end
-    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+    local _, _, _, equipLoc, _, classID, subclassID = Items.GetGearInfoInstant(itemID)
     if not equipLoc or equipLoc == "" then return nil end
     local facts = { id = itemID, equipLoc = equipLoc, classID = classID, subclassID = subclassID }
     if not Player:CanClassUse(facts, spec.class) then potentialDeltaCache[itemID] = false return nil end

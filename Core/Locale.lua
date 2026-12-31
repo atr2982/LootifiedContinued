@@ -120,6 +120,12 @@ local function Apply(L)
     for id, name in pairs(D.ReputationGear and D.ReputationGear.names or {}) do
         D.ReputationGear.names[id] = L.rep[name] or name
     end
+    for id, name in pairs(D.ReputationItems and D.ReputationItems.names or {}) do
+        D.ReputationItems.names[id] = L.rep[name] or name
+    end
+    for id, name in pairs(D.ReputationItems and D.ReputationItems.quests or {}) do
+        D.ReputationItems.quests[id] = L.questName[id] or name
+    end
 
     for qid, q in pairs(D.Quests or {}) do
         q.name = L.questName[qid] or q.name

@@ -1,5 +1,15 @@
 # Third-party notices
 
+## Forever item stat fallback
+
+`Data/VerifiedItemInfo.lua` includes item stat data from [wowsims/forever](https://github.com/wowsims/forever/tree/123a7bdcd8990d1a6efb1190a5f0d0cbaf906f7d), distributed under the MIT license in `Data/Licenses/WowsimsForever/LICENSE`. See `VERIFIED_ITEM_DATA.md` for provenance and limitations.
+
+## Reputation item data
+
+`Data/ReputationItems.lua` is derived from [ForeverDB](https://github.com/foreverfraddons/forever-db),
+distributed under GPL-3.0. See `Data/Licenses/ForeverDB` and `REPUTATION_DATA_SOURCES.md`.
+The Guardian pattern specialization notes also reference the [Forever Wowhead guide](https://www.wowhead.com/forever/guide/reputation/guardians-of-hyjal-quests-quartermaster-rewards).
+
 ## Pre-Raid acquisition data
 
 `Data/PreRaidDependencies.lua` is derived from [ForeverDB](https://github.com/foreverfraddons/forever-db),

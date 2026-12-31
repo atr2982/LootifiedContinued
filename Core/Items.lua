@@ -7,6 +7,23 @@ LJ.Items = Items
 
 local Util = LJ.Util
 
+-- The client takes precedence. A reviewed Forever record supplies the item
+-- type only when the client has not disclosed it yet.
+function Items.GetGearInfoInstant(id)
+    local itemID, kind, subtype, loc, icon, classID, subclassID = C_Item.GetItemInfoInstant(id)
+    if itemID and loc and loc ~= "" and classID ~= nil and subclassID ~= nil then
+        return itemID, kind, subtype, loc, icon, classID, subclassID
+    end
+    local info = LJ.Data.VerifiedItemInfo and LJ.Data.VerifiedItemInfo[id]
+    if info then
+        if not loc or loc == "" then
+            return id, kind, subtype, info.equipLoc, icon or info.icon, info.classID, info.subclassID
+        end
+        return id, kind, subtype, loc, icon or info.icon, classID or info.classID, subclassID or info.subclassID
+    end
+    return itemID, kind, subtype, loc, icon, classID, subclassID
+end
+
 -- Availability is separate from loot-table confidence. Blizzard's Forever raid overview schedules the first raid
 -- tier for 2026-12-09; the Forever calendar, not the computer clock, controls these gates. Naxxramas has no announced
 -- opening, so its legacy tier turn-ins are not active BiS sources. Existing dungeon status labels describe loot
@@ -473,7 +490,14 @@ end
 -- used, even if the game client names the item in English.
 local function ShownName(id, name)
     local names = LJ.Locale and LJ.Locale.itemNames
-    return names and names[id] or name
+    local translated = names and names[id]
+    local fallback = LJ.Data.ReputationItems and LJ.Data.ReputationItems.fallback[id]
+    local reviewed = LJ.Data.VerifiedItemInfo and LJ.Data.VerifiedItemInfo[id]
+    -- A review-pending English entry must not mask the client's localized name.
+    if translated and ((fallback and translated == fallback[1]) or (reviewed and translated == reviewed.name))
+        and LJ.Locale and GetLocale
+        and LJ.Locale.active == GetLocale() then return name end
+    return translated or name
 end
 
 -- A record starts with the saved or shipped data of the item (filled on first use, not at login).
@@ -486,6 +510,10 @@ local function Seed(rec)
     else
         name, q, il, ml, bind, set = BakedFields(id)
     end
+    if not name then
+        local fallback = LJ.Data.ReputationItems and LJ.Data.ReputationItems.fallback[id]
+        if fallback then name, q, il, ml = fallback[1], fallback[2], fallback[3], fallback[4] end
+    end
     if not name then return end
     name = ShownName(id, name)
     rec.name, rec.quality, rec.itemLevel, rec.minLevel, rec.bindType = name, q, il, ml, bind
@@ -496,7 +524,7 @@ end
 
 local function FillInstant(rec)
     local id = rec.id
-    local itemID, _, _, equipLoc, icon, classID, subclassID = C_Item.GetItemInfoInstant(id)
+    local itemID, _, _, equipLoc, icon, classID, subclassID = Items.GetGearInfoInstant(id)
     rec.exists = itemID ~= nil
     rec.equipLoc = equipLoc
     rec.icon = icon
@@ -713,6 +741,8 @@ function Items.GetKnownLevels(itemID)
     end
     local forever = LJ.Data.ForeverDB and LJ.Data.ForeverDB.items and LJ.Data.ForeverDB.items[itemID]
     if forever then return forever.min or 0, forever.level or 0 end
+    local fallback = LJ.Data.ReputationItems and LJ.Data.ReputationItems.fallback[itemID]
+    if fallback then return fallback[4] or 0, fallback[3] or 0 end
     return nil
 end
 
@@ -1414,13 +1444,35 @@ end
 
 function Items.HasReputationSource(itemID) return Items.GetReputationSource(itemID) ~= nil end
 
+-- Database browsing includes requirements for either faction.
+function Items.GetReputationRequirements(itemID)
+    local data = LJ.Data.ReputationItems
+    return data and data.items[itemID]
+end
+
+function Items.ReputationName(factionID)
+    local name = LJ.Data.ReputationItems and LJ.Data.ReputationItems.names[factionID]
+    if name and LJ.Locale and GetLocale and GetLocale() ~= LJ.Locale.active then
+        return name
+    end
+    local info = C_Reputation and C_Reputation.GetFactionDataByID and C_Reputation.GetFactionDataByID(factionID)
+    return (info and info.name) or name
+        or (LJ.Data.ReputationGear and LJ.Data.ReputationGear.names[factionID])
+end
+
+function Items.ReputationStanding(rank)
+    -- ForeverDB stores zero-based standings. Client labels are one-based.
+    if rank == -1 then return L("Above Friendly") end
+    return _G["FACTION_STANDING_LABEL" .. (rank + 1)]
+end
+
 function Items.GetReputationSourceText(itemID)
     local route = Items.GetReputationSource(itemID)
     if not route then return nil end
     local names = LJ.Data.ReputationGear.names
     local info = C_Reputation and C_Reputation.GetFactionDataByID and C_Reputation.GetFactionDataByID(route[1])
     local name = info and info.name or names[route[1]]
-    local standing = _G["FACTION_STANDING_LABEL" .. route[2]]
+    local standing = Items.ReputationStanding(route[2])
     return standing and F("Reputation: %s (%s)", name, standing) or name
 end
 
@@ -1479,7 +1531,7 @@ local function ArmorChoice(itemID, facts)
     if facts then
         equipLoc, classID, subclassID = facts.equipLoc, facts.classID, facts.subclassID
     else
-        local _, _, _, loc, _, class, sub = C_Item.GetItemInfoInstant(itemID)
+        local _, _, _, loc, _, class, sub = Items.GetGearInfoInstant(itemID)
         equipLoc, classID, subclassID = loc, class, sub
     end
     return classID == 4 and Items.ARMOR_SLOTS[equipLoc] and Items.LIST_ARMOR[subclassID] or nil
@@ -1637,7 +1689,9 @@ function Items.GetQuickInfo(itemID)
     local worldName, worldQuality = Items.GetWorldName(itemID)
     if worldName then return ShownName(itemID, worldName), worldQuality end
     local metaName = Items.GetMeta(itemID)
-    return metaName ~= "" and ShownName(itemID, metaName) or nil, nil
+    local fallback = LJ.Data.ReputationItems and LJ.Data.ReputationItems.fallback[itemID]
+    if metaName and metaName ~= "" then return ShownName(itemID, metaName), fallback and fallback[2] end
+    if fallback then return ShownName(itemID, fallback[1]), fallback[2] end
 end
 
 ---------------------------------------------------------------------------

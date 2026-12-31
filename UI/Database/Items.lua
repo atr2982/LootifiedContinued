@@ -41,6 +41,7 @@ local SOURCES = {
     { key = "world", text = "World", glyph = "globe", bit = 8 },
     { key = "quest", text = "Quest", glyph = "scroll", bit = 16 },
     { key = "other", text = "Other", glyph = "package", bit = 32 },
+    { key = "reputation", text = "Reputation", glyph = "star", bit = 64 },
 }
 local BIT = {}
 for _, src in ipairs(SOURCES) do BIT[src.key] = src.bit end
@@ -70,6 +71,7 @@ local function SourceKinds(id)
         if drop[5] then kinds.world = true end   -- a random world drop
     end
     if Quests.rewardOf[id] or (LJ.Data.WorldQuestRewards and LJ.Data.WorldQuestRewards[id]) then kinds.quest = true end
+    if Items.GetReputationRequirements(id) then kinds.reputation = true end
     if not next(kinds) then kinds.other = true end
     local mask = 0
     for key in pairs(kinds) do mask = mask + BIT[key] end
@@ -81,7 +83,7 @@ local slotFacts = {}   -- what Items.SlotTextOf reads, for the record being made
 local function MakeRecord(id)
     local name, quality = Items.GetQuickInfo(id)
     if not name then return nil end
-    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(id)
+    local _, _, _, equipLoc, _, classID, subclassID = Items.GetGearInfoInstant(id)
     local _, metaSlot, flags = Items.GetMeta(id)
     local f = slotFacts
     f.equipLoc, f.classID, f.subclassID = equipLoc, classID, subclassID
@@ -95,7 +97,24 @@ end
 
 -- Where an item comes from as one line ("Mr. Smite · The Deadmines"), made when a row or the search first needs it.
 local function SourceText(rec)
-    if not rec.source then rec.source = (LJ.BiS.SourceText(rec.id) or ""):gsub(" %- ", " · ") end
+    if not rec.source then
+        local routes = Items.GetReputationRequirements(rec.id)
+        local source = LJ.BiS.SourceText(rec.id)
+        if routes then
+            local names, seen = {}, {}
+            for _, r in ipairs(routes) do
+                local name = Items.ReputationName(r[1])
+                if name and not seen[name] and not (source and source:find(name, 1, true)) then
+                    names[#names + 1], seen[name] = name, true
+                end
+            end
+            if #names > 0 then
+                local rep = L("Reputation") .. ": " .. table.concat(names, ", ")
+                source = source and source ~= "" and (source .. " · " .. rep) or rep
+            end
+        end
+        rec.source = (source or ""):gsub(" %- ", " · ")
+    end
     return rec.source
 end
 
@@ -126,10 +145,24 @@ local function Records()
     return list
 end
 
+local repQuery, repTokens
 local function Passes(rec, state)
     if state.slot ~= "ALL" and not Lists.PassesSlot(rec, state.slot) then return false end
     if not state.quality[math.min(rec.quality, 4)] then return false end
     if not DB.InLevels(state.level, rec.level) then return false end
+    if state.repSearch and state.repSearch ~= "" then
+        local routes = Items.GetReputationRequirements(rec.id)
+        if not routes then return false end
+        if repQuery ~= state.repSearch then repQuery, repTokens = state.repSearch, DB.Tokens(state.repSearch) end
+        local tokens, matched = repTokens, false
+        for _, route in ipairs(routes) do
+            local name = DB.SearchKey(Items.ReputationName(route[1]) or "", tostring(route[1]))
+            local ok = true
+            for _, word in ipairs(tokens) do if not name:find(word, 1, true) then ok = false break end end
+            if ok then matched = true break end
+        end
+        if not matched then return false end
+    end
     local source = false
     for _, src in ipairs(SOURCES) do
         if state.sources[src.key] and HasBit(rec.kinds, src.bit) then
@@ -393,6 +426,22 @@ local function FillDetail(page, rec)
     local mobs, random = Items.GetWorldSources(id)
     mobs = mobs or {}
     local count = #sources + #mobs + (random and 1 or 0)
+    local repRoutes = Items.GetReputationRequirements(id) or {}
+    if #repRoutes > 0 then
+        sheet:Add("section", { text = L("Reputation"), count = #repRoutes })
+        for _, route in ipairs(repRoutes) do
+            local faction, rank = route[1], route[2]
+            local quest = route[5] and LJ.Quests.Get(route[5])
+            local questName = quest and quest.name or (route[5] and LJ.Data.ReputationItems.quests[route[5]])
+            sheet:Add("dbSource", { text = Items.ReputationName(faction), glyph = "star",
+                sub = (Items.ReputationStanding(rank) or tostring(rank)) .. (route[4] and
+                    (" · " .. L("Recipe") .. ": " .. (Items.GetQuickInfo(route[4]) or tostring(route[4]))) or "")
+                    .. (questName and (" · " .. L("Quest") .. ": " .. questName) or ""),
+                onClick = function() DB.Go("reputations", faction) end })
+        end
+        sheet:Add("dbSource", { text = "https://foreverdb.net", glyph = "link",
+            onClick = function() LJ.UI.HelpBox:ShowLink("https://foreverdb.net") end })
+    end
     if count > 0 then
         sheet:Add("section", { text = L("Drops from"), count = count })
         for _, s in ipairs(sources) do
@@ -441,7 +490,7 @@ local function FillDetail(page, rec)
         end
     end
 
-    if count == 0 and #quests == 0 then
+    if count == 0 and #quests == 0 and #repRoutes == 0 then
         sheet:Add("section", { text = L("Where it comes from") })
         local known = Items.GetCraftedText(id) or LJ.BiS.FindCuratedSource(id)
         sheet:Add("text", { text = known or L("This item is not in the loot data. It may be crafted, sold by a vendor or come from a source that is new in Forever."),
@@ -481,11 +530,18 @@ DB.Page({
         { key = "quality", label = "Quality", kind = "checks", options = QUALITIES },
         { key = "level", label = "Required level", kind = "range" },
         { key = "sources", label = "Source", kind = "multi", options = SOURCES },
+        { key = "repSearch", label = "Reputation", kind = "text", placeholder = "Search reputations" },
     },
     columns = { { title = "Item" }, { title = "Slot", width = 92 }, { title = "Lv", width = 26 },
         { title = "%", width = 64, justify = "RIGHT" } },
     rowKind = "dbItem", icon = DB.ICON,
     Records = Records, Passes = Passes, Prepare = Prepare,
+    Reveal = function(state)
+        state.slot, state.repSearch, state.usable = "ALL", "", false
+        state.level[1], state.level[2] = 1, 60
+        for key in pairs(state.sources) do state.sources[key] = true end
+        for key in pairs(state.quality) do state.quality[key] = true end
+    end,
     SearchKey = function(rec) return DB.SearchKey(rec.name, rec.slot, SourceText(rec)) end,
     Find = function(id)
         return type(id) == "number" and MakeRecord(id) or nil

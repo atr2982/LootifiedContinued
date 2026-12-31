@@ -6,6 +6,7 @@ LJ.PreRaid = P
 
 function P.IsItem(id)
     return id ~= nil and LJ.Data.PreRaidExcludedItems[id] ~= true
+        and not (LJ.Data.VerifiedRaidGatedItems and LJ.Data.VerifiedRaidGatedItems[id])
 end
 
 function P.IsQuest(id)

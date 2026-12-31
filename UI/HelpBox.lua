@@ -113,3 +113,15 @@ function Help:Show()
     f:Show()
     f:Raise()
 end
+
+-- Select a source link for copying from the help window.
+function Help:ShowLink(url)
+    self:Show()
+    for _, box in ipairs(self.frame.lines) do
+        if box.url == url then
+            box:SetFocus()
+            box:HighlightText()
+            return
+        end
+    end
+end

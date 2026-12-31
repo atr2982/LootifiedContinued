@@ -599,7 +599,7 @@ function Scoring.Score(itemID, spec, slotKey, atCurrentLevel, stats, hitBase, du
     -- client's stat keys instead of flattening every weapon skill together.
     score = score + (s.WeaponSkill or 0) * W(w, "WeaponSkill")
     if W(w, "WeaponSkill") ~= 0 then
-        local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+        local _, _, _, _, _, classID, subclassID = Items.GetGearInfoInstant(itemID)
         if classID == 2 then
             local wielded = {}
             for _, equipSlot in ipairs({ 16, 17, 18 }) do
@@ -885,8 +885,8 @@ function Scoring.GetCatalogGearIDs()
     for _, id in ipairs(Scoring.GetAllItemIDs()) do
         local record = records[id]
         local loc = record and inventoryLoc[record.inventoryTypeId]
-        if loc == nil then
-            local itemID, _, _, equipLoc = C_Item.GetItemInfoInstant(id)
+        if loc == nil or (loc == "" and LJ.Data.VerifiedItemInfo and LJ.Data.VerifiedItemInfo[id]) then
+            local itemID, _, _, equipLoc = Items.GetGearInfoInstant(id)
             loc = itemID and equipLoc or ""
         end
         if loc ~= "" and not IsUnconfirmedForeverItem(id) then
@@ -963,7 +963,7 @@ function Scoring.RankAll(spec, opts)
             end
             if not possible then return end
         end
-        local itemID, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(id)
+        local itemID, _, _, equipLoc, _, classID, subclassID = Items.GetGearInfoInstant(id)
         if not itemID or not equipLoc or equipLoc == "" then return end   -- not in this client, or not gear
         facts.id, facts.equipLoc, facts.classID, facts.subclassID = id, equipLoc, classID, subclassID
         local slots = Scoring.GetItemSlots(facts, class, level)

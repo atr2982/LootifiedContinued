@@ -479,7 +479,7 @@ local ARMOR_SLOTS = { HEAD = true, SHOULDER = true, CHEST = true, WRIST = true, 
 
 -- The armor kind of an item (1 cloth ... 4 plate), nil for other items.
 local function ArmorKind(id)
-    local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(id)
+    local _, _, _, _, _, classID, subclassID = Items.GetGearInfoInstant(id)
     if classID == 4 and subclassID >= 1 and subclassID <= 4 then return subclassID end
     return nil
 end

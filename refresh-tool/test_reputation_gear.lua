@@ -22,9 +22,10 @@ C_Item = { GetItemInfoInstant = function(id)
     return id, nil, nil, "INVTYPE_FINGER", nil, 4, 0
 end }
 C_Reputation = { GetFactionDataByID = function(id) return { name = "Faction " .. id } end }
-FACTION_STANDING_LABEL7 = "Exalted"
+FACTION_STANDING_LABEL8 = "Exalted"
 local function loadAddonFile(name) assert(loadfile(root .. "/" .. name))("LootifiedContinued", LJ) end
 loadAddonFile("Data/ReputationGear.lua")
+loadAddonFile("Data/ReputationItems.lua")
 loadAddonFile("Data/PreRaidDependencies.lua")
 loadAddonFile("Core/PreRaid.lua")
 loadAddonFile("Core/Items.lua")
@@ -33,6 +34,11 @@ local I, S = LJ.Items, LJ.Scoring
 local function check(value, label) assert(value, label) end
 check(I.GetReputationSource(19323)[1] == 729, "Horde AV source")
 check(I.GetReputationSourceText(19323) == "Reputation: Faction 729 (Exalted)", "source text")
+check(I.GetReputationRequirements(273898)[1][1] == 2765, "crafted Hyjal item reputation")
+check(I.GetReputationRequirements(273898)[1][4] == 273966, "crafted item links its pattern")
+check(I.GetReputationRequirements(273966)[1][2] == -1, "unknown standing stays unspecified")
+check(I.GetReputationRequirements(273964)[1][2] == 4, "Friendly pattern")
+check(I.ReputationStanding(7) == "Exalted", "zero-based standing labels")
 check(I.InList(19323, "DRUID", 60, false, {}), "reputation enabled")
 check(I.InList(20214, "DRUID", 60, false, {}), "Horde Defilers gear")
 check(not I.InList(20070, "DRUID", 60, false, {}), "Alliance gear rejected for Horde")

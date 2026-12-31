@@ -23,6 +23,7 @@ DB.TABS = {
     { key = "mobs", text = "Mobs", glyph = "skull" },
     { key = "places", text = "Places", glyph = "castle" },
     { key = "quests", text = "Quests", glyph = "scroll" },
+    { key = "reputations", text = "Reputations", glyph = "star" },
     { key = "world", text = "Open World", glyph = "globe" },
 }
 
@@ -92,7 +93,7 @@ end
 -- Routes: the addresses of the other looks (links of tooltips, the world map, the minimap, slash commands) and the
 -- links between the pages lead to a page and a record
 ---------------------------------------------------------------------------
-local PAGES = { items = true, mobs = true, quests = true, places = true, world = true }
+local PAGES = { items = true, mobs = true, quests = true, places = true, world = true, reputations = true }
 
 -- Returns the page key and its Show arguments (record ID, search text).
 function DB.Route(page, arg1, arg2)
@@ -782,6 +783,33 @@ function DB.Page(def)
                     widgets[i] = check
                     y = y + 21
                 end
+            elseif group.kind == "text" then
+                local box = CreateFrame("EditBox", nil, content)
+                box:SetSize(width, 26)
+                box:SetPoint("TOPLEFT", 0, -y)
+                box:SetAutoFocus(false)
+                box:SetFontObject(Theme.Font("bodySmall"))
+                box:SetTextColor(C.text1[1], C.text1[2], C.text1[3])
+                box:SetTextInsets(7, 7, 0, 0)
+                box.panel = Widgets.CreatePanel(box, 6, "BACKGROUND", 1)
+                box.panel:SetFill(0, 0, 0, 0.35)
+                box.panel:SetBorder(1, 1, 1, 0.12)
+                box.placeholder = Widgets.Text(box, "bodySmall", C.text4)
+                box.placeholder:SetPoint("LEFT", 7, 0)
+                box.placeholder:SetText(L(group.placeholder or "Search"))
+                box:SetScript("OnTextChanged", function(b, user)
+                    b.placeholder:SetShown((b:GetText() or "") == "")
+                    if user then
+                        self:State()[group.key] = b:GetText() or ""
+                        LJ:Debounce("databaseFilter" .. def.key .. group.key, 0.15, function()
+                            if self.root:IsVisible() then self:Changed() end
+                        end)
+                    end
+                end)
+                box:SetScript("OnEnterPressed", function(b) b:ClearFocus() end)
+                box:SetScript("OnEscapePressed", function(b) b:ClearFocus() end)
+                widgets[1] = box
+                y = y + 30
             elseif group.kind == "range" then
                 local range = CreateRange(content, width, function(lo, hi)
                     local r = self:State()[group.key]
@@ -946,6 +974,10 @@ function DB.Page(def)
                     check.checked = state[group.key][check.key] and true or false
                     CheckVisual(check)
                 end
+            elseif group.kind == "text" then
+                local box = widgets[1]
+                if box:GetText() ~= (state[group.key] or "") then box:SetText(state[group.key] or "") end
+                box.placeholder:SetShown((state[group.key] or "") == "")
             elseif group.kind == "range" then
                 local r = state[group.key]
                 widgets[1]:Set(r[1], r[2])
@@ -1011,6 +1043,7 @@ function DB.Page(def)
     -- search text
     function page:Show(id, query)
         local rec = id ~= nil and self:Find(id) or nil
+        if rec and def.Reveal then def.Reveal(self:State()) end
         if rec and query == nil then query = rec.name end
         -- a search from elsewhere without a record: its first result is picked, not an earlier pick
         if not rec and query ~= nil then self.selected, self.autoPicked = nil, nil end

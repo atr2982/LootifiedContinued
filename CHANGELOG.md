@@ -1,3 +1,10 @@
+## 1.2.0.62 — 2026-12-23
+
+- Add a Reputations database page with faction, standing and item filters. Browse reputation rewards and their requirements.
+- Include reviewed item types and stats in Best in Slot, Journal and database results when the client has not disclosed them.
+- Improve raid-gated acquisition checks for Pre-Raid Only and unreleased content.
+- Update reputation filters, labels and tour guidance across supported languages.
+
 ## 1.2.0.61 — 2026-12-22
 
 - Include reputation-vendor gear in Best in Slot suggestions and add a Reputation source filter. Show faction and standing requirements, including Exalted Alterac Valley rewards such as The Unstoppable Force.

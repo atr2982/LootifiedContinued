@@ -37,7 +37,7 @@ local function SearchItemIDs()
     end
     -- random world drops and the items the game's recipes make (Data/Crafted.lua)
     local more = {}
-    for _, source in ipairs({ LJ.Data.WorldDrops or {}, LJ.Data.Crafted }) do
+    for _, source in ipairs({ LJ.Data.WorldDrops or {}, LJ.Data.Crafted or {}, LJ.Data.ReputationItems and LJ.Data.ReputationItems.items or {} }) do
         for id in pairs(source) do
             if not seen[id] then
                 seen[id] = true

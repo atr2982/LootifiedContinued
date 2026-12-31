@@ -95,7 +95,7 @@ local function UsableReward(rec)
     if rec.usable == nil then
         rec.usable = false
         for _, id in ipairs(rec.rewards) do
-            local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(id)
+            local _, _, _, equipLoc, _, classID, subclassID = Items.GetGearInfoInstant(id)
             if Player:CanClassUse({ id = id, equipLoc = equipLoc, classID = classID, subclassID = subclassID }) then
                 rec.usable = true
                 break

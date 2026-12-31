@@ -304,9 +304,10 @@ LJ.charDefaults = {
 -- The Database look's filters, switches and sort per page: every login and /reload starts with these (they are not
 -- saved; UI/Database/Kit.lua keeps them for the session). A choice switched off is false, not nil.
 LJ.DATABASE_DEFAULTS = {
-    items = { sort = "foryou", slot = "ALL", usable = false, level = { 1, 60 },
+    items = { sort = "foryou", slot = "ALL", usable = false, repSearch = "", level = { 1, 60 },
         quality = { true, true, true, true },
-        sources = { dungeon = true, raid = true, rare = true, world = true, quest = true, other = true } },
+        sources = { dungeon = true, raid = true, rare = true, world = true, quest = true, reputation = true, other = true } },
+    reputations = { sort = "name", side = "ALL", contents = "ITEMS", rank = "ALL" },
     mobs = { sort = "level", upgrades = false, level = { 1, 60 },
         kinds = { boss = true, rare = true, elite = true, normal = true },
         where = { dungeon = true, raid = true, world = true } },
